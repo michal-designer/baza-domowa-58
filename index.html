@@ -43,7 +43,7 @@
           </div>
           <div>
             <label class="block text-xs font-medium text-slate-400 mb-1">anon / publishable key</label>
-            <input type="text" id="supabaseKey" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2.5 text-sm focus:outline-none focus:border-amber-500" placeholder="Wklej klucz anon lub publishable">
+            <input type="text" id="supabaseKey" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2.5 text-sm focus:outline-none focus:border-amber-500" placeholder="Wklej klucz sb_publishable_... lub anon">
           </div>
         </div>
         <div class="flex flex-wrap gap-2">
@@ -1025,4 +1025,95 @@
       await updateMealMeta(itemId, (m) => ({
         ...m,
         upVotes: (m.upVotes || 0) + (dir === 'up' ? 1 : 0),
-        downVotes: (m
+        downVotes: (m.downVotes || 0) + (dir === 'down' ? 1 : 0)
+      }));
+    };
+
+    window.toggleMealFlag = async (itemId, field) => {
+      await updateMealMeta(itemId, (m) => ({
+        ...m,
+        [field]: !m[field]
+      }));
+    };
+
+    window.rateMeal = async (itemId, val) => {
+      if (!val) return;
+      await updateMealMeta(itemId, (m) => ({
+        ...m,
+        rating: Number(val)
+      }));
+    };
+
+    window.addReviewNote = async (itemId) => {
+      const row = allVaultItems.find(r => String(r.id) === String(itemId));
+      if (!row) return;
+      const currentMeta = parseItemMeta(row);
+      const note = prompt('Krótka uwaga po zjedzeniu (np. "było za ostre"): ', currentMeta.reviewNote || '');
+      if (note === null) return;
+      await updateMealMeta(itemId, (m) => ({
+        ...m,
+        reviewNote: note.trim()
+      }));
+    };
+
+    function renderMembers(members) {
+      const list = document.getElementById('membersList');
+      list.innerHTML = '';
+      members.forEach(m => {
+        const div = document.createElement('div');
+        div.className = 'flex justify-between items-center bg-slate-950 p-3 rounded-xl border border-slate-800 text-xs';
+        const displayN = m.display_name || m.login_handle || 'Członek';
+        const handleN = m.login_handle || '';
+        const roleTxt = m.role_label || (m.is_admin ? 'Dowódca Krypty' : 'Członek Krypty');
+        div.innerHTML = `
+          <div>
+            <strong class="text-slate-200">${escapeHtml(displayN)}</strong>
+            ${handleN ? `<span class="text-slate-400">(@${escapeHtml(handleN)})</span>` : ''}
+          </div>
+          <span class="px-2.5 py-1 rounded bg-slate-800 text-amber-300 font-semibold">${escapeHtml(roleTxt)}</span>
+        `;
+        list.appendChild(div);
+      });
+    }
+
+    function renderGeneralItems() {
+      const notes = allVaultItems.filter(r => r.kind === 'note');
+      const container = document.getElementById('itemsContainer');
+      if (notes.length === 0) {
+        container.innerHTML = '<p class="text-xs text-slate-500 italic">Brak zwykłych wpisów w tej Krypcie.</p>';
+        return;
+      }
+      container.innerHTML = notes.map(n => `
+        <div class="bg-slate-950 p-3 rounded-xl border border-slate-800 text-xs text-slate-200">
+          ${escapeHtml(extractRawText(n))}
+        </div>
+      `).join('');
+    }
+
+    document.getElementById('addItemBtn').addEventListener('click', async () => {
+      const errEl = document.getElementById('itemError');
+      errEl.classList.add('hidden');
+      const text = document.getElementById('newItemText').value.trim();
+      if (!text || !dbClient || !currentVault) return;
+      const { error } = await insertVaultItemSafe('note', text);
+      if (!error) {
+        document.getElementById('newItemText').value = '';
+        await refreshVaultData();
+      } else {
+        errEl.textContent = 'Błąd zapisu wpisu: ' + error.message;
+        errEl.classList.remove('hidden');
+      }
+    });
+
+    document.getElementById('logoutBtn').addEventListener('click', () => {
+      currentVault = null;
+      currentUser = null;
+      localStorage.removeItem('remembered_user');
+      localStorage.removeItem('remembered_vault');
+      document.getElementById('insideView').classList.add('hidden');
+      document.getElementById('logoutBtn').classList.add('hidden');
+      document.getElementById('authView').classList.remove('hidden');
+    });
+  </script>
+</body>
+</html>
