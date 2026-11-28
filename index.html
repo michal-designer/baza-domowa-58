@@ -1,873 +1,598 @@
 <!DOCTYPE html>
 <html lang="pl">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Baza Domowa '58 — Test przepływu Krypty</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Baza Domowa '58 — Rejestr Krypt</title>
+  <!-- Tailwind CSS dla ładnego wyglądu -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Supabase JS Client -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
-    :root {
-      --bg: #0f1412;
-      --panel: #17201c;
-      --panel-2: #1e2924;
-      --ink: #e4efe8;
-      --muted: #96aba0;
-      --accent: #e5a93c;
-      --ok: #4cc38a;
-      --warn: #e05a47;
-      --border: #2c3d35;
-    }
-    * { box-sizing: border-box; }
     body {
-      margin: 0;
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--ink);
-      line-height: 1.45;
-      padding: 16px;
-    }
-    .wrap {
-      max-width: 780px;
-      margin: 0 auto;
-    }
-    .card {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 18px;
-      margin-bottom: 16px;
-    }
-    h1, h2, h3 { margin: 0 0 10px; font-weight: 600; }
-    h1 { font-size: 1.35rem; color: var(--accent); letter-spacing: 0.03em; }
-    h2 { font-size: 1.1rem; }
-    p { margin: 0 0 10px; color: var(--muted); font-size: 0.95rem; }
-    .row {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 12px;
-      margin-bottom: 12px;
-    }
-    .choice-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-      gap: 14px;
-      margin-top: 12px;
-    }
-    label {
-      display: block;
-      font-size: 0.82rem;
-      color: var(--muted);
-      margin-bottom: 4px;
-    }
-    input, select {
-      width: 100%;
-      padding: 9px 11px;
-      border-radius: 7px;
-      border: 1px solid var(--border);
-      background: var(--panel-2);
-      color: var(--ink);
-      font-size: 0.95rem;
-    }
-    button {
-      padding: 9px 14px;
-      border-radius: 7px;
-      border: 1px solid var(--border);
-      background: var(--panel-2);
-      color: var(--ink);
-      font-weight: 600;
-      cursor: pointer;
-      font-size: 0.92rem;
-    }
-    button.primary {
-      background: var(--accent);
-      color: #141414;
-      border-color: var(--accent);
-    }
-    button.ok {
-      background: var(--ok);
-      color: #0f1914;
-      border-color: var(--ok);
-    }
-    button.warn {
-      background: transparent;
-      color: var(--warn);
-      border-color: var(--warn);
-    }
-    .btn-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
-    .badge {
-      display: inline-block;
-      padding: 2px 8px;
-      border-radius: 999px;
-      font-size: 0.78rem;
-      font-weight: 600;
-      background: var(--panel-2);
-      border: 1px solid var(--border);
-    }
-    .badge.ok { color: var(--ok); border-color: var(--ok); }
-    .badge.warn { color: var(--warn); border-color: var(--warn); }
-    .list-item {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      padding: 10px 12px;
-      background: var(--panel-2);
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      margin-bottom: 8px;
-      flex-wrap: wrap;
-    }
-    .hidden { display: none; }
-    .status-line {
-      font-size: 0.86rem;
-      margin-top: 10px;
-      padding: 8px 10px;
-      border-radius: 7px;
-      background: var(--panel-2);
-      border: 1px solid var(--border);
-    }
-    .topbar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-      margin-bottom: 12px;
+      background-color: #0f172a;
+      color: #f1f5f9;
+      font-family: system-ui, -apple-system, sans-serif;
     }
   </style>
 </head>
-<body>
-  <div class="wrap">
-    <div class="card">
-      <div class="topbar">
-        <div>
-          <h1>BAZA DOMOWA '58 — REJESTR KRYPT</h1>
-          <p style="margin:0;">Test przepływu: wejście, utworzenie Krypty, akceptacja członków i izolacja danych.</p>
-        </div>
-        <span id="connBadge" class="badge">Tryb: sprawdzanie...</span>
+<body class="p-4 md:p-8">
+
+  <div class="max-w-4xl mx-auto space-y-6">
+    
+    <!-- NAGŁÓWEK -->
+    <header class="flex flex-col md:flex-row justify-between items-start md:items-center bg-slate-900 p-6 rounded-xl border border-slate-800 gap-4">
+      <div>
+        <h1 class="text-3xl font-extrabold text-amber-500 tracking-wide">BAZA DOMOWA '58</h1>
+        <p class="text-slate-400 text-sm mt-1">Bezpieczny Rejestr Krypt Domowych & Isolation Zone</p>
       </div>
-
-      <details style="margin-top: 8px;">
-        <summary style="cursor:pointer; color: var(--muted); font-size: 0.88rem;">
-          Ustawienia połączenia z Supabase (opcjonalne – bez kluczy działa lokalnie)
-        </summary>
-        <div style="margin-top: 10px;">
-          <div class="row">
-            <div>
-              <label for="sbUrl">Project URL</label>
-              <input id="sbUrl" type="text" placeholder="https://xxxx.supabase.co" />
-            </div>
-            <div>
-              <label for="sbKey">anon / publishable key</label>
-              <input id="sbKey" type="password" placeholder="twój klucz publiczny" />
-            </div>
-          </div>
-          <div class="btn-bar">
-            <button id="saveConnBtn" class="primary">Zapisz i połącz</button>
-            <button id="clearConnBtn">Wyczyść (tryb lokalny)</button>
-          </div>
-        </div>
-      </details>
-
-      <div id="globalMsg" class="status-line hidden"></div>
-    </div>
-
-    <!-- EKRAN POWITALNY -->
-    <div id="welcomeScreen" class="card">
-      <h2>Ekran powitalny</h2>
-      <p>Wybierz, czy chcesz wejść do istniejącej Krypty, czy utworzyć nową Kryptę rodzinną jako jej pierwszy dowódca/twórca.</p>
-
-      <div class="choice-grid">
-        <div class="card" style="margin:0; background: var(--panel-2);">
-          <h3>Wejdź do Krypty</h3>
-          <p>Zaloguj się jako zatwierdzony członek albo wyślij prośbę o dołączenie do wybranej Krypty.</p>
-          <button id="goEnterBtn" class="primary">Wejdź do Krypty</button>
-        </div>
-
-        <div class="card" style="margin:0; background: var(--panel-2);">
-          <h3>Utwórz Kryptę rodzinną</h3>
-          <p>Zakładasz Kryptę (np. 58) i przypisujesz swoje dane jako twórca/dowodzący. Robi się to raz dla danej Krypty.</p>
-          <button id="goCreateBtn">Utwórz Kryptę rodzinną</button>
-        </div>
+      <div class="flex items-center gap-3">
+        <span id="connectionBadge" class="px-3 py-1 bg-red-950 text-red-400 border border-red-800 rounded-full text-xs font-semibold">Brak połączenia z Supabase</span>
+        <button id="logoutBtn" class="hidden px-3 py-1 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded text-xs transition">Wyloguj</button>
       </div>
-    </div>
+    </header>
 
-    <!-- TWORZENIE KRYPTY RODZINNEJ -->
-    <div id="createScreen" class="card hidden">
-      <div class="topbar">
-        <h2>Utwórz Kryptę rodzinną</h2>
-        <button class="backToWelcomeBtn">Wróć na start</button>
-      </div>
-      <p>Tworzysz Kryptę tylko raz. Stajesz się jej dowódcą/twórcą, a kolejni członkowie będą dołączać za Twoją zgodą.</p>
-
-      <div class="row">
-        <div>
-          <label for="newVaultNum">Numer Krypty</label>
-          <input id="newVaultNum" type="number" value="58" min="1" />
-        </div>
-        <div>
-          <label for="newVaultName">Nazwa Krypty</label>
-          <input id="newVaultName" type="text" value="Krypta Domowa 58" />
-        </div>
-      </div>
-
-      <div class="row">
-        <div>
-          <label for="founderName">Twoje imię / podpis (Dowódca)</label>
-          <input id="founderName" type="text" placeholder="np. Michał (Ojciec)" />
-        </div>
-        <div>
-          <label for="founderHandle">Login / uchwyt</label>
-          <input id="founderHandle" type="text" placeholder="np. ojciec58" />
-        </div>
-        <div>
-          <label for="founderPin">Twój PIN (min. 4 znaki)</label>
-          <input id="founderPin" type="password" placeholder="np. 1958" />
-        </div>
-      </div>
-
-      <div class="btn-bar">
-        <button id="createVaultSubmit" class="primary">Utwórz Kryptę i wejdź do środka</button>
-      </div>
-    </div>
-
-    <!-- WEJŚCIE DO KRYPTY / LOGOWANIE / WNIOSEK -->
-    <div id="enterScreen" class="card hidden">
-      <div class="topbar">
-        <h2>Wejdź do Krypty</h2>
-        <button class="backToWelcomeBtn">Wróć na start</button>
-      </div>
-
-      <div class="row">
-        <div>
-          <label for="selectVault">Wybierz Kryptę</label>
-          <select id="selectVault"></select>
-        </div>
-      </div>
-
-      <div id="noVaultsHint" class="status-line hidden">
-        Brak utworzonych krypt. Wróć na start i kliknij „Utwórz Kryptę rodzinną”.
-      </div>
-
-      <div id="enterForms" class="choice-grid">
-        <div class="card" style="margin:0; background: var(--panel-2);">
-          <h3>Mam już konto w tej Krypcie</h3>
-          <label for="loginMemberSelect">Wybierz swój profil</label>
-          <select id="loginMemberSelect" style="margin-bottom:8px;"></select>
-          <label for="loginPinInput">PIN</label>
-          <input id="loginPinInput" type="password" placeholder="Twój PIN" style="margin-bottom:10px;" />
-          <button id="loginSubmitBtn" class="primary">Wejdź do Krypty</button>
-        </div>
-
-        <div class="card" style="margin:0; background: var(--panel-2);">
-          <h3>Chcę dołączyć (wymaga zgody dowódcy)</h3>
-          <label for="reqNameInput">Twoje imię / podpis</label>
-          <input id="reqNameInput" type="text" placeholder="np. Anna" style="margin-bottom:8px;" />
-          <label for="reqHandleInput">Proponowany login</label>
-          <input id="reqHandleInput" type="text" placeholder="np. anna58" style="margin-bottom:8px;" />
-          <label for="reqPinInput">Twój PIN</label>
-          <input id="reqPinInput" type="password" placeholder="np. 2468" style="margin-bottom:10px;" />
-          <button id="requestJoinBtn">Wyślij prośbę o zgodę</button>
-        </div>
-      </div>
-    </div>
-
-    <!-- WNĘTRZE KRYPTY (PO ZALOGOWANIU / UTWORZENIU) -->
-    <div id="vaultInsideScreen" class="card hidden">
-      <div class="topbar">
-        <div>
-          <h2 id="insideVaultTitle" style="margin-bottom:2px;">Krypta</h2>
-          <p id="insideUserInfo" style="margin:0;"></p>
-        </div>
-        <div class="btn-bar" style="margin:0;">
-          <button id="toggleDecisionBtn">Status decyzji: ?</button>
-          <button id="logoutVaultBtn">Wyjdź z Krypty</button>
-        </div>
-      </div>
-
-      <div id="decisionBanner" class="status-line" style="margin-bottom:14px;"></div>
-
-      <div id="adminApprovalsBox" class="card hidden" style="background: var(--panel-2); margin-bottom:14px;">
-        <h3>Oczekujące prośby o dołączenie (zgoda dowódcy)</h3>
-        <div id="pendingList"></div>
-      </div>
-
-      <div class="card" style="background: var(--panel-2); margin-bottom:14px;">
-        <h3>Członkowie Krypty</h3>
-        <div id="approvedList"></div>
-      </div>
-
-      <div class="card" style="background: var(--panel-2); margin-bottom:0;">
-        <h3>Wspólne wpisy tylko tej Krypty (test izolacji danych)</h3>
-        <div class="row">
+    <!-- USTAWIENIA POŁĄCZENIA -->
+    <details class="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden" id="connectionDetails">
+      <summary class="p-4 font-semibold text-slate-300 cursor-pointer hover:bg-slate-800/50 transition select-none">
+        ⚙️ Ustawienia połączenia z Supabase <span class="text-xs text-amber-500/80">(wymagane do zapisu w chmurze)</span>
+      </summary>
+      <div class="p-4 bg-slate-950/50 border-t border-slate-800 space-y-4">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
-            <label for="itemTitleInput">Treść wpisu (np. propozycja obiadu lub notatka)</label>
-            <input id="itemTitleInput" type="text" placeholder="np. Zupa pomidorowa na sobotę" />
+            <label class="block text-xs font-medium text-slate-400 mb-1">Project URL</label>
+            <input type="text" id="supabaseUrl" class="w-full bg-slate-900 border border-slate-700 rounded p-2 text-sm focus:outline-none focus:border-amber-500" placeholder="https://xyz.supabase.co">
           </div>
-          <div style="display:flex; align-items:flex-end;">
-            <button id="addItemBtn" class="primary" style="width:100%;">Dodaj wpis do tej Krypty</button>
+          <div>
+            <label class="block text-xs font-medium text-slate-400 mb-1">anon / publishable key</label>
+            <input type="password" id="supabaseKey" class="w-full bg-slate-900 border border-slate-700 rounded p-2 text-sm focus:outline-none focus:border-amber-500" placeholder="Klucz anon/publishable">
           </div>
         </div>
-        <div id="vaultItemsList"></div>
+        <div class="flex gap-2">
+          <button id="connectBtn" class="px-4 py-2 bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold rounded text-sm transition">Zapisz i połącz</button>
+          <button id="clearConnBtn" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded text-sm transition">Wyczyść (tryb lokalny)</button>
+        </div>
+        <p id="connStatusMsg" class="text-xs text-slate-500"></p>
       </div>
-    </div>
+    </details>
+
+    <!-- GŁÓWNY PANEL LOGOWANIA / REJESTRACJI -->
+    <main id="authView" class="bg-slate-900 p-6 rounded-xl border border-slate-800 space-y-8">
+      
+      <!-- Sekcja A: Wybór i wejście do istniejącej Krypty -->
+      <section class="space-y-4">
+        <h2 class="text-xl font-bold text-slate-200 flex items-center gap-2">🔑 Wejdź do istniejącej Krypty</h2>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div>
+            <label class="block text-xs font-medium text-slate-400 mb-1">Wybierz Kryptę</label>
+            <select id="vaultSelect" class="w-full bg-slate-900 border border-slate-700 rounded p-2 text-sm focus:outline-none focus:border-amber-500">
+              <option value="">-- Wybierz z listy --</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-400 mb-1">Twój Login / Imię</label>
+            <input type="text" id="loginUser" class="w-full bg-slate-900 border border-slate-700 rounded p-2 text-sm focus:outline-none focus:border-amber-500" placeholder="np. Michał">
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-400 mb-1">PIN dostępu</label>
+            <input type="password" id="loginPin" class="w-full bg-slate-900 border border-slate-700 rounded p-2 text-sm focus:outline-none focus:border-amber-500" placeholder="Wprowadź swój PIN">
+          </div>
+        </div>
+        
+        <div class="flex items-center justify-between flex-wrap gap-3 pt-2">
+          <label class="flex items-center gap-2 text-xs text-slate-400 cursor-pointer">
+            <input type="checkbox" id="rememberMeLogin" class="rounded border-slate-700 bg-slate-900 text-amber-500 focus:ring-0">
+            Zapamiętaj mnie na tym urządzeniu
+          </label>
+          <button id="enterVaultBtn" class="px-6 py-2 bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold rounded text-sm transition">Autoryzuj i wejdź</button>
+        </div>
+        <p id="loginError" class="text-xs text-red-400 hidden"></p>
+      </section>
+
+      <hr class="border-slate-800">
+
+      <!-- Sekcja B: Tworzenie nowej Krypty -->
+      <section class="space-y-4">
+        <h2 class="text-xl font-bold text-slate-200 flex items-center gap-2">🏗️ Załóż nową Kryptę</h2>
+        
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-medium text-slate-400 mb-1">Sugerowany Numer Krypty (zablokowany automatycznie)</label>
+            <div class="flex gap-2">
+              <span id="suggestedVaultNum" class="bg-slate-950 border border-slate-800 text-amber-500 font-mono font-bold px-4 py-2 rounded text-sm flex items-center">#58</span>
+              <input type="number" id="customVaultNum" class="hidden" value="58">
+              <span id="vaultStatusNote" class="text-xs text-slate-500 flex items-center">Pierwsza podstawowa Krypta</span>
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-400 mb-1">Nazwa Krypty (możesz edytować)</label>
+            <input type="text" id="newVaultName" class="w-full bg-slate-900 border border-slate-700 rounded p-2 text-sm focus:outline-none focus:border-amber-500" placeholder="Krypta Domowa 58">
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div>
+            <label class="block text-xs font-medium text-slate-400 mb-1">Imię Dowódcy (obsługuje np. ł, ś, ą)</label>
+            <input type="text" id="creatorName" class="w-full bg-slate-900 border border-slate-700 rounded p-2 text-sm focus:outline-none focus:border-amber-500" placeholder="np. Michał">
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-400 mb-1">Unikalny Login (uzupełnia się sam)</label>
+            <input type="text" id="creatorLogin" class="w-full bg-slate-950 border border-slate-800 text-slate-400 rounded p-2 text-sm focus:outline-none" placeholder="michal" readonly>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-400 mb-2">Bezpieczny PIN (min. 6 znaków)</label>
+            <input type="password" id="creatorPin" class="w-full bg-slate-900 border border-slate-700 rounded p-2 text-sm focus:outline-none focus:border-amber-500" placeholder="Wpisz min. 6 znaków">
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between flex-wrap gap-3 pt-2">
+          <label class="flex items-center gap-2 text-xs text-slate-400 cursor-pointer">
+            <input type="checkbox" id="rememberMeCreate" class="rounded border-slate-700 bg-slate-900 text-amber-500 focus:ring-0">
+            Zapamiętaj mnie na tym urządzeniu jako Dowódcę
+          </label>
+          <button id="createVaultBtn" class="px-6 py-2 bg-emerald-650 hover:bg-emerald-600 border border-emerald-800 text-slate-200 font-bold rounded text-sm transition">Załóż nową Kryptę i wejdź</button>
+        </div>
+        <p id="createError" class="text-xs text-red-400 hidden"></p>
+      </section>
+    </main>
+
+    <!-- WIDOK WNĘTRZA KRYPTY -->
+    <main id="insideView" class="hidden bg-slate-900 p-6 rounded-xl border border-slate-800 space-y-6">
+      <div class="flex justify-between items-start border-b border-slate-800 pb-4">
+        <div>
+          <h2 id="currentVaultTitle" class="text-2xl font-bold text-amber-500">Krypta #58</h2>
+          <p id="userRoleBadge" class="text-xs text-slate-400 mt-1">Zalogowany jako: Michał • Dowódca Krypty</p>
+        </div>
+        <button id="leaveVaultBtn" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded text-xs transition">Wyjdź z Krypty</button>
+      </div>
+
+      <!-- Stan i decyzja tygodniowa -->
+      <div class="bg-slate-950 p-4 rounded-lg border border-slate-800 flex flex-col md:flex-row justify-between items-center gap-4">
+        <div>
+          <span id="decisionStatusBadge" class="inline-block px-2 py-1 bg-red-950 text-red-400 border border-red-900 text-xs rounded mb-1">🔴 Brak decyzji (Piątek 18:00)</span>
+          <p class="text-xs text-slate-500">Zarządzanie terminami i decyzjami tygodniowymi całej grupy.</p>
+        </div>
+        <button id="toggleDecisionBtn" class="px-4 py-2 bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold rounded text-xs transition">
+          Oznacz decyzję jako PODJĘTĄ
+        </button>
+      </div>
+
+      <!-- CZŁONKOWIE KRYPTY -->
+      <div class="space-y-3">
+        <h3 class="text-sm font-semibold text-slate-400 tracking-wider uppercase">Skład Krypty</h3>
+        <div id="membersList" class="space-y-2">
+          <!-- Wstrzykiwane przez JS -->
+        </div>
+      </div>
+
+      <!-- WSPÓLNE WPISY -->
+      <div class="border-t border-slate-800 pt-6 space-y-4">
+        <h3 class="text-sm font-semibold text-slate-400 tracking-wider uppercase">Wspólne wpisy tylko tej Krypty <span class="text-xs text-amber-500/60">(izolowane dane)</span></h3>
+        <div class="flex gap-2">
+          <input type="text" id="newItemText" class="flex-1 bg-slate-950 border border-slate-800 rounded p-3 text-sm focus:outline-none focus:border-amber-500" placeholder="np. Zakupić zapasy na weekend lub nowa notatka...">
+          <button id="addItemBtn" class="px-4 py-2 bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold rounded text-sm transition">Dodaj wpis</button>
+        </div>
+        
+        <div id="itemsContainer" class="space-y-2 max-h-80 overflow-y-auto">
+          <!-- Wpisane rzeczy przez JS -->
+        </div>
+      </div>
+    </main>
+
   </div>
 
   <script>
-    const CONN_STORAGE_KEY = 'baza58_sb_conn_v1';
-    const LOCAL_DB_KEY = 'baza58_local_db_v1';
-    const SESSION_KEY = 'baza58_session_v1';
+    // Konfiguracja globalna i stan
+    let supabase = null;
+    let currentVault = null;
+    let currentUser = null; // { name, login, role, pin }
 
-    let state = {
-      vaults: [],
-      members: [],
-      items: [],
-      activeVaultId: null,
-      activeMemberId: null
-    };
+    // Wykrywanie polskich znaków i automatyczny login
+    function generateLogin(name) {
+      return name.toLowerCase()
+        .replace(/ą/g, 'a').replace(/ć/g, 'c').replace(/ę/g, 'e')
+        .replace(/ł/g, 'l').replace(/ń/g, 'n').replace(/ó/g, 'o')
+        .replace(/ś/g, 's').replace(/ź/g, 'z').replace(/ż/g, 'z')
+        .replace(/[^a-z0-9]/g, '');
+    }
 
-    function getConn() {
-      try {
-        return JSON.parse(localStorage.getItem(CONN_STORAGE_KEY) || 'null');
-      } catch {
-        return null;
+    // Wiązanie zdarzeń przy zmianie nazwy twórcy
+    document.getElementById('creatorName').addEventListener('input', (e) => {
+      document.getElementById('creatorLogin').value = generateLogin(e.target.value);
+    });
+
+    // Inicjalizacja i wczytywanie zapisanego połączenia
+    window.addEventListener('load', async () => {
+      const savedUrl = localStorage.getItem('sb_url');
+      const savedKey = localStorage.getItem('sb_key');
+      
+      if (savedUrl && savedKey) {
+        document.getElementById('supabaseUrl').value = savedUrl;
+        document.getElementById('supabaseKey').value = savedKey;
+        await initializeSupabase(savedUrl, savedKey);
       }
-    }
-
-    function setConn(conn) {
-      if (!conn || !conn.url || !conn.key) {
-        localStorage.removeItem(CONN_STORAGE_KEY);
-      } else {
-        localStorage.setItem(CONN_STORAGE_KEY, JSON.stringify({
-          url: conn.url.trim().replace(/\/+$/, ''),
-          key: conn.key.trim()
-        }));
-      }
-    }
-
-    function showMsg(text, isError = false) {
-      const el = document.getElementById('globalMsg');
-      el.textContent = text;
-      el.classList.remove('hidden');
-      el.style.borderColor = isError ? 'var(--warn)' : 'var(--border)';
-      el.style.color = isError ? '#ff9b8c' : 'var(--ink)';
-    }
-
-    function uuid() {
-      return (crypto && crypto.randomUUID)
-        ? crypto.randomUUID()
-        : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => {
-            const r = (Math.random() * 16) | 0;
-            const v = c === 'x' ? r : (r & 0x3) | 0x8;
-            return v.toString(16);
-          });
-    }
-
-    // Prosty klient REST dla Supabase (bez zewnętrznych zależności)
-    async function sbRest(path, { method = 'GET', body = null } = {}) {
-      const conn = getConn();
-      if (!conn || !conn.url || !conn.key) return null;
-      const res = await fetch(`${conn.url}/rest/v1/${path}`, {
-        method,
-        headers: {
-          apikey: conn.key,
-          Authorization: `Bearer ${conn.key}`,
-          'Content-Type': 'application/json',
-          Prefer: 'return=representation'
-        },
-        body: body ? JSON.stringify(body) : null
-      });
-      if (!res.ok) {
-        const errText = await res.text();
-        throw new Error(`Supabase (${res.status}): ${errText}`);
-      }
-      const text = await res.text();
-      return text ? JSON.parse(text) : null;
-    }
-
-    function loadLocalDb() {
-      try {
-        const raw = JSON.parse(localStorage.getItem(LOCAL_DB_KEY) || 'null');
-        if (raw) {
-          state.vaults = raw.vaults || [];
-          state.members = raw.members || [];
-          state.items = raw.items || [];
-        }
-      } catch {}
-    }
-
-    function saveLocalDb() {
-      localStorage.setItem(LOCAL_DB_KEY, JSON.stringify({
-        vaults: state.vaults,
-        members: state.members,
-        items: state.items
-      }));
-    }
-
-    async function refreshData() {
-      const conn = getConn();
-      const badge = document.getElementById('connBadge');
-
-      if (conn && conn.url && conn.key) {
+      
+      // Sprawdzenie, czy urządzenie zostało wcześniej zapamiętane
+      const rememberedUser = localStorage.getItem('remembered_user');
+      const rememberedVault = localStorage.getItem('remembered_vault');
+      if (rememberedUser && rememberedVault && supabase) {
         try {
-          const [vaults, members, items] = await Promise.all([
-            sbRest('vaults?select=*&order=vault_number.asc'),
-            sbRest('vault_members?select=*&order=created_at.asc'),
-            sbRest('vault_items?select=*&order=created_at.desc')
-          ]);
-          state.vaults = vaults || [];
-          state.members = members || [];
-          state.items = items || [];
-          badge.textContent = 'Połączono z Supabase';
-          badge.className = 'badge ok';
-          return;
-        } catch (err) {
-          badge.textContent = 'Błąd połączenia Supabase';
-          badge.className = 'badge warn';
-          showMsg(`Nie udało się pobrać danych z Supabase (${err.message}). Działa podgląd lokalny.`, true);
+          const userObj = JSON.parse(rememberedUser);
+          const vaultObj = JSON.parse(rememberedVault);
+          await enterVault(vaultObj, userObj);
+        } catch (e) {
+          console.error("Błąd automatycznego logowania", e);
         }
-      } else {
-        badge.textContent = 'Tryb lokalny (brak kluczy)';
-        badge.className = 'badge';
       }
+    });
 
-      loadLocalDb();
-    }
-
-    function persistVault(vault) {
-      const conn = getConn();
-      if (conn && conn.url && conn.key) {
-        return sbRest('vaults', { method: 'POST', body: vault }).then(rows => rows[0]);
+    // Połączenie z Supabase
+    async function initializeSupabase(url, key) {
+      const badge = document.getElementById('connectionBadge');
+      const msg = document.getElementById('connStatusMsg');
+      try {
+        supabase = supabase.createClient(url, key);
+        badge.className = "px-3 py-1 bg-emerald-950 text-emerald-400 border border-emerald-850 rounded-full text-xs font-semibold";
+        badge.textContent = "Połączono z Supabase";
+        msg.textContent = "Zapisano ustawienia połączenia.";
+        msg.className = "text-xs text-emerald-400";
+        await loadVaultsList();
+      } catch (err) {
+        badge.className = "px-3 py-1 bg-red-950 text-red-400 border border-red-800 rounded-full text-xs font-semibold";
+        badge.textContent = "Błąd połączenia";
+        msg.textContent = "Nie udało się połączyć: " + err.message;
+        msg.className = "text-xs text-red-400";
       }
-      state.vaults.push(vault);
-      saveLocalDb();
-      return Promise.resolve(vault);
     }
 
-    function updateVault(id, patch) {
-      const conn = getConn();
-      if (conn && conn.url && conn.key) {
-        return sbRest(`vaults?id=eq.${encodeURIComponent(id)}`, { method: 'PATCH', body: patch })
-          .then(rows => rows[0]);
-      }
-      state.vaults = state.vaults.map(v => (v.id === id ? { ...v, ...patch } : v));
-      saveLocalDb();
-      return Promise.resolve(state.vaults.find(v => v.id === id));
-    }
+    document.getElementById('connectBtn').addEventListener('click', async () => {
+      const url = document.getElementById('supabaseUrl').value.trim();
+      const key = document.getElementById('supabaseKey').value.trim();
+      localStorage.setItem('sb_url', url);
+      localStorage.setItem('sb_key', key);
+      await initializeSupabase(url, key);
+    });
 
-    function persistMember(member) {
-      const conn = getConn();
-      if (conn && conn.url && conn.key) {
-        return sbRest('vault_members', { method: 'POST', body: member }).then(rows => rows[0]);
-      }
-      state.members.push(member);
-      saveLocalDb();
-      return Promise.resolve(member);
-    }
+    document.getElementById('clearConnBtn').addEventListener('click', () => {
+      localStorage.removeItem('sb_url');
+      localStorage.removeItem('sb_key');
+      localStorage.removeItem('remembered_user');
+      localStorage.removeItem('remembered_vault');
+      window.location.reload();
+    });
 
-    function updateMember(id, patch) {
-      const conn = getConn();
-      if (conn && conn.url && conn.key) {
-        return sbRest(`vault_members?id=eq.${encodeURIComponent(id)}`, { method: 'PATCH', body: patch })
-          .then(rows => rows[0]);
-      }
-      state.members = state.members.map(m => (m.id === id ? { ...m, ...patch } : m));
-      saveLocalDb();
-      return Promise.resolve(state.members.find(m => m.id === id));
-    }
-
-    function deleteMember(id) {
-      const conn = getConn();
-      if (conn && conn.url && conn.key) {
-        return sbRest(`vault_members?id=eq.${encodeURIComponent(id)}`, { method: 'DELETE' });
-      }
-      state.members = state.members.filter(m => m.id !== id);
-      saveLocalDb();
-      return Promise.resolve();
-    }
-
-    function persistItem(item) {
-      const conn = getConn();
-      if (conn && conn.url && conn.key) {
-        return sbRest('vault_items', { method: 'POST', body: item }).then(rows => rows[0]);
-      }
-      state.items.unshift(item);
-      saveLocalDb();
-      return Promise.resolve(item);
-    }
-
-    function setScreen(name) {
-      ['welcomeScreen', 'createScreen', 'enterScreen', 'vaultInsideScreen'].forEach(id => {
-        document.getElementById(id).classList.add('hidden');
-      });
-      document.getElementById(name).classList.remove('hidden');
-    }
-
-    function populateEnterScreen() {
-      const sel = document.getElementById('selectVault');
-      const noVaults = document.getElementById('noVaultsHint');
-      const forms = document.getElementById('enterForms');
-
-      sel.innerHTML = '';
-      if (!state.vaults.length) {
-        noVaults.classList.remove('hidden');
-        forms.classList.add('hidden');
+    // Pobieranie aktywnych krypt i szukanie kolejnego wolnego numeru
+    async function loadVaultsList() {
+      if (!supabase) return;
+      const { data: vaults, error } = await supabase.from('vaults').select('*').order('id', { ascending: true });
+      
+      if (error) {
+        console.error("Błąd pobierania krypt:", error);
         return;
       }
 
-      noVaults.classList.add('hidden');
-      forms.classList.remove('hidden');
-
-      state.vaults.forEach(v => {
+      const select = document.getElementById('vaultSelect');
+      select.innerHTML = '<option value="">-- Wybierz z listy --</option>';
+      
+      let maxNum = 57; // domyślny punkt startowy
+      vaults.forEach(v => {
         const opt = document.createElement('option');
         opt.value = v.id;
-        opt.textContent = `Krypta #${v.vault_number} — ${v.name}`;
-        sel.appendChild(opt);
+        // Rozróżnienie nazwy/numeru
+        const numPart = v.id.slice(0,4); // uproszczone pobieranie
+        opt.textContent = `Krypta #${v.custom_number || 58} — ${v.name}`;
+        select.appendChild(opt);
+        
+        if (v.custom_number && v.custom_number > maxNum) {
+          maxNum = v.custom_number;
+        }
       });
 
-      populateMembersForSelectedVault();
+      // Wyliczanie sugestii dla nowej krypty
+      const nextSuggestedNum = maxNum + 1;
+      document.getElementById('suggestedVaultNum').textContent = `#${nextSuggestedNum}`;
+      document.getElementById('customVaultNum').value = nextSuggestedNum;
+      document.getElementById('newVaultName').placeholder = `Krypta Domowa ${nextSuggestedNum}`;
+      document.getElementById('newVaultName').value = `Krypta Domowa ${nextSuggestedNum}`;
+      document.getElementById('vaultStatusNote').innerHTML = `Numer ${maxNum} jest zajęty. Sugerujemy kolejny: <strong>#${nextSuggestedNum}</strong>`;
     }
 
-    function populateMembersForSelectedVault() {
-      const vaultId = document.getElementById('selectVault').value;
-      const memberSel = document.getElementById('loginMemberSelect');
-      memberSel.innerHTML = '';
+    // Założenie nowej Krypty (rejestracja Dowódcy)
+    document.getElementById('createVaultBtn').addEventListener('click', async () => {
+      const errEl = document.getElementById('createError');
+      errEl.classList.add('hidden');
 
-      const approved = state.members.filter(
-        m => m.vault_id === vaultId && m.role_label !== 'Oczekujący na zgodę'
-      );
-
-      if (!approved.length) {
-        const opt = document.createElement('option');
-        opt.value = '';
-        opt.textContent = 'Brak zatwierdzonych członków';
-        memberSel.appendChild(opt);
+      if (!supabase) {
+        errEl.textContent = "Najpierw połącz się z bazą Supabase w ustawieniach na górze.";
+        errEl.classList.remove('hidden');
         return;
       }
 
-      approved.forEach(m => {
-        const opt = document.createElement('option');
-        opt.value = m.id;
-        opt.textContent = `${m.display_name} (${m.is_admin ? 'Dowódca' : m.role_label})`;
-        memberSel.appendChild(opt);
-      });
-    }
-
-    function renderVaultInside() {
-      const vault = state.vaults.find(v => v.id === state.activeVaultId);
-      const me = state.members.find(m => m.id === state.activeMemberId);
-      if (!vault || !me) {
-        setScreen('welcomeScreen');
-        return;
-      }
-
-      localStorage.setItem(SESSION_KEY, JSON.stringify({
-        vaultId: vault.id,
-        memberId: me.id
-      }));
-
-      document.getElementById('insideVaultTitle').textContent =
-        `Krypta #${vault.vault_number} — ${vault.name}`;
-      document.getElementById('insideUserInfo').textContent =
-        `Zalogowany: ${me.display_name} • ${me.is_admin ? 'Dowódca / Twórca Krypty' : me.role_label}`;
-
-      const decBtn = document.getElementById('toggleDecisionBtn');
-      const decBanner = document.getElementById('decisionBanner');
-      if (vault.decision_made) {
-        decBtn.textContent = 'Decyzja podjęta (kliknij, by cofnąć)';
-        decBanner.innerHTML = `<span class="badge ok">OK</span> Decyzja tygodniowa (${vault.friday_deadline}) została podjęta. Wykrzyknik nieaktywny.`;
-      } else {
-        decBtn.textContent = 'Oznacz decyzję jako podjętą';
-        decBanner.innerHTML = `<span class="badge warn">!</span> Brak decyzji przed terminem (${vault.friday_deadline}) — wymaga uwagi w tej Krypcie.`;
-      }
-
-      // Wnioski tylko dla dowódcy tej konkretnej Krypty
-      const approvalsBox = document.getElementById('adminApprovalsBox');
-      const pendingList = document.getElementById('pendingList');
-      const pending = state.members.filter(
-        m => m.vault_id === vault.id && m.role_label === 'Oczekujący na zgodę'
-      );
-
-      if (me.is_admin) {
-        approvalsBox.classList.remove('hidden');
-        pendingList.innerHTML = '';
-        if (!pending.length) {
-          pendingList.innerHTML = '<p style="margin:0;">Brak oczekujących próśb o dołączenie.</p>';
-        } else {
-          pending.forEach(p => {
-            const div = document.createElement('div');
-            div.className = 'list-item';
-            div.innerHTML = `
-              <div>
-                <strong>${p.display_name}</strong> <span style="color:var(--muted);">(@${p.login_handle})</span>
-              </div>
-              <div class="btn-bar" style="margin:0;">
-                <button class="ok approveBtn" data-id="${p.id}">Zatwierdź</button>
-                <button class="warn rejectBtn" data-id="${p.id}">Odrzuć</button>
-              </div>
-            `;
-            pendingList.appendChild(div);
-          });
-        }
-      } else {
-        approvalsBox.classList.add('hidden');
-      }
-
-      // Zatwierdzeni członkowie tej Krypty
-      const approvedList = document.getElementById('approvedList');
-      const approved = state.members.filter(
-        m => m.vault_id === vault.id && m.role_label !== 'Oczekujący na zgodę'
-      );
-      approvedList.innerHTML = '';
-      approved.forEach(m => {
-        const div = document.createElement('div');
-        div.className = 'list-item';
-        div.innerHTML = `
-          <div>
-            <strong>${m.display_name}</strong> <span style="color:var(--muted);">(@${m.login_handle})</span>
-          </div>
-          <span class="badge ${m.is_admin ? 'ok' : ''}">${m.is_admin ? 'Dowódca Krypty' : m.role_label}</span>
-        `;
-        approvedList.appendChild(div);
-      });
-
-      // Wpisy wyłącznie dla aktywnego vault_id
-      const itemsList = document.getElementById('vaultItemsList');
-      const myVaultItems = state.items.filter(it => it.vault_id === vault.id);
-      itemsList.innerHTML = '';
-      if (!myVaultItems.length) {
-        itemsList.innerHTML = '<p style="margin:8px 0 0;">Brak wpisów w tej Krypcie.</p>';
-      } else {
-        myVaultItems.forEach(it => {
-          const div = document.createElement('div');
-          div.className = 'list-item';
-          div.innerHTML = `
-            <div><strong>${it.title}</strong></div>
-            <span style="color:var(--muted); font-size:0.84rem;">dodał(a): ${it.created_by}</span>
-          `;
-          itemsList.appendChild(div);
-        });
-      }
-
-      setScreen('vaultInsideScreen');
-    }
-
-    async function init() {
-      const savedConn = getConn();
-      if (savedConn) {
-        document.getElementById('sbUrl').value = savedConn.url || '';
-        document.getElementById('sbKey').value = savedConn.key || '';
-      }
-
-      await refreshData();
-
-      // Sugerowany kolejny numer Krypty przy tworzeniu
-      const maxNum = state.vaults.reduce((acc, v) => Math.max(acc, Number(v.vault_number) || 0), 57);
-      document.getElementById('newVaultNum').value = maxNum === 57 ? 58 : maxNum + 1;
-      document.getElementById('newVaultName').value =
-        maxNum === 57 ? 'Krypta Domowa 58' : `Krypta Domowa ${maxNum + 1}`;
-
-      // Przywrócenie aktywnej sesji, jeśli użytkownik był już w Krypcie
-      try {
-        const sess = JSON.parse(localStorage.getItem(SESSION_KEY) || 'null');
-        if (sess && sess.vaultId && sess.memberId) {
-          const v = state.vaults.find(x => x.id === sess.vaultId);
-          const m = state.members.find(x => x.id === sess.memberId && x.vault_id === sess.vaultId);
-          if (v && m && m.role_label !== 'Oczekujący na zgodę') {
-            state.activeVaultId = v.id;
-            state.activeMemberId = m.id;
-            renderVaultInside();
-            return;
-          }
-        }
-      } catch {}
-
-      setScreen('welcomeScreen');
-    }
-
-    // Zdarzenia
-    document.getElementById('saveConnBtn').addEventListener('click', async () => {
-      setConn({
-        url: document.getElementById('sbUrl').value,
-        key: document.getElementById('sbKey').value
-      });
-      await refreshData();
-      showMsg('Zapisano ustawienia połączenia.');
-    });
-
-    document.getElementById('clearConnBtn').addEventListener('click', async () => {
-      document.getElementById('sbUrl').value = '';
-      document.getElementById('sbKey').value = '';
-      setConn(null);
-      await refreshData();
-      showMsg('Przełączono na lokalny tryb testowy.');
-    });
-
-    document.getElementById('goCreateBtn').addEventListener('click', () => {
-      setScreen('createScreen');
-    });
-
-    document.getElementById('goEnterBtn').addEventListener('click', async () => {
-      await refreshData();
-      populateEnterScreen();
-      setScreen('enterScreen');
-    });
-
-    document.querySelectorAll('.backToWelcomeBtn').forEach(btn => {
-      btn.addEventListener('click', () => setScreen('welcomeScreen'));
-    });
-
-    document.getElementById('selectVault').addEventListener('change', populateMembersForSelectedVault);
-
-    document.getElementById('createVaultSubmit').addEventListener('click', async () => {
-      const vaultNum = parseInt(document.getElementById('newVaultNum').value, 10);
+      const customNum = parseInt(document.getElementById('customVaultNum').value, 10);
       const vaultName = document.getElementById('newVaultName').value.trim();
-      const founderName = document.getElementById('founderName').value.trim();
-      const founderHandle = document.getElementById('founderHandle').value.trim() || 'dowodca';
-      const founderPin = document.getElementById('founderPin').value.trim();
+      const creatorName = document.getElementById('creatorName').value.trim();
+      const creatorLogin = document.getElementById('creatorLogin').value.trim();
+      const pin = document.getElementById('creatorPin').value.trim();
+      const remember = document.getElementById('rememberMeCreate').checked;
 
-      if (!vaultNum || !vaultName || !founderName || founderPin.length < 4) {
-        showMsg('Uzupełnij numer Krypty, nazwę, swoje imię oraz PIN (min. 4 znaki).', true);
+      if (!vaultName || !creatorName || !pin) {
+        errEl.textContent = "Wypełnij wszystkie pola.";
+        errEl.classList.remove('hidden');
         return;
       }
 
-      try {
-        const createdVault = await persistVault({
-          id: uuid(),
-          vault_number: vaultNum,
-          name: vaultName,
-          friday_deadline: 'Piątek 18:00',
-          decision_made: false
-        });
-
-        const createdMember = await persistMember({
-          id: uuid(),
-          vault_id: createdVault.id,
-          login_handle: founderHandle,
-          display_name: founderName,
-          role_label: 'Dowódca Krypty',
-          is_admin: true,
-          avatar_key: 'overseer',
-          pin_code: founderPin
-        });
-
-        await refreshData();
-        state.activeVaultId = createdVault.id;
-        state.activeMemberId = createdMember.id;
-        showMsg(`Utworzono Kryptę #${createdVault.vault_number}. Jesteś w środku.`);
-        renderVaultInside();
-      } catch (err) {
-        showMsg(err.message, true);
+      if (pin.length < 6) {
+        errEl.textContent = "Bezpieczny PIN musi składać się z co najmniej 6 znaków.";
+        errEl.classList.remove('hidden');
+        return;
       }
+
+      // Sprawdzenie, czy ten numer krypty jest wolny
+      const { data: existing } = await supabase.from('vaults').select('id').eq('custom_number', customNum);
+      if (existing && existing.length > 0) {
+        errEl.textContent = `Krypta o numerze #${customNum} już istnieje! Wybierz kolejny wolny numer.`;
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      // Zapis do vaults
+      const { data: vaultData, error: vaultErr } = await supabase.from('vaults').insert([{
+        name: vaultName,
+        custom_number: customNum,
+        decision_made: false
+      }]).select();
+
+      if (vaultErr) {
+        errEl.textContent = "Błąd zapisu Krypty: " + vaultErr.message;
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      const newVault = vaultData[0];
+
+      // Zapis do vault_members (Dowódca)
+      const { error: memberErr } = await supabase.from('vault_members').insert([{
+        vault_id: newVault.id,
+        name: creatorName,
+        login: creatorLogin,
+        role: 'dowodca',
+        status: 'aktywny',
+        pin: pin
+      }]);
+
+      if (memberErr) {
+        errEl.textContent = "Błąd zapisu Dowódcy: " + memberErr.message;
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      const userObj = { name: creatorName, login: creatorLogin, role: 'dowodca', pin };
+      if (remember) {
+        localStorage.setItem('remembered_user', JSON.stringify(userObj));
+        localStorage.setItem('remembered_vault', JSON.stringify(newVault));
+      }
+
+      await enterVault(newVault, userObj);
     });
 
-    document.getElementById('loginSubmitBtn').addEventListener('click', async () => {
-      await refreshData();
-      const vaultId = document.getElementById('selectVault').value;
-      const memberId = document.getElementById('loginMemberSelect').value;
-      const pin = document.getElementById('loginPinInput').value.trim();
-      const member = state.members.find(m => m.id === memberId && m.vault_id === vaultId);
+    // Logowanie i wejście
+    document.getElementById('enterVaultBtn').addEventListener('click', async () => {
+      const errEl = document.getElementById('loginError');
+      errEl.classList.add('hidden');
 
-      if (!member) {
-        showMsg('Wybierz profil z listy.', true);
-        return;
-      }
-      if (member.pin_code !== pin) {
-        showMsg('Niepoprawny PIN.', true);
+      if (!supabase) {
+        errEl.textContent = "Połącz się z bazą Supabase.";
+        errEl.classList.remove('hidden');
         return;
       }
 
-      document.getElementById('loginPinInput').value = '';
-      state.activeVaultId = vaultId;
-      state.activeMemberId = member.id;
-      renderVaultInside();
+      const vaultId = document.getElementById('vaultSelect').value;
+      const userName = document.getElementById('loginUser').value.trim();
+      const pin = document.getElementById('loginPin').value.trim();
+      const remember = document.getElementById('rememberMeLogin').checked;
+
+      if (!vaultId || !userName || !pin) {
+        errEl.textContent = "Wypełnij wszystkie pola.";
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      // Pobranie krypty
+      const { data: vaults } = await supabase.from('vaults').select('*').eq('id', vaultId);
+      if (!vaults || vaults.length === 0) {
+        errEl.textContent = "Nie odnaleziono Krypty.";
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      const targetVault = vaults[0];
+
+      // Weryfikacja członka po imieniu/loginie i PIN-ie
+      const { data: members, error } = await supabase.from('vault_members')
+        .select('*')
+        .eq('vault_id', targetVault.id)
+        .eq('pin', pin);
+
+      if (error || !members || members.length === 0) {
+        errEl.textContent = "Nieprawidłowy PIN lub brak dostępu dla tego użytkownika.";
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      // Szukanie pasującego usera (obsługa loginu lub imienia z polskimi znakami)
+      const user = members.find(m => m.name.toLowerCase() === userName.toLowerCase() || m.login === generateLogin(userName));
+      if (!user) {
+        errEl.textContent = "Użytkownik nie jest przypisany do tej Krypty. Poczekaj na akceptację Dowódcy.";
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      if (user.status !== 'aktywny') {
+        errEl.textContent = "Twój status to: " + user.status + ". Poczekaj na aktywację ze strony Dowódcy.";
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      const userObj = { name: user.name, login: user.login, role: user.role, pin: user.pin };
+      if (remember) {
+        localStorage.setItem('remembered_user', JSON.stringify(userObj));
+        localStorage.setItem('remembered_vault', JSON.stringify(targetVault));
+      }
+
+      await enterVault(targetVault, userObj);
     });
 
-    document.getElementById('requestJoinBtn').addEventListener('click', async () => {
-      const vaultId = document.getElementById('selectVault').value;
-      const name = document.getElementById('reqNameInput').value.trim();
-      const handle = document.getElementById('reqHandleInput').value.trim() || name.toLowerCase().replace(/\s+/g, '');
-      const pin = document.getElementById('reqPinInput').value.trim();
+    // Przejście do widoku Krypty
+    async function enterVault(vault, user) {
+      currentVault = vault;
+      currentUser = user;
 
-      if (!vaultId || !name || pin.length < 4) {
-        showMsg('Podaj imię oraz PIN (min. 4 znaki), aby wysłać prośbę o zgodę.', true);
-        return;
-      }
+      document.getElementById('authView').classList.add('hidden');
+      document.getElementById('insideView').classList.remove('hidden');
+      document.getElementById('logoutBtn').classList.remove('hidden');
 
-      try {
-        await persistMember({
-          id: uuid(),
-          vault_id: vaultId,
-          login_handle: handle,
-          display_name: name,
-          role_label: 'Oczekujący na zgodę',
-          is_admin: false,
-          avatar_key: 'vault_dweller',
-          pin_code: pin
-        });
-        document.getElementById('reqNameInput').value = '';
-        document.getElementById('reqHandleInput').value = '';
-        document.getElementById('reqPinInput').value = '';
-        await refreshData();
-        showMsg('Prośba wysłana. Dowódca tej Krypty musi zatwierdzić Twoje dołączenie.');
-      } catch (err) {
-        showMsg(err.message, true);
+      document.getElementById('currentVaultTitle').textContent = `Krypta #${vault.custom_number || 58} — ${vault.name}`;
+      document.getElementById('userRoleBadge').innerHTML = `Zalogowany jako: <strong>${user.name}</strong> • ${user.role === 'dowodca' ? '🎖️ Dowódca Krypty' : '👥 Członek'}`;
+
+      updateDecisionBadge(vault.decision_made);
+      await loadVaultMembers();
+      await loadVaultItems();
+    }
+
+    // Aktualizacja decyzji tygodniowej
+    function updateDecisionBadge(isMade) {
+      const badge = document.getElementById('decisionStatusBadge');
+      const btn = document.getElementById('toggleDecisionBtn');
+      if (isMade) {
+        badge.className = "inline-block px-2 py-1 bg-emerald-950 text-emerald-400 border border-emerald-900 text-xs rounded mb-1";
+        badge.textContent = "🟢 Decyzja tygodniowa została podjęta!";
+        btn.textContent = "Oznacz jako BRAK DECYZJI";
+      } else {
+        badge.className = "inline-block px-2 py-1 bg-red-950 text-red-400 border border-red-900 text-xs rounded mb-1";
+        badge.textContent = "🔴 Brak decyzji (Piątek 18:00) — wymaga uwagi";
+        btn.textContent = "Oznacz decyzję jako PODJĘTĄ";
       }
-    });
+    }
 
     document.getElementById('toggleDecisionBtn').addEventListener('click', async () => {
-      const vault = state.vaults.find(v => v.id === state.activeVaultId);
-      if (!vault) return;
-      await updateVault(vault.id, { decision_made: !vault.decision_made });
-      await refreshData();
-      renderVaultInside();
-    });
+      if (!supabase || !currentVault) return;
+      const newStatus = !currentVault.decision_made;
 
-    document.getElementById('logoutVaultBtn').addEventListener('click', () => {
-      localStorage.removeItem(SESSION_KEY);
-      state.activeVaultId = null;
-      state.activeMemberId = null;
-      setScreen('welcomeScreen');
-    });
+      const { error } = await supabase.from('vaults')
+        .update({ decision_made: newStatus })
+        .eq('id', currentVault.id);
 
-    document.getElementById('pendingList').addEventListener('click', async (e) => {
-      const approveId = e.target.getAttribute('data-id');
-      if (!approveId) return;
-
-      if (e.target.classList.contains('approveBtn')) {
-        await updateMember(approveId, { role_label: 'Członek Krypty' });
-        showMsg('Zatwierdzono nowego członka Krypty.');
-      } else if (e.target.classList.contains('rejectBtn')) {
-        await deleteMember(approveId);
-        showMsg('Odrzucono prośbę o dołączenie.');
+      if (!error) {
+        currentVault.decision_made = newStatus;
+        updateDecisionBadge(newStatus);
       }
-      await refreshData();
-      renderVaultInside();
     });
+
+    // Pobieranie listy członków
+    async function loadVaultMembers() {
+      if (!supabase || !currentVault) return;
+      const { data: members } = await supabase.from('vault_members')
+        .select('*')
+        .eq('vault_id', currentVault.id);
+
+      const list = document.getElementById('membersList');
+      list.innerHTML = '';
+
+      members.forEach(m => {
+        const item = document.createElement('div');
+        item.className = "flex justify-between items-center bg-slate-950 p-3 rounded border border-slate-800";
+        
+        let actionsHtml = '';
+        // Dowódca może zatwierdzać oczekujących lub zapraszać
+        if (currentUser.role === 'dowodca' && m.status === 'oczekujący') {
+          actionsHtml = `<button onclick="approveMember('${m.id}')" class="px-2 py-1 bg-emerald-600 hover:bg-emerald-500 text-slate-100 font-bold rounded text-xs transition">Zatwierdź</button>`;
+        }
+
+        item.innerHTML = `
+          <div>
+            <span class="font-bold text-slate-300">${m.name}</span> <span class="text-xs text-slate-500">(@${m.login})</span>
+            <span class="ml-2 text-xs px-2 py-0.5 rounded ${m.role === 'dowodca' ? 'bg-amber-950 text-amber-400 border border-amber-900' : 'bg-slate-800 text-slate-300'}">${m.role}</span>
+            <span class="ml-2 text-xs text-slate-400">[status: ${m.status}]</span>
+          </div>
+          <div>${actionsHtml}</div>
+        `;
+        list.appendChild(item);
+      });
+    }
+
+    window.approveMember = async (memberId) => {
+      if (!supabase) return;
+      const { error } = await supabase.from('vault_members')
+        .update({ status: 'aktywny' })
+        .eq('id', memberId);
+      
+      if (!error) {
+        await loadVaultMembers();
+      }
+    };
+
+    // Obsługa wpisów Krypty (izolacja)
+    async function loadVaultItems() {
+      if (!supabase || !currentVault) return;
+      const { data: items } = await supabase.from('vault_items')
+        .select('*')
+        .eq('vault_id', currentVault.id)
+        .order('created_at', { ascending: false });
+
+      const container = document.getElementById('itemsContainer');
+      container.innerHTML = '';
+
+      if (!items || items.length === 0) {
+        container.innerHTML = `<p class="text-sm text-slate-500 italic">Brak wpisów w tej Krypcie.</p>`;
+        return;
+      }
+
+      items.forEach(it => {
+        const item = document.createElement('div');
+        item.className = "bg-slate-950 p-3 rounded border border-slate-850 flex justify-between items-start gap-4";
+        item.innerHTML = `
+          <div class="space-y-1">
+            <p class="text-sm text-slate-200">${it.content || it.payload?.text || JSON.stringify(it.payload)}</p>
+            <p class="text-[10px] text-slate-500">Autor: ${it.author_name || 'Członek Krypty'} • ${new Date(it.created_at).toLocaleString('pl-PL')}</p>
+          </div>
+        `;
+        container.appendChild(item);
+      });
+    }
 
     document.getElementById('addItemBtn').addEventListener('click', async () => {
-      const title = document.getElementById('itemTitleInput').value.trim();
-      const vault = state.vaults.find(v => v.id === state.activeVaultId);
-      const me = state.members.find(m => m.id === state.activeMemberId);
-      if (!title || !vault || !me) return;
+      const text = document.getElementById('newItemText').value.trim();
+      if (!text || !supabase || !currentVault) return;
 
-      try {
-        await persistItem({
-          id: uuid(),
-          vault_id: vault.id,
-          kind: 'note',
-          title,
-          payload: {},
-          created_by: me.display_name
-        });
-        document.getElementById('itemTitleInput').value = '';
-        await refreshData();
-        renderVaultInside();
-      } catch (err) {
-        showMsg(err.message, true);
+      const { error } = await supabase.from('vault_items').insert([{
+        vault_id: currentVault.id,
+        kind: 'note',
+        content: text,
+        author_name: currentUser.name
+      }]);
+
+      if (!error) {
+        document.getElementById('newItemText').value = '';
+        await loadVaultItems();
+      } else {
+        console.error("Błąd zapisu wpisu:", error);
       }
     });
 
-    init();
+    // Wyjście i wylogowanie
+    document.getElementById('leaveVaultBtn').addEventListener('click', () => {
+      currentVault = null;
+      currentUser = null;
+      localStorage.removeItem('remembered_user');
+      localStorage.removeItem('remembered_vault');
+      document.getElementById('insideView').classList.add('hidden');
+      document.getElementById('logoutBtn').classList.add('hidden');
+      document.getElementById('authView').classList.remove('hidden');
+    });
+
+    document.getElementById('logoutBtn').addEventListener('click', () => {
+      document.getElementById('leaveVaultBtn').click();
+    });
   </script>
 </body>
 </html>
