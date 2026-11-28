@@ -187,13 +187,14 @@
         <div class="bg-slate-900 p-6 rounded-2xl border border-slate-800 space-y-4">
           <div class="flex justify-between items-center flex-wrap gap-2">
             <h3 id="mealFormTitle" class="text-lg font-bold text-slate-100">➕ Dodaj potrawę lub kontrofertę do dnia</h3>
-            <span class="text-xs text-slate-400">Potrawy układają się automatycznie w logicznej kolejności pór dnia</span>
+            <span class="text-xs text-slate-400">Wpisz nazwę, aby wyszukać zapisane potrawy i uzupełnić parametry jednym kliknięciem</span>
           </div>
 
           <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
-            <div class="md:col-span-2">
-              <label class="block text-xs font-medium text-slate-400 mb-1">Nazwa potrawy / propozycja</label>
-              <input type="text" id="mealTitle" class="w-full bg-slate-950 border border-slate-700 rounded-lg p-2.5 text-sm" placeholder="np. Tosty z jajkiem i boczkiem albo Dorsz pieczony">
+            <div class="md:col-span-2 relative">
+              <label class="block text-xs font-medium text-slate-400 mb-1">Nazwa potrawy / wyszukiwarka przepisów</label>
+              <input type="text" id="mealTitle" autocomplete="off" class="w-full bg-slate-950 border border-slate-700 rounded-lg p-2.5 text-sm focus:outline-none focus:border-amber-500" placeholder="Zacznij pisać, np. tosty, zupa, dorsz, kotlety...">
+              <div id="mealSuggestionsBox" class="hidden absolute z-20 left-0 right-0 mt-1 bg-slate-950 border border-amber-500/60 rounded-xl shadow-2xl max-h-64 overflow-y-auto divide-y divide-slate-800/80"></div>
             </div>
             <div>
               <label class="block text-xs font-medium text-slate-400 mb-1">Typ potrawy</label>
@@ -257,9 +258,15 @@
             </div>
           </div>
 
-          <div>
-            <label class="block text-xs font-medium text-slate-400 mb-1">Składniki bazowe (do przeliczenia porcji)</label>
-            <input type="text" id="ingredientsText" class="w-full bg-slate-950 border border-slate-700 rounded-lg p-2.5 text-sm" placeholder="np. 4 kromki chleba, 4 jajka, 100 g boczku">
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="md:col-span-2">
+              <label class="block text-xs font-medium text-slate-400 mb-1">Składniki bazowe (do przeliczenia porcji)</label>
+              <input type="text" id="ingredientsText" class="w-full bg-slate-950 border border-slate-700 rounded-lg p-2.5 text-sm" placeholder="np. 4 kromki chleba, 4 jajka, 100 g boczku">
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-400 mb-1">Zdjęcie potrawy — URL (opcjonalnie)</label>
+              <input type="text" id="imageUrl" class="w-full bg-slate-950 border border-slate-700 rounded-lg p-2.5 text-sm" placeholder="https://... lub img/dorsz.jpg">
+            </div>
           </div>
 
           <div class="flex flex-wrap justify-between items-center gap-3 pt-1">
@@ -272,7 +279,7 @@
         <div class="bg-slate-900 p-6 rounded-2xl border border-slate-800 space-y-4">
           <div class="flex justify-between items-center flex-wrap gap-2">
             <h3 id="dayMealsHeading" class="text-lg font-bold text-slate-100">Potrawy na dzień</h3>
-            <span class="text-xs text-slate-400">Łapki, kontroferty, status gotowości oraz ocena 1–5 po zjedzeniu</span>
+            <span class="text-xs text-slate-400">Łapki, kontroferty, zdjęcia, status gotowości oraz ocena 1–5 po zjedzeniu</span>
           </div>
           <div id="dayMealsContainer" class="space-y-3"></div>
         </div>
@@ -325,6 +332,64 @@
       'Inne': 'dowolna pora'
     };
 
+    const STARTER_RECIPES = [
+      {
+        title: 'Tosty z jajkiem i boczkiem',
+        mealKind: 'Śniadanie',
+        basePortions: 2,
+        deliveryWave: 'Poniedziałek rano (na Pn–Wt)',
+        prepStart: 'Tego samego dnia na 20 min przed',
+        serveTime: '08:30',
+        timeAndCost: '20 min • ok. 18 zł',
+        ingredients: '4 kromki chleba tostowego, 4 jajka, 120 g boczku, masło',
+        imageUrl: ''
+      },
+      {
+        title: 'Zupa pomidorowa z makaronem',
+        mealKind: 'Zupa',
+        basePortions: 4,
+        deliveryWave: 'Poniedziałek rano (na Pn–Wt)',
+        prepStart: 'Tego samego dnia rano — wywar z włoszczyzny',
+        serveTime: '14:00',
+        timeAndCost: '50 min • ok. 26 zł',
+        ingredients: '500 ml passaty pomidorowej, 1.5 l bulionu, 200 g makaronu, śmietanka',
+        imageUrl: ''
+      },
+      {
+        title: 'Kotlety z pieczarkami i ziemniakami',
+        mealKind: 'Drugie danie',
+        basePortions: 3,
+        deliveryWave: 'Środa',
+        prepStart: 'Dzień wcześniej — ugotować i schłodzić ziemniaki w lodówce',
+        serveTime: '17:00',
+        timeAndCost: '45 min • ok. 38 zł',
+        ingredients: '450 g mięsa / kotletów, 300 g pieczarek, 600 g ziemniaków, cebula',
+        imageUrl: ''
+      },
+      {
+        title: 'Dorsz pieczony z warzywami',
+        mealKind: 'Drugie danie',
+        basePortions: 2,
+        deliveryWave: 'Piątek (na Pt–Nd)',
+        prepStart: 'Dzień wcześniej — zamarynować rybę w lodówce',
+        serveTime: '17:30',
+        timeAndCost: '35 min • ok. 44 zł',
+        ingredients: '400 g świeżego dorsza, cytryna, oliwa, cukinia, pomidorki',
+        imageUrl: ''
+      },
+      {
+        title: 'Carbonara pasta lux',
+        mealKind: 'Drugie danie',
+        basePortions: 2,
+        deliveryWave: 'Piątek (na Pt–Nd)',
+        prepStart: 'Tego samego dnia na 15 min przed',
+        serveTime: '18:00',
+        timeAndCost: '25 min • ok. 32 zł',
+        ingredients: '250 g makaronu spaghetti, 150 g guanciale / boczku, 3 żółtka, parmezan, pieprz',
+        imageUrl: ''
+      }
+    ];
+
     let dbClient = null;
     let currentVault = null;
     let currentUser = null;
@@ -347,6 +412,15 @@
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;');
+    }
+
+    function sanitizeImageUrl(url) {
+      const clean = String(url || '').trim();
+      if (!clean) return '';
+      if (/^(https?:\/\/|\/|\.\/|\.\.\/|[a-zA-Z0-9_-]+\/)/i.test(clean)) {
+        return clean;
+      }
+      return '';
     }
 
     function getVaultNumber(vault, fallbackIdx) {
@@ -373,6 +447,120 @@
 
     document.getElementById('creatorName').addEventListener('input', (e) => {
       document.getElementById('creatorLogin').value = generateLogin(e.target.value);
+    });
+
+    function buildRecipeCatalog() {
+      const map = new Map();
+
+      STARTER_RECIPES.forEach((r) => {
+        const key = r.title.toLowerCase().trim();
+        map.set(key, {
+          ...r,
+          sourceLabel: 'Baza startowa',
+          rating: null
+        });
+      });
+
+      allVaultItems
+        .filter((r) => r.kind === 'meal_plan')
+        .forEach((r) => {
+          const meta = parseItemMeta(r);
+          const title = String(meta.title || r.title || '').trim();
+          if (!title) return;
+          const key = title.toLowerCase();
+          map.set(key, {
+            title,
+            mealKind: meta.mealKind || 'Drugie danie',
+            basePortions: Math.max(1, parseInt(meta.basePortions, 10) || 2),
+            deliveryWave: meta.deliveryWave || 'Poniedziałek rano (na Pn–Wt)',
+            prepStart: meta.prepStart || '',
+            serveTime: meta.serveTime || '',
+            timeAndCost: meta.timeAndCost || '',
+            ingredients: meta.ingredients || '',
+            imageUrl: meta.imageUrl || '',
+            rating: meta.rating || null,
+            sourceLabel: 'Z Krypty'
+          });
+        });
+
+      return Array.from(map.values());
+    }
+
+    function renderMealSuggestions(queryText) {
+      const box = document.getElementById('mealSuggestionsBox');
+      const q = String(queryText || '').toLowerCase().trim();
+      const catalog = buildRecipeCatalog();
+
+      const matches = catalog
+        .filter((item) => !q ||
+          item.title.toLowerCase().includes(q) ||
+          String(item.ingredients || '').toLowerCase().includes(q) ||
+          String(item.mealKind || '').toLowerCase().includes(q)
+        )
+        .slice(0, 8);
+
+      if (matches.length === 0) {
+        box.innerHTML = `<div class="p-3 text-xs text-slate-400">Brak pasujących potraw w bazie — zapiszesz ten wpis jako nową potrawę.</div>`;
+        box.classList.remove('hidden');
+        return;
+      }
+
+      box.innerHTML = matches.map((item, idx) => {
+        const ratingBadge = item.rating ? ` • ★ ${escapeHtml(item.rating)}/5` : '';
+        const imgTag = sanitizeImageUrl(item.imageUrl)
+          ? `<img src="${escapeHtml(sanitizeImageUrl(item.imageUrl))}" alt="" class="w-10 h-10 rounded-lg object-cover border border-slate-700 shrink-0">`
+          : `<div class="w-10 h-10 rounded-lg bg-slate-900 border border-slate-800 flex items-center justify-center text-base shrink-0">🍽️</div>`;
+
+        return `
+          <button type="button" data-recipe-idx="${idx}" class="w-full text-left p-3 hover:bg-slate-900/90 flex items-center gap-3 transition">
+            ${imgTag}
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-sm font-bold text-slate-100 truncate">${escapeHtml(item.title)}</span>
+                <span class="text-[11px] px-2 py-0.5 rounded bg-slate-800 text-amber-300 shrink-0">${escapeHtml(item.sourceLabel)}${ratingBadge}</span>
+              </div>
+              <div class="text-xs text-slate-400 truncate mt-0.5">
+                ${escapeHtml(item.mealKind)} • baza ${escapeHtml(item.basePortions)} os.${item.ingredients ? ` • ${escapeHtml(item.ingredients)}` : ''}
+              </div>
+            </div>
+          </button>
+        `;
+      }).join('');
+
+      matches.forEach((item, idx) => {
+        const btn = box.querySelector(`[data-recipe-idx="${idx}"]`);
+        if (btn) {
+          btn.addEventListener('mousedown', (e) => {
+            e.preventDefault();
+            applyRecipeToForm(item);
+            box.classList.add('hidden');
+          });
+        }
+      });
+
+      box.classList.remove('hidden');
+    }
+
+    function applyRecipeToForm(recipe) {
+      document.getElementById('mealTitle').value = recipe.title || '';
+      if (recipe.mealKind) document.getElementById('mealKind').value = recipe.mealKind;
+      if (recipe.basePortions) document.getElementById('basePortions').value = recipe.basePortions;
+      if (recipe.deliveryWave) document.getElementById('deliveryWave').value = recipe.deliveryWave;
+      document.getElementById('prepStart').value = recipe.prepStart || '';
+      document.getElementById('serveTime').value = recipe.serveTime || '';
+      document.getElementById('timeAndCost').value = recipe.timeAndCost || '';
+      document.getElementById('ingredientsText').value = recipe.ingredients || '';
+      document.getElementById('imageUrl').value = recipe.imageUrl || '';
+      updatePortionScalePreview();
+    }
+
+    const mealTitleInput = document.getElementById('mealTitle');
+    mealTitleInput.addEventListener('input', (e) => renderMealSuggestions(e.target.value));
+    mealTitleInput.addEventListener('focus', (e) => renderMealSuggestions(e.target.value));
+    mealTitleInput.addEventListener('blur', () => {
+      setTimeout(() => {
+        document.getElementById('mealSuggestionsBox').classList.add('hidden');
+      }, 160);
     });
 
     window.addEventListener('load', async () => {
@@ -936,17 +1124,21 @@
         const rating = meta.rating ? `${meta.rating}/5` : 'brak oceny';
         const suggestedHour = KIND_SUGGESTED_TIME[meta.mealKind] || 'dowolna pora';
         const dishTitle = meta.title || row.title || 'Bez nazwy';
+        const safeImg = sanitizeImageUrl(meta.imageUrl);
 
         return `
           <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 space-y-3">
-            <div class="flex flex-col md:flex-row md:items-center justify-between gap-2">
-              <div>
-                <span class="text-xs font-bold px-2.5 py-0.5 rounded bg-amber-950 text-amber-300 border border-amber-800/70 mr-2">${escapeHtml(meta.mealKind || 'Potrawa')}</span>
-                <span class="text-xs px-2 py-0.5 rounded bg-slate-800 text-slate-300 mr-2">${escapeHtml(meta.mealMode || 'Propozycja')}</span>
-                <span class="text-xs text-slate-400">Sugerowana pora: ${escapeHtml(suggestedHour)}</span>
-                <h4 class="text-base font-bold text-slate-100 mt-1">${escapeHtml(dishTitle)}</h4>
+            <div class="flex flex-col md:flex-row md:items-start justify-between gap-3">
+              <div class="flex items-start gap-3">
+                ${safeImg ? `<img src="${escapeHtml(safeImg)}" alt="${escapeHtml(dishTitle)}" onerror="this.style.display='none'" class="w-20 h-20 rounded-xl object-cover border border-slate-800 shrink-0">` : ''}
+                <div>
+                  <span class="text-xs font-bold px-2.5 py-0.5 rounded bg-amber-950 text-amber-300 border border-amber-800/70 mr-2">${escapeHtml(meta.mealKind || 'Potrawa')}</span>
+                  <span class="text-xs px-2 py-0.5 rounded bg-slate-800 text-slate-300 mr-2">${escapeHtml(meta.mealMode || 'Propozycja')}</span>
+                  <span class="text-xs text-slate-400">Sugerowana pora: ${escapeHtml(suggestedHour)}</span>
+                  <h4 class="text-base font-bold text-slate-100 mt-1">${escapeHtml(dishTitle)}</h4>
+                </div>
               </div>
-              <div class="text-xs text-slate-400 text-left md:text-right">
+              <div class="text-xs text-slate-400 text-left md:text-right shrink-0">
                 <div>Porcje: <strong>${targetP} os.</strong> (baza ${baseP} os., mnożnik ${mult}x)</div>
                 <div>Fala: <strong>${escapeHtml(meta.deliveryWave || '—')}</strong></div>
               </div>
@@ -1041,6 +1233,7 @@
         serveTime: document.getElementById('serveTime').value.trim(),
         timeAndCost: document.getElementById('timeAndCost').value.trim(),
         ingredients: document.getElementById('ingredientsText').value.trim(),
+        imageUrl: document.getElementById('imageUrl').value.trim(),
         author: currentUser.name,
         upVotes: 0,
         downVotes: 0,
@@ -1062,6 +1255,7 @@
       document.getElementById('serveTime').value = '';
       document.getElementById('timeAndCost').value = '';
       document.getElementById('ingredientsText').value = '';
+      document.getElementById('imageUrl').value = '';
       await refreshVaultData();
     });
 
