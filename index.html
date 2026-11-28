@@ -3,14 +3,12 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Baza Domowa '58 — Rejestr Krypt</title>
-  <!-- Tailwind CSS dla ładnego wyglądu -->
+  <title>Baza Domowa '58 — Krypta i Plan Żywieniowy</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Supabase JS Client -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     body {
-      background-color: #0f172a;
+      background-color: #0b1120;
       color: #f1f5f9;
       font-family: system-ui, -apple-system, sans-serif;
     }
@@ -18,581 +16,142 @@
 </head>
 <body class="p-4 md:p-8">
 
-  <div class="max-w-4xl mx-auto space-y-6">
-    
+  <div class="max-w-5xl mx-auto space-y-6">
+
     <!-- NAGŁÓWEK -->
-    <header class="flex flex-col md:flex-row justify-between items-start md:items-center bg-slate-900 p-6 rounded-xl border border-slate-800 gap-4">
+    <header class="flex flex-col md:flex-row justify-between items-start md:items-center bg-slate-900 p-6 rounded-2xl border border-slate-800 gap-4">
       <div>
         <h1 class="text-3xl font-extrabold text-amber-500 tracking-wide">BAZA DOMOWA '58</h1>
-        <p class="text-slate-400 text-sm mt-1">Bezpieczny Rejestr Krypt Domowych & Isolation Zone</p>
+        <p class="text-slate-400 text-sm mt-1">Rejestr Krypt, Plan Żywieniowy (Pn–Nd) i Logistyka Fali Dostaw</p>
       </div>
       <div class="flex items-center gap-3">
         <span id="connectionBadge" class="px-3 py-1 bg-red-950 text-red-400 border border-red-800 rounded-full text-xs font-semibold">Brak połączenia z Supabase</span>
-        <button id="logoutBtn" class="hidden px-3 py-1 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded text-xs transition">Wyloguj</button>
+        <button id="logoutBtn" class="hidden px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 rounded-lg text-xs font-semibold transition">Wyjdź z Krypty</button>
       </div>
     </header>
 
     <!-- USTAWIENIA POŁĄCZENIA -->
-    <details class="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden" id="connectionDetails">
+    <details class="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden" id="connectionDetails">
       <summary class="p-4 font-semibold text-slate-300 cursor-pointer hover:bg-slate-800/50 transition select-none">
-        ⚙️ Ustawienia połączenia z Supabase <span class="text-xs text-amber-500/80">(wymagane do zapisu w chmurze)</span>
+        ⚙️ Ustawienia połączenia z Supabase <span class="text-xs text-amber-400/80">(zapis w przeglądarce)</span>
       </summary>
-      <div class="p-4 bg-slate-950/50 border-t border-slate-800 space-y-4">
+      <div class="p-4 bg-slate-950/60 border-t border-slate-800 space-y-4">
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
             <label class="block text-xs font-medium text-slate-400 mb-1">Project URL</label>
-            <input type="text" id="supabaseUrl" class="w-full bg-slate-900 border border-slate-700 rounded p-2 text-sm focus:outline-none focus:border-amber-500" placeholder="https://xyz.supabase.co">
+            <input type="text" id="supabaseUrl" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2.5 text-sm focus:outline-none focus:border-amber-500" placeholder="https://xyz.supabase.co">
           </div>
           <div>
             <label class="block text-xs font-medium text-slate-400 mb-1">anon / publishable key</label>
-            <input type="password" id="supabaseKey" class="w-full bg-slate-900 border border-slate-700 rounded p-2 text-sm focus:outline-none focus:border-amber-500" placeholder="Klucz anon/publishable">
+            <input type="password" id="supabaseKey" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2.5 text-sm focus:outline-none focus:border-amber-500" placeholder="Klucz anon/publishable">
           </div>
         </div>
-        <div class="flex gap-2">
-          <button id="connectBtn" class="px-4 py-2 bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold rounded text-sm transition">Zapisz i połącz</button>
-          <button id="clearConnBtn" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded text-sm transition">Wyczyść (tryb lokalny)</button>
+        <div class="flex flex-wrap gap-2">
+          <button id="connectBtn" class="px-4 py-2 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold rounded-lg text-sm transition">Zapisz i połącz</button>
+          <button id="clearConnBtn" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-lg text-sm transition">Wyczyść i zapomnij urządzenie</button>
         </div>
-        <p id="connStatusMsg" class="text-xs text-slate-500"></p>
+        <p id="connStatusMsg" class="text-xs text-slate-400"></p>
       </div>
     </details>
 
-    <!-- GŁÓWNY PANEL LOGOWANIA / REJESTRACJI -->
-    <main id="authView" class="bg-slate-900 p-6 rounded-xl border border-slate-800 space-y-8">
-      
-      <!-- Sekcja A: Wybór i wejście do istniejącej Krypty -->
+    <!-- LOGOWANIE I TWORZENIE KRYPTY -->
+    <main id="authView" class="bg-slate-900 p-6 rounded-2xl border border-slate-800 space-y-8">
+
       <section class="space-y-4">
-        <h2 class="text-xl font-bold text-slate-200 flex items-center gap-2">🔑 Wejdź do istniejącej Krypty</h2>
+        <h2 class="text-xl font-bold text-slate-100">🔑 Wejdź do istniejącej Krypty</h2>
         <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div>
-            <label class="block text-xs font-medium text-slate-400 mb-1">Wybierz Kryptę</label>
-            <select id="vaultSelect" class="w-full bg-slate-900 border border-slate-700 rounded p-2 text-sm focus:outline-none focus:border-amber-500">
+            <label class="block text-xs font-medium text-slate-400 mb-1">Wybierz Kryptę (rosnąco)</label>
+            <select id="vaultSelect" class="w-full bg-slate-950 border border-slate-700 rounded-lg p-2.5 text-sm focus:outline-none focus:border-amber-500">
               <option value="">-- Wybierz z listy --</option>
             </select>
           </div>
           <div>
-            <label class="block text-xs font-medium text-slate-400 mb-1">Twój Login / Imię</label>
-            <input type="text" id="loginUser" class="w-full bg-slate-900 border border-slate-700 rounded p-2 text-sm focus:outline-none focus:border-amber-500" placeholder="np. Michał">
+            <label class="block text-xs font-medium text-slate-400 mb-1">Imię lub Login</label>
+            <input type="text" id="loginUser" class="w-full bg-slate-950 border border-slate-700 rounded-lg p-2.5 text-sm focus:outline-none focus:border-amber-500" placeholder="np. Michał">
           </div>
           <div>
-            <label class="block text-xs font-medium text-slate-400 mb-1">PIN dostępu</label>
-            <input type="password" id="loginPin" class="w-full bg-slate-900 border border-slate-700 rounded p-2 text-sm focus:outline-none focus:border-amber-500" placeholder="Wprowadź swój PIN">
+            <label class="block text-xs font-medium text-slate-400 mb-1">Hasło / PIN (min. 6 znaków)</label>
+            <input type="password" id="loginPin" class="w-full bg-slate-950 border border-slate-700 rounded-lg p-2.5 text-sm focus:outline-none focus:border-amber-500" placeholder="Wpisz hasło lub PIN">
           </div>
         </div>
-        
-        <div class="flex items-center justify-between flex-wrap gap-3 pt-2">
-          <label class="flex items-center gap-2 text-xs text-slate-400 cursor-pointer">
-            <input type="checkbox" id="rememberMeLogin" class="rounded border-slate-700 bg-slate-900 text-amber-500 focus:ring-0">
-            Zapamiętaj mnie na tym urządzeniu
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+          <label class="flex items-center gap-2 text-xs text-slate-300 cursor-pointer">
+            <input type="checkbox" id="rememberMeLogin" class="rounded border-slate-700 bg-slate-900 text-amber-500">
+            Zapamiętaj to urządzenie (nie pytaj o hasło/PIN na tym sprzęcie)
           </label>
-          <button id="enterVaultBtn" class="px-6 py-2 bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold rounded text-sm transition">Autoryzuj i wejdź</button>
+          <button id="enterVaultBtn" class="px-6 py-2.5 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold rounded-lg text-sm transition">Wejdź do Krypty</button>
         </div>
         <p id="loginError" class="text-xs text-red-400 hidden"></p>
       </section>
 
       <hr class="border-slate-800">
 
-      <!-- Sekcja B: Tworzenie nowej Krypty -->
       <section class="space-y-4">
-        <h2 class="text-xl font-bold text-slate-200 flex items-center gap-2">🏗️ Załóż nową Kryptę</h2>
-        
+        <h2 class="text-xl font-bold text-slate-100">🏗️ Załóż nową Kryptę</h2>
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
-            <label class="block text-xs font-medium text-slate-400 mb-1">Sugerowany Numer Krypty (zablokowany automatycznie)</label>
-            <div class="flex gap-2">
-              <span id="suggestedVaultNum" class="bg-slate-950 border border-slate-800 text-amber-500 font-mono font-bold px-4 py-2 rounded text-sm flex items-center">#58</span>
+            <label class="block text-xs font-medium text-slate-400 mb-1">Sugerowany kolejny numer Krypty</label>
+            <div class="flex items-center gap-3 bg-slate-950 border border-slate-800 rounded-lg px-4 py-2.5">
+              <span id="suggestedVaultNum" class="text-amber-400 font-mono font-extrabold text-base">#58</span>
               <input type="number" id="customVaultNum" class="hidden" value="58">
-              <span id="vaultStatusNote" class="text-xs text-slate-500 flex items-center">Pierwsza podstawowa Krypta</span>
+              <span id="vaultStatusNote" class="text-xs text-slate-400">Krypta #58 to punkt wyjścia</span>
             </div>
           </div>
           <div>
-            <label class="block text-xs font-medium text-slate-400 mb-1">Nazwa Krypty (możesz edytować)</label>
-            <input type="text" id="newVaultName" class="w-full bg-slate-900 border border-slate-700 rounded p-2 text-sm focus:outline-none focus:border-amber-500" placeholder="Krypta Domowa 58">
+            <label class="block text-xs font-medium text-slate-400 mb-1">Nazwa Krypty (sugestia lub własna)</label>
+            <input type="text" id="newVaultName" class="w-full bg-slate-950 border border-slate-700 rounded-lg p-2.5 text-sm focus:outline-none focus:border-amber-500" placeholder="Krypta Domowa 58">
           </div>
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div>
-            <label class="block text-xs font-medium text-slate-400 mb-1">Imię Dowódcy (obsługuje np. ł, ś, ą)</label>
-            <input type="text" id="creatorName" class="w-full bg-slate-900 border border-slate-700 rounded p-2 text-sm focus:outline-none focus:border-amber-500" placeholder="np. Michał">
+            <label class="block text-xs font-medium text-slate-400 mb-1">Imię twórcy / Dowódcy (np. Michał)</label>
+            <input type="text" id="creatorName" class="w-full bg-slate-950 border border-slate-700 rounded-lg p-2.5 text-sm focus:outline-none focus:border-amber-500" placeholder="np. Michał">
           </div>
           <div>
-            <label class="block text-xs font-medium text-slate-400 mb-1">Unikalny Login (uzupełnia się sam)</label>
-            <input type="text" id="creatorLogin" class="w-full bg-slate-950 border border-slate-800 text-slate-400 rounded p-2 text-sm focus:outline-none" placeholder="michal" readonly>
+            <label class="block text-xs font-medium text-slate-400 mb-1">Login (domyślnie z imienia)</label>
+            <input type="text" id="creatorLogin" class="w-full bg-slate-950 border border-slate-800 text-slate-300 rounded-lg p-2.5 text-sm focus:outline-none focus:border-amber-500" placeholder="michal">
           </div>
           <div>
-            <label class="block text-xs font-medium text-slate-400 mb-2">Bezpieczny PIN (min. 6 znaków)</label>
-            <input type="password" id="creatorPin" class="w-full bg-slate-900 border border-slate-700 rounded p-2 text-sm focus:outline-none focus:border-amber-500" placeholder="Wpisz min. 6 znaków">
+            <label class="block text-xs font-medium text-slate-400 mb-1">Mocne hasło / PIN (min. 6 znaków)</label>
+            <input type="password" id="creatorPin" class="w-full bg-slate-950 border border-slate-700 rounded-lg p-2.5 text-sm focus:outline-none focus:border-amber-500" placeholder="Min. 6 znaków, trudne do zgadnięcia">
           </div>
         </div>
 
-        <div class="flex items-center justify-between flex-wrap gap-3 pt-2">
-          <label class="flex items-center gap-2 text-xs text-slate-400 cursor-pointer">
-            <input type="checkbox" id="rememberMeCreate" class="rounded border-slate-700 bg-slate-900 text-amber-500 focus:ring-0">
-            Zapamiętaj mnie na tym urządzeniu jako Dowódcę
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+          <label class="flex items-center gap-2 text-xs text-slate-300 cursor-pointer">
+            <input type="checkbox" id="rememberMeCreate" class="rounded border-slate-700 bg-slate-900 text-amber-500">
+            Zapamiętaj to urządzenie po utworzeniu Krypty
           </label>
-          <button id="createVaultBtn" class="px-6 py-2 bg-emerald-650 hover:bg-emerald-600 border border-emerald-800 text-slate-200 font-bold rounded text-sm transition">Załóż nową Kryptę i wejdź</button>
+          <button id="createVaultBtn" class="px-6 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-lg text-sm transition">Załóż Kryptę i wejdź</button>
         </div>
         <p id="createError" class="text-xs text-red-400 hidden"></p>
       </section>
     </main>
 
-    <!-- WIDOK WNĘTRZA KRYPTY -->
-    <main id="insideView" class="hidden bg-slate-900 p-6 rounded-xl border border-slate-800 space-y-6">
-      <div class="flex justify-between items-start border-b border-slate-800 pb-4">
+    <!-- WNĘTRZE KRYPTY -->
+    <main id="insideView" class="hidden space-y-6">
+
+      <!-- Pasek Krypty -->
+      <div class="bg-slate-900 p-6 rounded-2xl border border-slate-800 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
         <div>
-          <h2 id="currentVaultTitle" class="text-2xl font-bold text-amber-500">Krypta #58</h2>
-          <p id="userRoleBadge" class="text-xs text-slate-400 mt-1">Zalogowany jako: Michał • Dowódca Krypty</p>
+          <h2 id="currentVaultTitle" class="text-2xl font-bold text-amber-400">Krypta #58</h2>
+          <p id="userRoleBadge" class="text-xs text-slate-400 mt-1"></p>
         </div>
-        <button id="leaveVaultBtn" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded text-xs transition">Wyjdź z Krypty</button>
-      </div>
-
-      <!-- Stan i decyzja tygodniowa -->
-      <div class="bg-slate-950 p-4 rounded-lg border border-slate-800 flex flex-col md:flex-row justify-between items-center gap-4">
-        <div>
-          <span id="decisionStatusBadge" class="inline-block px-2 py-1 bg-red-950 text-red-400 border border-red-900 text-xs rounded mb-1">🔴 Brak decyzji (Piątek 18:00)</span>
-          <p class="text-xs text-slate-500">Zarządzanie terminami i decyzjami tygodniowymi całej grupy.</p>
-        </div>
-        <button id="toggleDecisionBtn" class="px-4 py-2 bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold rounded text-xs transition">
-          Oznacz decyzję jako PODJĘTĄ
-        </button>
-      </div>
-
-      <!-- CZŁONKOWIE KRYPTY -->
-      <div class="space-y-3">
-        <h3 class="text-sm font-semibold text-slate-400 tracking-wider uppercase">Skład Krypty</h3>
-        <div id="membersList" class="space-y-2">
-          <!-- Wstrzykiwane przez JS -->
+        <div class="flex flex-wrap gap-2">
+          <button id="tabPlanBtn" class="px-4 py-2 bg-amber-500 text-slate-950 font-bold rounded-lg text-xs transition">🍽️ Plan żywieniowy (Pn–Nd)</button>
+          <button id="tabVaultBtn" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold rounded-lg text-xs transition">🛡️ Skład i wpis testowy</button>
         </div>
       </div>
 
-      <!-- WSPÓLNE WPISY -->
-      <div class="border-t border-slate-800 pt-6 space-y-4">
-        <h3 class="text-sm font-semibold text-slate-400 tracking-wider uppercase">Wspólne wpisy tylko tej Krypty <span class="text-xs text-amber-500/60">(izolowane dane)</span></h3>
-        <div class="flex gap-2">
-          <input type="text" id="newItemText" class="flex-1 bg-slate-950 border border-slate-800 rounded p-3 text-sm focus:outline-none focus:border-amber-500" placeholder="np. Zakupić zapasy na weekend lub nowa notatka...">
-          <button id="addItemBtn" class="px-4 py-2 bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold rounded text-sm transition">Dodaj wpis</button>
-        </div>
-        
-        <div id="itemsContainer" class="space-y-2 max-h-80 overflow-y-auto">
-          <!-- Wpisane rzeczy przez JS -->
-        </div>
-      </div>
-    </main>
+      <!-- ZAKŁADKA 1: PLAN ŻYWIENIOWY -->
+      <section id="planSection" class="space-y-6">
 
-  </div>
-
-  <script>
-    // Konfiguracja globalna i stan
-    let supabase = null;
-    let currentVault = null;
-    let currentUser = null; // { name, login, role, pin }
-
-    // Wykrywanie polskich znaków i automatyczny login
-    function generateLogin(name) {
-      return name.toLowerCase()
-        .replace(/ą/g, 'a').replace(/ć/g, 'c').replace(/ę/g, 'e')
-        .replace(/ł/g, 'l').replace(/ń/g, 'n').replace(/ó/g, 'o')
-        .replace(/ś/g, 's').replace(/ź/g, 'z').replace(/ż/g, 'z')
-        .replace(/[^a-z0-9]/g, '');
-    }
-
-    // Wiązanie zdarzeń przy zmianie nazwy twórcy
-    document.getElementById('creatorName').addEventListener('input', (e) => {
-      document.getElementById('creatorLogin').value = generateLogin(e.target.value);
-    });
-
-    // Inicjalizacja i wczytywanie zapisanego połączenia
-    window.addEventListener('load', async () => {
-      const savedUrl = localStorage.getItem('sb_url');
-      const savedKey = localStorage.getItem('sb_key');
-      
-      if (savedUrl && savedKey) {
-        document.getElementById('supabaseUrl').value = savedUrl;
-        document.getElementById('supabaseKey').value = savedKey;
-        await initializeSupabase(savedUrl, savedKey);
-      }
-      
-      // Sprawdzenie, czy urządzenie zostało wcześniej zapamiętane
-      const rememberedUser = localStorage.getItem('remembered_user');
-      const rememberedVault = localStorage.getItem('remembered_vault');
-      if (rememberedUser && rememberedVault && supabase) {
-        try {
-          const userObj = JSON.parse(rememberedUser);
-          const vaultObj = JSON.parse(rememberedVault);
-          await enterVault(vaultObj, userObj);
-        } catch (e) {
-          console.error("Błąd automatycznego logowania", e);
-        }
-      }
-    });
-
-    // Połączenie z Supabase
-    async function initializeSupabase(url, key) {
-      const badge = document.getElementById('connectionBadge');
-      const msg = document.getElementById('connStatusMsg');
-      try {
-        supabase = supabase.createClient(url, key);
-        badge.className = "px-3 py-1 bg-emerald-950 text-emerald-400 border border-emerald-850 rounded-full text-xs font-semibold";
-        badge.textContent = "Połączono z Supabase";
-        msg.textContent = "Zapisano ustawienia połączenia.";
-        msg.className = "text-xs text-emerald-400";
-        await loadVaultsList();
-      } catch (err) {
-        badge.className = "px-3 py-1 bg-red-950 text-red-400 border border-red-800 rounded-full text-xs font-semibold";
-        badge.textContent = "Błąd połączenia";
-        msg.textContent = "Nie udało się połączyć: " + err.message;
-        msg.className = "text-xs text-red-400";
-      }
-    }
-
-    document.getElementById('connectBtn').addEventListener('click', async () => {
-      const url = document.getElementById('supabaseUrl').value.trim();
-      const key = document.getElementById('supabaseKey').value.trim();
-      localStorage.setItem('sb_url', url);
-      localStorage.setItem('sb_key', key);
-      await initializeSupabase(url, key);
-    });
-
-    document.getElementById('clearConnBtn').addEventListener('click', () => {
-      localStorage.removeItem('sb_url');
-      localStorage.removeItem('sb_key');
-      localStorage.removeItem('remembered_user');
-      localStorage.removeItem('remembered_vault');
-      window.location.reload();
-    });
-
-    // Pobieranie aktywnych krypt i szukanie kolejnego wolnego numeru
-    async function loadVaultsList() {
-      if (!supabase) return;
-      const { data: vaults, error } = await supabase.from('vaults').select('*').order('id', { ascending: true });
-      
-      if (error) {
-        console.error("Błąd pobierania krypt:", error);
-        return;
-      }
-
-      const select = document.getElementById('vaultSelect');
-      select.innerHTML = '<option value="">-- Wybierz z listy --</option>';
-      
-      let maxNum = 57; // domyślny punkt startowy
-      vaults.forEach(v => {
-        const opt = document.createElement('option');
-        opt.value = v.id;
-        // Rozróżnienie nazwy/numeru
-        const numPart = v.id.slice(0,4); // uproszczone pobieranie
-        opt.textContent = `Krypta #${v.custom_number || 58} — ${v.name}`;
-        select.appendChild(opt);
-        
-        if (v.custom_number && v.custom_number > maxNum) {
-          maxNum = v.custom_number;
-        }
-      });
-
-      // Wyliczanie sugestii dla nowej krypty
-      const nextSuggestedNum = maxNum + 1;
-      document.getElementById('suggestedVaultNum').textContent = `#${nextSuggestedNum}`;
-      document.getElementById('customVaultNum').value = nextSuggestedNum;
-      document.getElementById('newVaultName').placeholder = `Krypta Domowa ${nextSuggestedNum}`;
-      document.getElementById('newVaultName').value = `Krypta Domowa ${nextSuggestedNum}`;
-      document.getElementById('vaultStatusNote').innerHTML = `Numer ${maxNum} jest zajęty. Sugerujemy kolejny: <strong>#${nextSuggestedNum}</strong>`;
-    }
-
-    // Założenie nowej Krypty (rejestracja Dowódcy)
-    document.getElementById('createVaultBtn').addEventListener('click', async () => {
-      const errEl = document.getElementById('createError');
-      errEl.classList.add('hidden');
-
-      if (!supabase) {
-        errEl.textContent = "Najpierw połącz się z bazą Supabase w ustawieniach na górze.";
-        errEl.classList.remove('hidden');
-        return;
-      }
-
-      const customNum = parseInt(document.getElementById('customVaultNum').value, 10);
-      const vaultName = document.getElementById('newVaultName').value.trim();
-      const creatorName = document.getElementById('creatorName').value.trim();
-      const creatorLogin = document.getElementById('creatorLogin').value.trim();
-      const pin = document.getElementById('creatorPin').value.trim();
-      const remember = document.getElementById('rememberMeCreate').checked;
-
-      if (!vaultName || !creatorName || !pin) {
-        errEl.textContent = "Wypełnij wszystkie pola.";
-        errEl.classList.remove('hidden');
-        return;
-      }
-
-      if (pin.length < 6) {
-        errEl.textContent = "Bezpieczny PIN musi składać się z co najmniej 6 znaków.";
-        errEl.classList.remove('hidden');
-        return;
-      }
-
-      // Sprawdzenie, czy ten numer krypty jest wolny
-      const { data: existing } = await supabase.from('vaults').select('id').eq('custom_number', customNum);
-      if (existing && existing.length > 0) {
-        errEl.textContent = `Krypta o numerze #${customNum} już istnieje! Wybierz kolejny wolny numer.`;
-        errEl.classList.remove('hidden');
-        return;
-      }
-
-      // Zapis do vaults
-      const { data: vaultData, error: vaultErr } = await supabase.from('vaults').insert([{
-        name: vaultName,
-        custom_number: customNum,
-        decision_made: false
-      }]).select();
-
-      if (vaultErr) {
-        errEl.textContent = "Błąd zapisu Krypty: " + vaultErr.message;
-        errEl.classList.remove('hidden');
-        return;
-      }
-
-      const newVault = vaultData[0];
-
-      // Zapis do vault_members (Dowódca)
-      const { error: memberErr } = await supabase.from('vault_members').insert([{
-        vault_id: newVault.id,
-        name: creatorName,
-        login: creatorLogin,
-        role: 'dowodca',
-        status: 'aktywny',
-        pin: pin
-      }]);
-
-      if (memberErr) {
-        errEl.textContent = "Błąd zapisu Dowódcy: " + memberErr.message;
-        errEl.classList.remove('hidden');
-        return;
-      }
-
-      const userObj = { name: creatorName, login: creatorLogin, role: 'dowodca', pin };
-      if (remember) {
-        localStorage.setItem('remembered_user', JSON.stringify(userObj));
-        localStorage.setItem('remembered_vault', JSON.stringify(newVault));
-      }
-
-      await enterVault(newVault, userObj);
-    });
-
-    // Logowanie i wejście
-    document.getElementById('enterVaultBtn').addEventListener('click', async () => {
-      const errEl = document.getElementById('loginError');
-      errEl.classList.add('hidden');
-
-      if (!supabase) {
-        errEl.textContent = "Połącz się z bazą Supabase.";
-        errEl.classList.remove('hidden');
-        return;
-      }
-
-      const vaultId = document.getElementById('vaultSelect').value;
-      const userName = document.getElementById('loginUser').value.trim();
-      const pin = document.getElementById('loginPin').value.trim();
-      const remember = document.getElementById('rememberMeLogin').checked;
-
-      if (!vaultId || !userName || !pin) {
-        errEl.textContent = "Wypełnij wszystkie pola.";
-        errEl.classList.remove('hidden');
-        return;
-      }
-
-      // Pobranie krypty
-      const { data: vaults } = await supabase.from('vaults').select('*').eq('id', vaultId);
-      if (!vaults || vaults.length === 0) {
-        errEl.textContent = "Nie odnaleziono Krypty.";
-        errEl.classList.remove('hidden');
-        return;
-      }
-
-      const targetVault = vaults[0];
-
-      // Weryfikacja członka po imieniu/loginie i PIN-ie
-      const { data: members, error } = await supabase.from('vault_members')
-        .select('*')
-        .eq('vault_id', targetVault.id)
-        .eq('pin', pin);
-
-      if (error || !members || members.length === 0) {
-        errEl.textContent = "Nieprawidłowy PIN lub brak dostępu dla tego użytkownika.";
-        errEl.classList.remove('hidden');
-        return;
-      }
-
-      // Szukanie pasującego usera (obsługa loginu lub imienia z polskimi znakami)
-      const user = members.find(m => m.name.toLowerCase() === userName.toLowerCase() || m.login === generateLogin(userName));
-      if (!user) {
-        errEl.textContent = "Użytkownik nie jest przypisany do tej Krypty. Poczekaj na akceptację Dowódcy.";
-        errEl.classList.remove('hidden');
-        return;
-      }
-
-      if (user.status !== 'aktywny') {
-        errEl.textContent = "Twój status to: " + user.status + ". Poczekaj na aktywację ze strony Dowódcy.";
-        errEl.classList.remove('hidden');
-        return;
-      }
-
-      const userObj = { name: user.name, login: user.login, role: user.role, pin: user.pin };
-      if (remember) {
-        localStorage.setItem('remembered_user', JSON.stringify(userObj));
-        localStorage.setItem('remembered_vault', JSON.stringify(targetVault));
-      }
-
-      await enterVault(targetVault, userObj);
-    });
-
-    // Przejście do widoku Krypty
-    async function enterVault(vault, user) {
-      currentVault = vault;
-      currentUser = user;
-
-      document.getElementById('authView').classList.add('hidden');
-      document.getElementById('insideView').classList.remove('hidden');
-      document.getElementById('logoutBtn').classList.remove('hidden');
-
-      document.getElementById('currentVaultTitle').textContent = `Krypta #${vault.custom_number || 58} — ${vault.name}`;
-      document.getElementById('userRoleBadge').innerHTML = `Zalogowany jako: <strong>${user.name}</strong> • ${user.role === 'dowodca' ? '🎖️ Dowódca Krypty' : '👥 Członek'}`;
-
-      updateDecisionBadge(vault.decision_made);
-      await loadVaultMembers();
-      await loadVaultItems();
-    }
-
-    // Aktualizacja decyzji tygodniowej
-    function updateDecisionBadge(isMade) {
-      const badge = document.getElementById('decisionStatusBadge');
-      const btn = document.getElementById('toggleDecisionBtn');
-      if (isMade) {
-        badge.className = "inline-block px-2 py-1 bg-emerald-950 text-emerald-400 border border-emerald-900 text-xs rounded mb-1";
-        badge.textContent = "🟢 Decyzja tygodniowa została podjęta!";
-        btn.textContent = "Oznacz jako BRAK DECYZJI";
-      } else {
-        badge.className = "inline-block px-2 py-1 bg-red-950 text-red-400 border border-red-900 text-xs rounded mb-1";
-        badge.textContent = "🔴 Brak decyzji (Piątek 18:00) — wymaga uwagi";
-        btn.textContent = "Oznacz decyzję jako PODJĘTĄ";
-      }
-    }
-
-    document.getElementById('toggleDecisionBtn').addEventListener('click', async () => {
-      if (!supabase || !currentVault) return;
-      const newStatus = !currentVault.decision_made;
-
-      const { error } = await supabase.from('vaults')
-        .update({ decision_made: newStatus })
-        .eq('id', currentVault.id);
-
-      if (!error) {
-        currentVault.decision_made = newStatus;
-        updateDecisionBadge(newStatus);
-      }
-    });
-
-    // Pobieranie listy członków
-    async function loadVaultMembers() {
-      if (!supabase || !currentVault) return;
-      const { data: members } = await supabase.from('vault_members')
-        .select('*')
-        .eq('vault_id', currentVault.id);
-
-      const list = document.getElementById('membersList');
-      list.innerHTML = '';
-
-      members.forEach(m => {
-        const item = document.createElement('div');
-        item.className = "flex justify-between items-center bg-slate-950 p-3 rounded border border-slate-800";
-        
-        let actionsHtml = '';
-        // Dowódca może zatwierdzać oczekujących lub zapraszać
-        if (currentUser.role === 'dowodca' && m.status === 'oczekujący') {
-          actionsHtml = `<button onclick="approveMember('${m.id}')" class="px-2 py-1 bg-emerald-600 hover:bg-emerald-500 text-slate-100 font-bold rounded text-xs transition">Zatwierdź</button>`;
-        }
-
-        item.innerHTML = `
-          <div>
-            <span class="font-bold text-slate-300">${m.name}</span> <span class="text-xs text-slate-500">(@${m.login})</span>
-            <span class="ml-2 text-xs px-2 py-0.5 rounded ${m.role === 'dowodca' ? 'bg-amber-950 text-amber-400 border border-amber-900' : 'bg-slate-800 text-slate-300'}">${m.role}</span>
-            <span class="ml-2 text-xs text-slate-400">[status: ${m.status}]</span>
+        <!-- Zasady rytmu tygodnia i fal -->
+        <div class="bg-slate-900 p-5 rounded-2xl border border-slate-800 grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+          <div class="bg-slate-950 p-3.5 rounded-xl border border-slate-800/80">
+            <p class="font-bold text-amber-400 mb-1">📅 Rytm tygodnia</p>
+            <p class="text-slate-300">Nowe menu wchodzi w <strong>niedzielę</strong>. Przepisy na świeże dostawy akceptujemy najpóźniej do <strong>czwartku</strong>, a zamówienia zamykamy przed falą dowozu.</p>
           </div>
-          <div>${actionsHtml}</div>
-        `;
-        list.appendChild(item);
-      });
-    }
-
-    window.approveMember = async (memberId) => {
-      if (!supabase) return;
-      const { error } = await supabase.from('vault_members')
-        .update({ status: 'aktywny' })
-        .eq('id', memberId);
-      
-      if (!error) {
-        await loadVaultMembers();
-      }
-    };
-
-    // Obsługa wpisów Krypty (izolacja)
-    async function loadVaultItems() {
-      if (!supabase || !currentVault) return;
-      const { data: items } = await supabase.from('vault_items')
-        .select('*')
-        .eq('vault_id', currentVault.id)
-        .order('created_at', { ascending: false });
-
-      const container = document.getElementById('itemsContainer');
-      container.innerHTML = '';
-
-      if (!items || items.length === 0) {
-        container.innerHTML = `<p class="text-sm text-slate-500 italic">Brak wpisów w tej Krypcie.</p>`;
-        return;
-      }
-
-      items.forEach(it => {
-        const item = document.createElement('div');
-        item.className = "bg-slate-950 p-3 rounded border border-slate-850 flex justify-between items-start gap-4";
-        item.innerHTML = `
-          <div class="space-y-1">
-            <p class="text-sm text-slate-200">${it.content || it.payload?.text || JSON.stringify(it.payload)}</p>
-            <p class="text-[10px] text-slate-500">Autor: ${it.author_name || 'Członek Krypty'} • ${new Date(it.created_at).toLocaleString('pl-PL')}</p>
-          </div>
-        `;
-        container.appendChild(item);
-      });
-    }
-
-    document.getElementById('addItemBtn').addEventListener('click', async () => {
-      const text = document.getElementById('newItemText').value.trim();
-      if (!text || !supabase || !currentVault) return;
-
-      const { error } = await supabase.from('vault_items').insert([{
-        vault_id: currentVault.id,
-        kind: 'note',
-        content: text,
-        author_name: currentUser.name
-      }]);
-
-      if (!error) {
-        document.getElementById('newItemText').value = '';
-        await loadVaultItems();
-      } else {
-        console.error("Błąd zapisu wpisu:", error);
-      }
-    });
-
-    // Wyjście i wylogowanie
-    document.getElementById('leaveVaultBtn').addEventListener('click', () => {
-      currentVault = null;
-      currentUser = null;
-      localStorage.removeItem('remembered_user');
-      localStorage.removeItem('remembered_vault');
-      document.getElementById('insideView').classList.add('hidden');
-      document.getElementById('logoutBtn').classList.add('hidden');
-      document.getElementById('authView').classList.remove('hidden');
-    });
-
-    document.getElementById('logoutBtn').addEventListener('click', () => {
-      document.getElementById('leaveVaultBtn').click();
-    });
-  </script>
-</body>
-</html>
+          <div class="bg-slate-950 p-3.5 rounded-xl border border-slate-
