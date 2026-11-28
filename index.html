@@ -31,7 +31,7 @@
     </header>
 
     <!-- USTAWIENIA POŁĄCZENIA -->
-    <details class="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden" id="connectionDetails">
+    <details class="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden" id="connectionDetails" open>
       <summary class="p-4 font-semibold text-slate-300 cursor-pointer hover:bg-slate-800/50 transition select-none">
         ⚙️ Ustawienia połączenia z Supabase <span class="text-xs text-amber-400/80">(zapis w przeglądarce)</span>
       </summary>
@@ -43,12 +43,12 @@
           </div>
           <div>
             <label class="block text-xs font-medium text-slate-400 mb-1">anon / publishable key</label>
-            <input type="password" id="supabaseKey" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2.5 text-sm focus:outline-none focus:border-amber-500" placeholder="Klucz anon/publishable">
+            <input type="text" id="supabaseKey" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2.5 text-sm focus:outline-none focus:border-amber-500" placeholder="Wklej klucz anon lub publishable">
           </div>
         </div>
         <div class="flex flex-wrap gap-2">
-          <button id="connectBtn" class="px-4 py-2 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold rounded-lg text-sm transition">Zapisz i połącz</button>
-          <button id="clearConnBtn" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-lg text-sm transition">Wyczyść i zapomnij urządzenie</button>
+          <button type="button" id="connectBtn" class="px-4 py-2 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold rounded-lg text-sm transition">Zapisz i połącz</button>
+          <button type="button" id="clearConnBtn" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-lg text-sm transition">Wyczyść i zapomnij urządzenie</button>
         </div>
         <p id="connStatusMsg" class="text-xs text-slate-400"></p>
       </div>
@@ -80,7 +80,7 @@
             <input type="checkbox" id="rememberMeLogin" class="rounded border-slate-700 bg-slate-900 text-amber-500">
             Zapamiętaj to urządzenie (nie pytaj o hasło/PIN na tym sprzęcie)
           </label>
-          <button id="enterVaultBtn" class="px-6 py-2.5 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold rounded-lg text-sm transition">Wejdź do Krypty</button>
+          <button type="button" id="enterVaultBtn" class="px-6 py-2.5 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold rounded-lg text-sm transition">Wejdź do Krypty</button>
         </div>
         <p id="loginError" class="text-xs text-red-400 hidden"></p>
       </section>
@@ -124,34 +124,4 @@
             <input type="checkbox" id="rememberMeCreate" class="rounded border-slate-700 bg-slate-900 text-amber-500">
             Zapamiętaj to urządzenie po utworzeniu Krypty
           </label>
-          <button id="createVaultBtn" class="px-6 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-lg text-sm transition">Załóż Kryptę i wejdź</button>
-        </div>
-        <p id="createError" class="text-xs text-red-400 hidden"></p>
-      </section>
-    </main>
-
-    <!-- WNĘTRZE KRYPTY -->
-    <main id="insideView" class="hidden space-y-6">
-
-      <!-- Pasek Krypty -->
-      <div class="bg-slate-900 p-6 rounded-2xl border border-slate-800 flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
-        <div>
-          <h2 id="currentVaultTitle" class="text-2xl font-bold text-amber-400">Krypta #58</h2>
-          <p id="userRoleBadge" class="text-xs text-slate-400 mt-1"></p>
-        </div>
-        <div class="flex flex-wrap gap-2">
-          <button id="tabPlanBtn" class="px-4 py-2 bg-amber-500 text-slate-950 font-bold rounded-lg text-xs transition">🍽️ Plan żywieniowy (Pn–Nd)</button>
-          <button id="tabVaultBtn" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold rounded-lg text-xs transition">🛡️ Skład i wpis testowy</button>
-        </div>
-      </div>
-
-      <!-- ZAKŁADKA 1: PLAN ŻYWIENIOWY -->
-      <section id="planSection" class="space-y-6">
-
-        <!-- Zasady rytmu tygodnia i fal -->
-        <div class="bg-slate-900 p-5 rounded-2xl border border-slate-800 grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
-          <div class="bg-slate-950 p-3.5 rounded-xl border border-slate-800/80">
-            <p class="font-bold text-amber-400 mb-1">📅 Rytm tygodnia</p>
-            <p class="text-slate-300">Nowe menu wchodzi w <strong>niedzielę</strong>. Przepisy na świeże dostawy akceptujemy najpóźniej do <strong>czwartku</strong>, a zamówienia zamykamy przed falą dowozu.</p>
-          </div>
-          <div class="bg-slate-950 p-3.5 rounded-xl border border-slate-
+          <button type="button" id="createVaultBtn" class="px-6 py-2.
