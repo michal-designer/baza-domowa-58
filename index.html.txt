@@ -1,0 +1,873 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Baza Domowa '58 — Test przepływu Krypty</title>
+  <style>
+    :root {
+      --bg: #0f1412;
+      --panel: #17201c;
+      --panel-2: #1e2924;
+      --ink: #e4efe8;
+      --muted: #96aba0;
+      --accent: #e5a93c;
+      --ok: #4cc38a;
+      --warn: #e05a47;
+      --border: #2c3d35;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.45;
+      padding: 16px;
+    }
+    .wrap {
+      max-width: 780px;
+      margin: 0 auto;
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+    h1, h2, h3 { margin: 0 0 10px; font-weight: 600; }
+    h1 { font-size: 1.35rem; color: var(--accent); letter-spacing: 0.03em; }
+    h2 { font-size: 1.1rem; }
+    p { margin: 0 0 10px; color: var(--muted); font-size: 0.95rem; }
+    .row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    .choice-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 14px;
+      margin-top: 12px;
+    }
+    label {
+      display: block;
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    input, select {
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--ink);
+      font-size: 0.95rem;
+    }
+    button {
+      padding: 9px 14px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--ink);
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 0.92rem;
+    }
+    button.primary {
+      background: var(--accent);
+      color: #141414;
+      border-color: var(--accent);
+    }
+    button.ok {
+      background: var(--ok);
+      color: #0f1914;
+      border-color: var(--ok);
+    }
+    button.warn {
+      background: transparent;
+      color: var(--warn);
+      border-color: var(--warn);
+    }
+    .btn-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+    }
+    .badge.ok { color: var(--ok); border-color: var(--ok); }
+    .badge.warn { color: var(--warn); border-color: var(--warn); }
+    .list-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+    .hidden { display: none; }
+    .status-line {
+      font-size: 0.86rem;
+      margin-top: 10px;
+      padding: 8px 10px;
+      border-radius: 7px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+    }
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <div class="topbar">
+        <div>
+          <h1>BAZA DOMOWA '58 — REJESTR KRYPT</h1>
+          <p style="margin:0;">Test przepływu: wejście, utworzenie Krypty, akceptacja członków i izolacja danych.</p>
+        </div>
+        <span id="connBadge" class="badge">Tryb: sprawdzanie...</span>
+      </div>
+
+      <details style="margin-top: 8px;">
+        <summary style="cursor:pointer; color: var(--muted); font-size: 0.88rem;">
+          Ustawienia połączenia z Supabase (opcjonalne – bez kluczy działa lokalnie)
+        </summary>
+        <div style="margin-top: 10px;">
+          <div class="row">
+            <div>
+              <label for="sbUrl">Project URL</label>
+              <input id="sbUrl" type="text" placeholder="https://xxxx.supabase.co" />
+            </div>
+            <div>
+              <label for="sbKey">anon / publishable key</label>
+              <input id="sbKey" type="password" placeholder="twój klucz publiczny" />
+            </div>
+          </div>
+          <div class="btn-bar">
+            <button id="saveConnBtn" class="primary">Zapisz i połącz</button>
+            <button id="clearConnBtn">Wyczyść (tryb lokalny)</button>
+          </div>
+        </div>
+      </details>
+
+      <div id="globalMsg" class="status-line hidden"></div>
+    </div>
+
+    <!-- EKRAN POWITALNY -->
+    <div id="welcomeScreen" class="card">
+      <h2>Ekran powitalny</h2>
+      <p>Wybierz, czy chcesz wejść do istniejącej Krypty, czy utworzyć nową Kryptę rodzinną jako jej pierwszy dowódca/twórca.</p>
+
+      <div class="choice-grid">
+        <div class="card" style="margin:0; background: var(--panel-2);">
+          <h3>Wejdź do Krypty</h3>
+          <p>Zaloguj się jako zatwierdzony członek albo wyślij prośbę o dołączenie do wybranej Krypty.</p>
+          <button id="goEnterBtn" class="primary">Wejdź do Krypty</button>
+        </div>
+
+        <div class="card" style="margin:0; background: var(--panel-2);">
+          <h3>Utwórz Kryptę rodzinną</h3>
+          <p>Zakładasz Kryptę (np. 58) i przypisujesz swoje dane jako twórca/dowodzący. Robi się to raz dla danej Krypty.</p>
+          <button id="goCreateBtn">Utwórz Kryptę rodzinną</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- TWORZENIE KRYPTY RODZINNEJ -->
+    <div id="createScreen" class="card hidden">
+      <div class="topbar">
+        <h2>Utwórz Kryptę rodzinną</h2>
+        <button class="backToWelcomeBtn">Wróć na start</button>
+      </div>
+      <p>Tworzysz Kryptę tylko raz. Stajesz się jej dowódcą/twórcą, a kolejni członkowie będą dołączać za Twoją zgodą.</p>
+
+      <div class="row">
+        <div>
+          <label for="newVaultNum">Numer Krypty</label>
+          <input id="newVaultNum" type="number" value="58" min="1" />
+        </div>
+        <div>
+          <label for="newVaultName">Nazwa Krypty</label>
+          <input id="newVaultName" type="text" value="Krypta Domowa 58" />
+        </div>
+      </div>
+
+      <div class="row">
+        <div>
+          <label for="founderName">Twoje imię / podpis (Dowódca)</label>
+          <input id="founderName" type="text" placeholder="np. Michał (Ojciec)" />
+        </div>
+        <div>
+          <label for="founderHandle">Login / uchwyt</label>
+          <input id="founderHandle" type="text" placeholder="np. ojciec58" />
+        </div>
+        <div>
+          <label for="founderPin">Twój PIN (min. 4 znaki)</label>
+          <input id="founderPin" type="password" placeholder="np. 1958" />
+        </div>
+      </div>
+
+      <div class="btn-bar">
+        <button id="createVaultSubmit" class="primary">Utwórz Kryptę i wejdź do środka</button>
+      </div>
+    </div>
+
+    <!-- WEJŚCIE DO KRYPTY / LOGOWANIE / WNIOSEK -->
+    <div id="enterScreen" class="card hidden">
+      <div class="topbar">
+        <h2>Wejdź do Krypty</h2>
+        <button class="backToWelcomeBtn">Wróć na start</button>
+      </div>
+
+      <div class="row">
+        <div>
+          <label for="selectVault">Wybierz Kryptę</label>
+          <select id="selectVault"></select>
+        </div>
+      </div>
+
+      <div id="noVaultsHint" class="status-line hidden">
+        Brak utworzonych krypt. Wróć na start i kliknij „Utwórz Kryptę rodzinną”.
+      </div>
+
+      <div id="enterForms" class="choice-grid">
+        <div class="card" style="margin:0; background: var(--panel-2);">
+          <h3>Mam już konto w tej Krypcie</h3>
+          <label for="loginMemberSelect">Wybierz swój profil</label>
+          <select id="loginMemberSelect" style="margin-bottom:8px;"></select>
+          <label for="loginPinInput">PIN</label>
+          <input id="loginPinInput" type="password" placeholder="Twój PIN" style="margin-bottom:10px;" />
+          <button id="loginSubmitBtn" class="primary">Wejdź do Krypty</button>
+        </div>
+
+        <div class="card" style="margin:0; background: var(--panel-2);">
+          <h3>Chcę dołączyć (wymaga zgody dowódcy)</h3>
+          <label for="reqNameInput">Twoje imię / podpis</label>
+          <input id="reqNameInput" type="text" placeholder="np. Anna" style="margin-bottom:8px;" />
+          <label for="reqHandleInput">Proponowany login</label>
+          <input id="reqHandleInput" type="text" placeholder="np. anna58" style="margin-bottom:8px;" />
+          <label for="reqPinInput">Twój PIN</label>
+          <input id="reqPinInput" type="password" placeholder="np. 2468" style="margin-bottom:10px;" />
+          <button id="requestJoinBtn">Wyślij prośbę o zgodę</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- WNĘTRZE KRYPTY (PO ZALOGOWANIU / UTWORZENIU) -->
+    <div id="vaultInsideScreen" class="card hidden">
+      <div class="topbar">
+        <div>
+          <h2 id="insideVaultTitle" style="margin-bottom:2px;">Krypta</h2>
+          <p id="insideUserInfo" style="margin:0;"></p>
+        </div>
+        <div class="btn-bar" style="margin:0;">
+          <button id="toggleDecisionBtn">Status decyzji: ?</button>
+          <button id="logoutVaultBtn">Wyjdź z Krypty</button>
+        </div>
+      </div>
+
+      <div id="decisionBanner" class="status-line" style="margin-bottom:14px;"></div>
+
+      <div id="adminApprovalsBox" class="card hidden" style="background: var(--panel-2); margin-bottom:14px;">
+        <h3>Oczekujące prośby o dołączenie (zgoda dowódcy)</h3>
+        <div id="pendingList"></div>
+      </div>
+
+      <div class="card" style="background: var(--panel-2); margin-bottom:14px;">
+        <h3>Członkowie Krypty</h3>
+        <div id="approvedList"></div>
+      </div>
+
+      <div class="card" style="background: var(--panel-2); margin-bottom:0;">
+        <h3>Wspólne wpisy tylko tej Krypty (test izolacji danych)</h3>
+        <div class="row">
+          <div>
+            <label for="itemTitleInput">Treść wpisu (np. propozycja obiadu lub notatka)</label>
+            <input id="itemTitleInput" type="text" placeholder="np. Zupa pomidorowa na sobotę" />
+          </div>
+          <div style="display:flex; align-items:flex-end;">
+            <button id="addItemBtn" class="primary" style="width:100%;">Dodaj wpis do tej Krypty</button>
+          </div>
+        </div>
+        <div id="vaultItemsList"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const CONN_STORAGE_KEY = 'baza58_sb_conn_v1';
+    const LOCAL_DB_KEY = 'baza58_local_db_v1';
+    const SESSION_KEY = 'baza58_session_v1';
+
+    let state = {
+      vaults: [],
+      members: [],
+      items: [],
+      activeVaultId: null,
+      activeMemberId: null
+    };
+
+    function getConn() {
+      try {
+        return JSON.parse(localStorage.getItem(CONN_STORAGE_KEY) || 'null');
+      } catch {
+        return null;
+      }
+    }
+
+    function setConn(conn) {
+      if (!conn || !conn.url || !conn.key) {
+        localStorage.removeItem(CONN_STORAGE_KEY);
+      } else {
+        localStorage.setItem(CONN_STORAGE_KEY, JSON.stringify({
+          url: conn.url.trim().replace(/\/+$/, ''),
+          key: conn.key.trim()
+        }));
+      }
+    }
+
+    function showMsg(text, isError = false) {
+      const el = document.getElementById('globalMsg');
+      el.textContent = text;
+      el.classList.remove('hidden');
+      el.style.borderColor = isError ? 'var(--warn)' : 'var(--border)';
+      el.style.color = isError ? '#ff9b8c' : 'var(--ink)';
+    }
+
+    function uuid() {
+      return (crypto && crypto.randomUUID)
+        ? crypto.randomUUID()
+        : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => {
+            const r = (Math.random() * 16) | 0;
+            const v = c === 'x' ? r : (r & 0x3) | 0x8;
+            return v.toString(16);
+          });
+    }
+
+    // Prosty klient REST dla Supabase (bez zewnętrznych zależności)
+    async function sbRest(path, { method = 'GET', body = null } = {}) {
+      const conn = getConn();
+      if (!conn || !conn.url || !conn.key) return null;
+      const res = await fetch(`${conn.url}/rest/v1/${path}`, {
+        method,
+        headers: {
+          apikey: conn.key,
+          Authorization: `Bearer ${conn.key}`,
+          'Content-Type': 'application/json',
+          Prefer: 'return=representation'
+        },
+        body: body ? JSON.stringify(body) : null
+      });
+      if (!res.ok) {
+        const errText = await res.text();
+        throw new Error(`Supabase (${res.status}): ${errText}`);
+      }
+      const text = await res.text();
+      return text ? JSON.parse(text) : null;
+    }
+
+    function loadLocalDb() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(LOCAL_DB_KEY) || 'null');
+        if (raw) {
+          state.vaults = raw.vaults || [];
+          state.members = raw.members || [];
+          state.items = raw.items || [];
+        }
+      } catch {}
+    }
+
+    function saveLocalDb() {
+      localStorage.setItem(LOCAL_DB_KEY, JSON.stringify({
+        vaults: state.vaults,
+        members: state.members,
+        items: state.items
+      }));
+    }
+
+    async function refreshData() {
+      const conn = getConn();
+      const badge = document.getElementById('connBadge');
+
+      if (conn && conn.url && conn.key) {
+        try {
+          const [vaults, members, items] = await Promise.all([
+            sbRest('vaults?select=*&order=vault_number.asc'),
+            sbRest('vault_members?select=*&order=created_at.asc'),
+            sbRest('vault_items?select=*&order=created_at.desc')
+          ]);
+          state.vaults = vaults || [];
+          state.members = members || [];
+          state.items = items || [];
+          badge.textContent = 'Połączono z Supabase';
+          badge.className = 'badge ok';
+          return;
+        } catch (err) {
+          badge.textContent = 'Błąd połączenia Supabase';
+          badge.className = 'badge warn';
+          showMsg(`Nie udało się pobrać danych z Supabase (${err.message}). Działa podgląd lokalny.`, true);
+        }
+      } else {
+        badge.textContent = 'Tryb lokalny (brak kluczy)';
+        badge.className = 'badge';
+      }
+
+      loadLocalDb();
+    }
+
+    function persistVault(vault) {
+      const conn = getConn();
+      if (conn && conn.url && conn.key) {
+        return sbRest('vaults', { method: 'POST', body: vault }).then(rows => rows[0]);
+      }
+      state.vaults.push(vault);
+      saveLocalDb();
+      return Promise.resolve(vault);
+    }
+
+    function updateVault(id, patch) {
+      const conn = getConn();
+      if (conn && conn.url && conn.key) {
+        return sbRest(`vaults?id=eq.${encodeURIComponent(id)}`, { method: 'PATCH', body: patch })
+          .then(rows => rows[0]);
+      }
+      state.vaults = state.vaults.map(v => (v.id === id ? { ...v, ...patch } : v));
+      saveLocalDb();
+      return Promise.resolve(state.vaults.find(v => v.id === id));
+    }
+
+    function persistMember(member) {
+      const conn = getConn();
+      if (conn && conn.url && conn.key) {
+        return sbRest('vault_members', { method: 'POST', body: member }).then(rows => rows[0]);
+      }
+      state.members.push(member);
+      saveLocalDb();
+      return Promise.resolve(member);
+    }
+
+    function updateMember(id, patch) {
+      const conn = getConn();
+      if (conn && conn.url && conn.key) {
+        return sbRest(`vault_members?id=eq.${encodeURIComponent(id)}`, { method: 'PATCH', body: patch })
+          .then(rows => rows[0]);
+      }
+      state.members = state.members.map(m => (m.id === id ? { ...m, ...patch } : m));
+      saveLocalDb();
+      return Promise.resolve(state.members.find(m => m.id === id));
+    }
+
+    function deleteMember(id) {
+      const conn = getConn();
+      if (conn && conn.url && conn.key) {
+        return sbRest(`vault_members?id=eq.${encodeURIComponent(id)}`, { method: 'DELETE' });
+      }
+      state.members = state.members.filter(m => m.id !== id);
+      saveLocalDb();
+      return Promise.resolve();
+    }
+
+    function persistItem(item) {
+      const conn = getConn();
+      if (conn && conn.url && conn.key) {
+        return sbRest('vault_items', { method: 'POST', body: item }).then(rows => rows[0]);
+      }
+      state.items.unshift(item);
+      saveLocalDb();
+      return Promise.resolve(item);
+    }
+
+    function setScreen(name) {
+      ['welcomeScreen', 'createScreen', 'enterScreen', 'vaultInsideScreen'].forEach(id => {
+        document.getElementById(id).classList.add('hidden');
+      });
+      document.getElementById(name).classList.remove('hidden');
+    }
+
+    function populateEnterScreen() {
+      const sel = document.getElementById('selectVault');
+      const noVaults = document.getElementById('noVaultsHint');
+      const forms = document.getElementById('enterForms');
+
+      sel.innerHTML = '';
+      if (!state.vaults.length) {
+        noVaults.classList.remove('hidden');
+        forms.classList.add('hidden');
+        return;
+      }
+
+      noVaults.classList.add('hidden');
+      forms.classList.remove('hidden');
+
+      state.vaults.forEach(v => {
+        const opt = document.createElement('option');
+        opt.value = v.id;
+        opt.textContent = `Krypta #${v.vault_number} — ${v.name}`;
+        sel.appendChild(opt);
+      });
+
+      populateMembersForSelectedVault();
+    }
+
+    function populateMembersForSelectedVault() {
+      const vaultId = document.getElementById('selectVault').value;
+      const memberSel = document.getElementById('loginMemberSelect');
+      memberSel.innerHTML = '';
+
+      const approved = state.members.filter(
+        m => m.vault_id === vaultId && m.role_label !== 'Oczekujący na zgodę'
+      );
+
+      if (!approved.length) {
+        const opt = document.createElement('option');
+        opt.value = '';
+        opt.textContent = 'Brak zatwierdzonych członków';
+        memberSel.appendChild(opt);
+        return;
+      }
+
+      approved.forEach(m => {
+        const opt = document.createElement('option');
+        opt.value = m.id;
+        opt.textContent = `${m.display_name} (${m.is_admin ? 'Dowódca' : m.role_label})`;
+        memberSel.appendChild(opt);
+      });
+    }
+
+    function renderVaultInside() {
+      const vault = state.vaults.find(v => v.id === state.activeVaultId);
+      const me = state.members.find(m => m.id === state.activeMemberId);
+      if (!vault || !me) {
+        setScreen('welcomeScreen');
+        return;
+      }
+
+      localStorage.setItem(SESSION_KEY, JSON.stringify({
+        vaultId: vault.id,
+        memberId: me.id
+      }));
+
+      document.getElementById('insideVaultTitle').textContent =
+        `Krypta #${vault.vault_number} — ${vault.name}`;
+      document.getElementById('insideUserInfo').textContent =
+        `Zalogowany: ${me.display_name} • ${me.is_admin ? 'Dowódca / Twórca Krypty' : me.role_label}`;
+
+      const decBtn = document.getElementById('toggleDecisionBtn');
+      const decBanner = document.getElementById('decisionBanner');
+      if (vault.decision_made) {
+        decBtn.textContent = 'Decyzja podjęta (kliknij, by cofnąć)';
+        decBanner.innerHTML = `<span class="badge ok">OK</span> Decyzja tygodniowa (${vault.friday_deadline}) została podjęta. Wykrzyknik nieaktywny.`;
+      } else {
+        decBtn.textContent = 'Oznacz decyzję jako podjętą';
+        decBanner.innerHTML = `<span class="badge warn">!</span> Brak decyzji przed terminem (${vault.friday_deadline}) — wymaga uwagi w tej Krypcie.`;
+      }
+
+      // Wnioski tylko dla dowódcy tej konkretnej Krypty
+      const approvalsBox = document.getElementById('adminApprovalsBox');
+      const pendingList = document.getElementById('pendingList');
+      const pending = state.members.filter(
+        m => m.vault_id === vault.id && m.role_label === 'Oczekujący na zgodę'
+      );
+
+      if (me.is_admin) {
+        approvalsBox.classList.remove('hidden');
+        pendingList.innerHTML = '';
+        if (!pending.length) {
+          pendingList.innerHTML = '<p style="margin:0;">Brak oczekujących próśb o dołączenie.</p>';
+        } else {
+          pending.forEach(p => {
+            const div = document.createElement('div');
+            div.className = 'list-item';
+            div.innerHTML = `
+              <div>
+                <strong>${p.display_name}</strong> <span style="color:var(--muted);">(@${p.login_handle})</span>
+              </div>
+              <div class="btn-bar" style="margin:0;">
+                <button class="ok approveBtn" data-id="${p.id}">Zatwierdź</button>
+                <button class="warn rejectBtn" data-id="${p.id}">Odrzuć</button>
+              </div>
+            `;
+            pendingList.appendChild(div);
+          });
+        }
+      } else {
+        approvalsBox.classList.add('hidden');
+      }
+
+      // Zatwierdzeni członkowie tej Krypty
+      const approvedList = document.getElementById('approvedList');
+      const approved = state.members.filter(
+        m => m.vault_id === vault.id && m.role_label !== 'Oczekujący na zgodę'
+      );
+      approvedList.innerHTML = '';
+      approved.forEach(m => {
+        const div = document.createElement('div');
+        div.className = 'list-item';
+        div.innerHTML = `
+          <div>
+            <strong>${m.display_name}</strong> <span style="color:var(--muted);">(@${m.login_handle})</span>
+          </div>
+          <span class="badge ${m.is_admin ? 'ok' : ''}">${m.is_admin ? 'Dowódca Krypty' : m.role_label}</span>
+        `;
+        approvedList.appendChild(div);
+      });
+
+      // Wpisy wyłącznie dla aktywnego vault_id
+      const itemsList = document.getElementById('vaultItemsList');
+      const myVaultItems = state.items.filter(it => it.vault_id === vault.id);
+      itemsList.innerHTML = '';
+      if (!myVaultItems.length) {
+        itemsList.innerHTML = '<p style="margin:8px 0 0;">Brak wpisów w tej Krypcie.</p>';
+      } else {
+        myVaultItems.forEach(it => {
+          const div = document.createElement('div');
+          div.className = 'list-item';
+          div.innerHTML = `
+            <div><strong>${it.title}</strong></div>
+            <span style="color:var(--muted); font-size:0.84rem;">dodał(a): ${it.created_by}</span>
+          `;
+          itemsList.appendChild(div);
+        });
+      }
+
+      setScreen('vaultInsideScreen');
+    }
+
+    async function init() {
+      const savedConn = getConn();
+      if (savedConn) {
+        document.getElementById('sbUrl').value = savedConn.url || '';
+        document.getElementById('sbKey').value = savedConn.key || '';
+      }
+
+      await refreshData();
+
+      // Sugerowany kolejny numer Krypty przy tworzeniu
+      const maxNum = state.vaults.reduce((acc, v) => Math.max(acc, Number(v.vault_number) || 0), 57);
+      document.getElementById('newVaultNum').value = maxNum === 57 ? 58 : maxNum + 1;
+      document.getElementById('newVaultName').value =
+        maxNum === 57 ? 'Krypta Domowa 58' : `Krypta Domowa ${maxNum + 1}`;
+
+      // Przywrócenie aktywnej sesji, jeśli użytkownik był już w Krypcie
+      try {
+        const sess = JSON.parse(localStorage.getItem(SESSION_KEY) || 'null');
+        if (sess && sess.vaultId && sess.memberId) {
+          const v = state.vaults.find(x => x.id === sess.vaultId);
+          const m = state.members.find(x => x.id === sess.memberId && x.vault_id === sess.vaultId);
+          if (v && m && m.role_label !== 'Oczekujący na zgodę') {
+            state.activeVaultId = v.id;
+            state.activeMemberId = m.id;
+            renderVaultInside();
+            return;
+          }
+        }
+      } catch {}
+
+      setScreen('welcomeScreen');
+    }
+
+    // Zdarzenia
+    document.getElementById('saveConnBtn').addEventListener('click', async () => {
+      setConn({
+        url: document.getElementById('sbUrl').value,
+        key: document.getElementById('sbKey').value
+      });
+      await refreshData();
+      showMsg('Zapisano ustawienia połączenia.');
+    });
+
+    document.getElementById('clearConnBtn').addEventListener('click', async () => {
+      document.getElementById('sbUrl').value = '';
+      document.getElementById('sbKey').value = '';
+      setConn(null);
+      await refreshData();
+      showMsg('Przełączono na lokalny tryb testowy.');
+    });
+
+    document.getElementById('goCreateBtn').addEventListener('click', () => {
+      setScreen('createScreen');
+    });
+
+    document.getElementById('goEnterBtn').addEventListener('click', async () => {
+      await refreshData();
+      populateEnterScreen();
+      setScreen('enterScreen');
+    });
+
+    document.querySelectorAll('.backToWelcomeBtn').forEach(btn => {
+      btn.addEventListener('click', () => setScreen('welcomeScreen'));
+    });
+
+    document.getElementById('selectVault').addEventListener('change', populateMembersForSelectedVault);
+
+    document.getElementById('createVaultSubmit').addEventListener('click', async () => {
+      const vaultNum = parseInt(document.getElementById('newVaultNum').value, 10);
+      const vaultName = document.getElementById('newVaultName').value.trim();
+      const founderName = document.getElementById('founderName').value.trim();
+      const founderHandle = document.getElementById('founderHandle').value.trim() || 'dowodca';
+      const founderPin = document.getElementById('founderPin').value.trim();
+
+      if (!vaultNum || !vaultName || !founderName || founderPin.length < 4) {
+        showMsg('Uzupełnij numer Krypty, nazwę, swoje imię oraz PIN (min. 4 znaki).', true);
+        return;
+      }
+
+      try {
+        const createdVault = await persistVault({
+          id: uuid(),
+          vault_number: vaultNum,
+          name: vaultName,
+          friday_deadline: 'Piątek 18:00',
+          decision_made: false
+        });
+
+        const createdMember = await persistMember({
+          id: uuid(),
+          vault_id: createdVault.id,
+          login_handle: founderHandle,
+          display_name: founderName,
+          role_label: 'Dowódca Krypty',
+          is_admin: true,
+          avatar_key: 'overseer',
+          pin_code: founderPin
+        });
+
+        await refreshData();
+        state.activeVaultId = createdVault.id;
+        state.activeMemberId = createdMember.id;
+        showMsg(`Utworzono Kryptę #${createdVault.vault_number}. Jesteś w środku.`);
+        renderVaultInside();
+      } catch (err) {
+        showMsg(err.message, true);
+      }
+    });
+
+    document.getElementById('loginSubmitBtn').addEventListener('click', async () => {
+      await refreshData();
+      const vaultId = document.getElementById('selectVault').value;
+      const memberId = document.getElementById('loginMemberSelect').value;
+      const pin = document.getElementById('loginPinInput').value.trim();
+      const member = state.members.find(m => m.id === memberId && m.vault_id === vaultId);
+
+      if (!member) {
+        showMsg('Wybierz profil z listy.', true);
+        return;
+      }
+      if (member.pin_code !== pin) {
+        showMsg('Niepoprawny PIN.', true);
+        return;
+      }
+
+      document.getElementById('loginPinInput').value = '';
+      state.activeVaultId = vaultId;
+      state.activeMemberId = member.id;
+      renderVaultInside();
+    });
+
+    document.getElementById('requestJoinBtn').addEventListener('click', async () => {
+      const vaultId = document.getElementById('selectVault').value;
+      const name = document.getElementById('reqNameInput').value.trim();
+      const handle = document.getElementById('reqHandleInput').value.trim() || name.toLowerCase().replace(/\s+/g, '');
+      const pin = document.getElementById('reqPinInput').value.trim();
+
+      if (!vaultId || !name || pin.length < 4) {
+        showMsg('Podaj imię oraz PIN (min. 4 znaki), aby wysłać prośbę o zgodę.', true);
+        return;
+      }
+
+      try {
+        await persistMember({
+          id: uuid(),
+          vault_id: vaultId,
+          login_handle: handle,
+          display_name: name,
+          role_label: 'Oczekujący na zgodę',
+          is_admin: false,
+          avatar_key: 'vault_dweller',
+          pin_code: pin
+        });
+        document.getElementById('reqNameInput').value = '';
+        document.getElementById('reqHandleInput').value = '';
+        document.getElementById('reqPinInput').value = '';
+        await refreshData();
+        showMsg('Prośba wysłana. Dowódca tej Krypty musi zatwierdzić Twoje dołączenie.');
+      } catch (err) {
+        showMsg(err.message, true);
+      }
+    });
+
+    document.getElementById('toggleDecisionBtn').addEventListener('click', async () => {
+      const vault = state.vaults.find(v => v.id === state.activeVaultId);
+      if (!vault) return;
+      await updateVault(vault.id, { decision_made: !vault.decision_made });
+      await refreshData();
+      renderVaultInside();
+    });
+
+    document.getElementById('logoutVaultBtn').addEventListener('click', () => {
+      localStorage.removeItem(SESSION_KEY);
+      state.activeVaultId = null;
+      state.activeMemberId = null;
+      setScreen('welcomeScreen');
+    });
+
+    document.getElementById('pendingList').addEventListener('click', async (e) => {
+      const approveId = e.target.getAttribute('data-id');
+      if (!approveId) return;
+
+      if (e.target.classList.contains('approveBtn')) {
+        await updateMember(approveId, { role_label: 'Członek Krypty' });
+        showMsg('Zatwierdzono nowego członka Krypty.');
+      } else if (e.target.classList.contains('rejectBtn')) {
+        await deleteMember(approveId);
+        showMsg('Odrzucono prośbę o dołączenie.');
+      }
+      await refreshData();
+      renderVaultInside();
+    });
+
+    document.getElementById('addItemBtn').addEventListener('click', async () => {
+      const title = document.getElementById('itemTitleInput').value.trim();
+      const vault = state.vaults.find(v => v.id === state.activeVaultId);
+      const me = state.members.find(m => m.id === state.activeMemberId);
+      if (!title || !vault || !me) return;
+
+      try {
+        await persistItem({
+          id: uuid(),
+          vault_id: vault.id,
+          kind: 'note',
+          title,
+          payload: {},
+          created_by: me.display_name
+        });
+        document.getElementById('itemTitleInput').value = '';
+        await refreshData();
+        renderVaultInside();
+      } catch (err) {
+        showMsg(err.message, true);
+      }
+    });
+
+    init();
+  </script>
+</body>
+</html>
