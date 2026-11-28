@@ -786,54 +786,109 @@
     }
 
     function extractRawText(row) {
-      for (const k of ['content', 'body', 'text', 'title', 'note']) {
-        if (typeof row[k] === 'string' && row[k].trim()) return row[k];
+      if (row && row.payload !== undefined && row.payload !== null) {
+        if (typeof row.payload === 'string') return row.payload;
+        if (typeof row.payload === 'object') return JSON.stringify(row.payload);
       }
-      return '';
+      if (typeof row?.content === 'string' && row.content.trim()) {
+        return row.content;
+      }
+      return typeof row?.title === 'string' ? row.title : '';
     }
 
     function parseItemMeta(row) {
+      if (row && row.payload && typeof row.payload === 'object') {
+        const meta = row.payload._meta || row.payload;
+        if (meta && typeof meta === 'object') {
+          return {
+            ...meta,
+            title: meta.title || row.title || ''
+          };
+        }
+      }
       const raw = extractRawText(row);
       if (raw.startsWith('{')) {
         try {
           const parsed = JSON.parse(raw);
-          if (parsed && parsed._meta) return parsed._meta;
+          if (parsed && parsed._meta) {
+            return {
+              ...parsed._meta,
+              title: parsed._meta.title || row.title || ''
+            };
+          }
+          if (parsed && typeof parsed === 'object') {
+            return {
+              ...parsed,
+              title: parsed.title || row.title || ''
+            };
+          }
         } catch (_) {}
       }
-      return {};
+      return { title: row?.title || raw };
     }
 
-    async function insertVaultItemSafe(kind, textOrJson) {
-      let res = await dbClient.from('vault_items').insert([{
+    function getItemPayloadCandidates(kind, titleText, metaObj) {
+      const author = currentUser?.login || currentUser?.name || 'domownik';
+      const jsonStr = JSON.stringify({ _meta: metaObj });
+      const baseWithPayload = {
         vault_id: currentVault.id,
         kind,
-        content: textOrJson
-      }]).select();
+        title: titleText,
+        payload: { _meta: metaObj }
+      };
+      const baseWithPayloadAndAuthor = {
+        ...baseWithPayload,
+        created_by: author
+      };
+      const baseWithContent = {
+        vault_id: currentVault.id,
+        kind,
+        title: titleText,
+        content: jsonStr
+      };
+      const minimalTitleOnly = {
+        vault_id: currentVault.id,
+        kind,
+        title: titleText
+      };
 
-      if (res.error) {
-        for (const altCol of ['body', 'text', 'note']) {
-          const fallback = { vault_id: currentVault.id, kind };
-          fallback[altCol] = textOrJson;
-          const retry = await dbClient.from('vault_items').insert([fallback]).select();
-          if (!retry.error) return retry;
-          res = retry;
-        }
-      }
-      return res;
+      return [
+        baseWithPayloadAndAuthor,
+        baseWithPayload,
+        baseWithContent,
+        minimalTitleOnly
+      ];
     }
 
-    async function updateVaultItemSafe(row, nextJson) {
-      let res = await dbClient.from('vault_items').update({ content: nextJson }).eq('id', row.id);
-      if (res.error) {
-        for (const altCol of ['body', 'text', 'note']) {
-          if (Object.prototype.hasOwnProperty.call(row, altCol)) {
-            const retry = await dbClient.from('vault_items').update({ [altCol]: nextJson }).eq('id', row.id);
-            if (!retry.error) return retry;
-            res = retry;
-          }
-        }
+    async function insertVaultItemSafe(kind, titleText, metaObj) {
+      const candidates = getItemPayloadCandidates(kind, titleText, metaObj);
+      let lastRes = null;
+
+      for (const body of candidates) {
+        const res = await dbClient.from('vault_items').insert([body]).select();
+        if (!res.error) return res;
+        lastRes = res;
       }
-      return res;
+      return lastRes || { data: null, error: { message: 'Nie udało się zapisać wpisu w vault_items.' } };
+    }
+
+    async function updateVaultItemSafe(row, titleText, metaObj) {
+      const jsonStr = JSON.stringify({ _meta: metaObj });
+      const candidates = [
+        { title: titleText, payload: { _meta: metaObj } },
+        { payload: { _meta: metaObj } },
+        { title: titleText, content: jsonStr },
+        { content: jsonStr },
+        { title: titleText }
+      ];
+
+      let lastRes = null;
+      for (const patch of candidates) {
+        const res = await dbClient.from('vault_items').update(patch).eq('id', row.id);
+        if (!res.error) return res;
+        lastRes = res;
+      }
+      return lastRes || { data: null, error: { message: 'Nie udało się zaktualizować wpisu.' } };
     }
 
     function renderDayPlan() {
@@ -863,7 +918,7 @@
       const meals = allVaultItems
         .filter(r => r.kind === 'meal_plan')
         .map(r => ({ row: r, meta: parseItemMeta(r) }))
-        .filter(x => x.meta.day === selectedDay)
+        .filter(x => (x.meta.day || 'Poniedziałek') === selectedDay)
         .sort((a, b) => (KIND_ORDER[a.meta.mealKind] || 99) - (KIND_ORDER[b.meta.mealKind] || 99));
 
       const container = document.getElementById('dayMealsContainer');
@@ -880,6 +935,7 @@
         const down = meta.downVotes || 0;
         const rating = meta.rating ? `${meta.rating}/5` : 'brak oceny';
         const suggestedHour = KIND_SUGGESTED_TIME[meta.mealKind] || 'dowolna pora';
+        const dishTitle = meta.title || row.title || 'Bez nazwy';
 
         return `
           <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 space-y-3">
@@ -888,7 +944,7 @@
                 <span class="text-xs font-bold px-2.5 py-0.5 rounded bg-amber-950 text-amber-300 border border-amber-800/70 mr-2">${escapeHtml(meta.mealKind || 'Potrawa')}</span>
                 <span class="text-xs px-2 py-0.5 rounded bg-slate-800 text-slate-300 mr-2">${escapeHtml(meta.mealMode || 'Propozycja')}</span>
                 <span class="text-xs text-slate-400">Sugerowana pora: ${escapeHtml(suggestedHour)}</span>
-                <h4 class="text-base font-bold text-slate-100 mt-1">${escapeHtml(meta.title || 'Bez nazwy')}</h4>
+                <h4 class="text-base font-bold text-slate-100 mt-1">${escapeHtml(dishTitle)}</h4>
               </div>
               <div class="text-xs text-slate-400 text-left md:text-right">
                 <div>Porcje: <strong>${targetP} os.</strong> (baza ${baseP} os., mnożnik ${mult}x)</div>
@@ -943,17 +999,15 @@
       const dinner = document.getElementById('prefDinner').value.trim();
       if (!breakfast && !lunch && !dinner) return;
 
-      const payload = JSON.stringify({
-        _meta: {
-          day: selectedDay,
-          author: currentUser.name,
-          breakfast,
-          lunch,
-          dinner
-        }
-      });
+      const meta = {
+        day: selectedDay,
+        author: currentUser.name,
+        breakfast,
+        lunch,
+        dinner
+      };
 
-      const { error } = await insertVaultItemSafe('day_prefs', payload);
+      const { error } = await insertVaultItemSafe('day_prefs', `Godziny (${selectedDay}) — ${currentUser.name}`, meta);
       if (!error) {
         document.getElementById('prefBreakfast').value = '';
         document.getElementById('prefLunch').value = '';
@@ -996,7 +1050,7 @@
         reviewNote: ''
       };
 
-      const { error } = await insertVaultItemSafe('meal_plan', JSON.stringify({ _meta: meta }));
+      const { error } = await insertVaultItemSafe('meal_plan', title, meta);
       if (error) {
         errEl.textContent = 'Błąd zapisu potrawy: ' + error.message;
         errEl.classList.remove('hidden');
@@ -1014,8 +1068,10 @@
     async function updateMealMeta(itemId, updater) {
       const row = allVaultItems.find(r => String(r.id) === String(itemId));
       if (!row || !dbClient) return;
-      const nextMeta = updater(parseItemMeta(row));
-      const { error } = await updateVaultItemSafe(row, JSON.stringify({ _meta: nextMeta }));
+      const currentMeta = parseItemMeta(row);
+      const nextMeta = updater(currentMeta);
+      const nextTitle = nextMeta.title || row.title || 'Bez nazwy';
+      const { error } = await updateVaultItemSafe(row, nextTitle, nextMeta);
       if (!error) {
         await refreshVaultData();
       }
@@ -1085,7 +1141,7 @@
       }
       container.innerHTML = notes.map(n => `
         <div class="bg-slate-950 p-3 rounded-xl border border-slate-800 text-xs text-slate-200">
-          ${escapeHtml(extractRawText(n))}
+          ${escapeHtml(n.title || extractRawText(n))}
         </div>
       `).join('');
     }
@@ -1095,7 +1151,7 @@
       errEl.classList.add('hidden');
       const text = document.getElementById('newItemText').value.trim();
       if (!text || !dbClient || !currentVault) return;
-      const { error } = await insertVaultItemSafe('note', text);
+      const { error } = await insertVaultItemSafe('note', text, { text });
       if (!error) {
         document.getElementById('newItemText').value = '';
         await refreshVaultData();
