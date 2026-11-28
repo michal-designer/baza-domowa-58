@@ -162,6 +162,20 @@
           </div>
         </div>
 
+        <!-- ŹRÓDŁO PRZEPISÓW Z INNEJ KRYPTY -->
+        <div class="bg-slate-900 p-4 rounded-2xl border border-slate-800 flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div>
+            <h3 class="text-sm font-bold text-slate-200">📚 Krypta źródłowa z przepisami i zdjęciami</h3>
+            <p id="sourceVaultStatus" class="text-xs text-slate-400">Wybierz inną Kryptę jako bazę przepisów do podpowiadania podczas wpisywania.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="sourceVaultSelect" class="bg-slate-950 border border-slate-700 rounded-lg p-2 text-xs focus:outline-none focus:border-amber-500">
+              <option value="">-- Brak dodatkowej Krypty --</option>
+            </select>
+            <button type="button" id="reloadSourceRecipesBtn" class="px-3 py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold rounded-lg text-xs transition">Odśwież przepisy</button>
+          </div>
+        </div>
+
         <div class="bg-slate-900 p-4 rounded-2xl border border-slate-800">
           <div class="flex items-center justify-between flex-wrap gap-2 mb-3">
             <h3 class="text-sm font-bold text-slate-200 uppercase tracking-wider">Wybierz dzień tygodnia</h3>
@@ -187,13 +201,25 @@
         <div class="bg-slate-900 p-6 rounded-2xl border border-slate-800 space-y-4">
           <div class="flex justify-between items-center flex-wrap gap-2">
             <h3 id="mealFormTitle" class="text-lg font-bold text-slate-100">➕ Dodaj potrawę lub kontrofertę do dnia</h3>
-            <span class="text-xs text-slate-400">Wpisz nazwę, aby wyszukać zapisane potrawy i uzupełnić parametry jednym kliknięciem</span>
+            <span class="text-xs text-slate-400">Podpowiada z Krypty przepisów, Twojej Krypty oraz ułatwia wybór ze sprawdzonych serwisów</span>
           </div>
 
           <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
             <div class="md:col-span-2 relative">
-              <label class="block text-xs font-medium text-slate-400 mb-1">Nazwa potrawy / wyszukiwarka przepisów</label>
-              <input type="text" id="mealTitle" autocomplete="off" class="w-full bg-slate-950 border border-slate-700 rounded-lg p-2.5 text-sm focus:outline-none focus:border-amber-500" placeholder="Zacznij pisać, np. tosty, zupa, dorsz, kotlety...">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
+                <label class="block text-xs font-medium text-slate-400">Nazwa potrawy / wyszukiwarka przepisów</label>
+                <div class="flex flex-wrap items-center gap-2">
+                  <select id="topRecipeSiteSelect" class="bg-slate-950 border border-slate-700 rounded px-1.5 py-0.5 text-[11px] text-amber-300">
+                    <option value="aniagotuje.pl">aniagotuje.pl</option>
+                    <option value="kwestiasmaku.com">kwestiasmaku.com</option>
+                    <option value="doradcasamku.pl">doradcasamku.pl</option>
+                    <option value="aniagotuje.pl OR kwestiasmaku.com">top serwisy (AniaGotuje + Kwestia Smaku)</option>
+                  </select>
+                  <button type="button" id="searchTopSiteBtn" class="text-[11px] text-amber-400 hover:text-amber-300 underline">Szukaj przepisu</button>
+                  <button type="button" id="toggleQuickPasteBtn" class="text-[11px] text-sky-400 hover:text-sky-300 underline">Wklej / importuj</button>
+                </div>
+              </div>
+              <input type="text" id="mealTitle" autocomplete="off" class="w-full bg-slate-950 border border-slate-700 rounded-lg p-2.5 text-sm focus:outline-none focus:border-amber-500" placeholder="Wpisz nazwę potrawy, aby dobrać z Krypty przepisów...">
               <div id="mealSuggestionsBox" class="hidden absolute z-20 left-0 right-0 mt-1 bg-slate-950 border border-amber-500/60 rounded-xl shadow-2xl max-h-64 overflow-y-auto divide-y divide-slate-800/80"></div>
             </div>
             <div>
@@ -212,6 +238,23 @@
                 <option value="Kontroferta / sugestia">Kontroferta / sugestia</option>
                 <option value="Z bazy / sprawdzony">Z bazy / sprawdzony</option>
               </select>
+            </div>
+          </div>
+
+          <!-- SZYBKI WKLEJ / IMPORT Z ZEWNĘTRZNEGO PRZEPISU -->
+          <div id="quickPasteBox" class="hidden bg-slate-950/90 border border-sky-900/70 rounded-xl p-4 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-bold text-sky-300">📋 Szybkie podrzucenie przepisu ze sprawdzonego serwisu (np. aniagotuje.pl)</span>
+              <span class="text-[11px] text-slate-400">Wklej link, adres zdjęcia i skopiowane składniki — potem ustaw porcje i godzinę</span>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <input type="text" id="sourceRecipeUrl" class="bg-slate-900 border border-slate-700 rounded-lg p-2 text-xs" placeholder="Link do przepisu (np. https://aniagotuje.pl/...)">
+              <input type="text" id="quickImageUrl" class="bg-slate-900 border border-slate-700 rounded-lg p-2 text-xs" placeholder="Link do zdjęcia potrawy (opcjonalnie)">
+            </div>
+            <textarea id="quickRecipeRaw" rows="3" class="w-full bg-slate-900 border border-slate-700 rounded-lg p-2 text-xs" placeholder="Wklej tu skopiowaną nazwę lub listę składników z przepisu..."></textarea>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" id="parseQuickRecipeBtn" class="px-3 py-1.5 bg-sky-600 hover:bg-sky-500 text-white font-semibold rounded-lg text-xs transition">Rozbij na pola</button>
+              <button type="button" id="saveToSourceCatalogBtn" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-amber-300 font-semibold rounded-lg text-xs transition">Zapisz w Krypcie przepisów (do przyszłego wyboru)</button>
             </div>
           </div>
 
@@ -279,7 +322,7 @@
         <div class="bg-slate-900 p-6 rounded-2xl border border-slate-800 space-y-4">
           <div class="flex justify-between items-center flex-wrap gap-2">
             <h3 id="dayMealsHeading" class="text-lg font-bold text-slate-100">Potrawy na dzień</h3>
-            <span class="text-xs text-slate-400">Łapki, kontroferty, zdjęcia, status gotowości oraz ocena 1–5 po zjedzeniu</span>
+            <span class="text-xs text-slate-400">Łapki, kontroferty, zdjęcia, linki do przepisu, status gotowości oraz ocena 1–5</span>
           </div>
           <div id="dayMealsContainer" class="space-y-3"></div>
         </div>
@@ -332,69 +375,13 @@
       'Inne': 'dowolna pora'
     };
 
-    const STARTER_RECIPES = [
-      {
-        title: 'Tosty z jajkiem i boczkiem',
-        mealKind: 'Śniadanie',
-        basePortions: 2,
-        deliveryWave: 'Poniedziałek rano (na Pn–Wt)',
-        prepStart: 'Tego samego dnia na 20 min przed',
-        serveTime: '08:30',
-        timeAndCost: '20 min • ok. 18 zł',
-        ingredients: '4 kromki chleba tostowego, 4 jajka, 120 g boczku, masło',
-        imageUrl: ''
-      },
-      {
-        title: 'Zupa pomidorowa z makaronem',
-        mealKind: 'Zupa',
-        basePortions: 4,
-        deliveryWave: 'Poniedziałek rano (na Pn–Wt)',
-        prepStart: 'Tego samego dnia rano — wywar z włoszczyzny',
-        serveTime: '14:00',
-        timeAndCost: '50 min • ok. 26 zł',
-        ingredients: '500 ml passaty pomidorowej, 1.5 l bulionu, 200 g makaronu, śmietanka',
-        imageUrl: ''
-      },
-      {
-        title: 'Kotlety z pieczarkami i ziemniakami',
-        mealKind: 'Drugie danie',
-        basePortions: 3,
-        deliveryWave: 'Środa',
-        prepStart: 'Dzień wcześniej — ugotować i schłodzić ziemniaki w lodówce',
-        serveTime: '17:00',
-        timeAndCost: '45 min • ok. 38 zł',
-        ingredients: '450 g mięsa / kotletów, 300 g pieczarek, 600 g ziemniaków, cebula',
-        imageUrl: ''
-      },
-      {
-        title: 'Dorsz pieczony z warzywami',
-        mealKind: 'Drugie danie',
-        basePortions: 2,
-        deliveryWave: 'Piątek (na Pt–Nd)',
-        prepStart: 'Dzień wcześniej — zamarynować rybę w lodówce',
-        serveTime: '17:30',
-        timeAndCost: '35 min • ok. 44 zł',
-        ingredients: '400 g świeżego dorsza, cytryna, oliwa, cukinia, pomidorki',
-        imageUrl: ''
-      },
-      {
-        title: 'Carbonara pasta lux',
-        mealKind: 'Drugie danie',
-        basePortions: 2,
-        deliveryWave: 'Piątek (na Pt–Nd)',
-        prepStart: 'Tego samego dnia na 15 min przed',
-        serveTime: '18:00',
-        timeAndCost: '25 min • ok. 32 zł',
-        ingredients: '250 g makaronu spaghetti, 150 g guanciale / boczku, 3 żółtka, parmezan, pieprz',
-        imageUrl: ''
-      }
-    ];
-
     let dbClient = null;
+    let availableVaults = [];
     let currentVault = null;
     let currentUser = null;
     let selectedDay = 'Poniedziałek';
     let allVaultItems = [];
+    let sourceVaultItems = [];
     let vaultNumberCol = null;
 
     function generateLogin(name) {
@@ -423,6 +410,13 @@
       return '';
     }
 
+    function sanitizeExternalUrl(url) {
+      const clean = String(url || '').trim();
+      if (!clean) return '';
+      if (/^https?:\/\//i.test(clean)) return clean;
+      return '';
+    }
+
     function getVaultNumber(vault, fallbackIdx) {
       if (!vault) return 58 + (fallbackIdx || 0);
       for (const k of ['custom_number', 'vault_number', 'number', 'code']) {
@@ -433,6 +427,116 @@
       const match = String(vault.name || '').match(/(\d+)/);
       if (match) return Number(match[1]);
       return 58 + (fallbackIdx || 0);
+    }
+
+    function extractRawText(row) {
+      if (row && row.payload !== undefined && row.payload !== null) {
+        if (typeof row.payload === 'string') return row.payload;
+        if (typeof row.payload === 'object') return JSON.stringify(row.payload);
+      }
+      if (typeof row?.content === 'string' && row.content.trim()) {
+        return row.content;
+      }
+      return typeof row?.title === 'string' ? row.title : '';
+    }
+
+    function parseItemMeta(row) {
+      if (row && row.payload && typeof row.payload === 'object') {
+        const meta = row.payload._meta || row.payload;
+        if (meta && typeof meta === 'object') {
+          return {
+            ...meta,
+            title: meta.title || row.title || ''
+          };
+        }
+      }
+      const raw = extractRawText(row);
+      if (raw.startsWith('{')) {
+        try {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed._meta) {
+            return {
+              ...parsed._meta,
+              title: parsed._meta.title || row.title || ''
+            };
+          }
+          if (parsed && typeof parsed === 'object') {
+            return {
+              ...parsed,
+              title: parsed.title || row.title || ''
+            };
+          }
+        } catch (_) {}
+      }
+      return { title: row?.title || raw };
+    }
+
+    function getItemPayloadCandidates(targetVaultId, kind, titleText, metaObj) {
+      const author = currentUser?.login || currentUser?.name || 'domownik';
+      const jsonStr = JSON.stringify({ _meta: metaObj });
+      const baseWithPayload = {
+        vault_id: targetVaultId,
+        kind,
+        title: titleText,
+        payload: { _meta: metaObj }
+      };
+      const baseWithPayloadAndAuthor = {
+        ...baseWithPayload,
+        created_by: author
+      };
+      const baseWithContent = {
+        vault_id: targetVaultId,
+        kind,
+        title: titleText,
+        content: jsonStr
+      };
+      const minimalTitleOnly = {
+        vault_id: targetVaultId,
+        kind,
+        title: titleText
+      };
+
+      return [
+        baseWithPayloadAndAuthor,
+        baseWithPayload,
+        baseWithContent,
+        minimalTitleOnly
+      ];
+    }
+
+    async function insertVaultItemForVault(targetVaultId, kind, titleText, metaObj) {
+      const candidates = getItemPayloadCandidates(targetVaultId, kind, titleText, metaObj);
+      let lastRes = null;
+
+      for (const body of candidates) {
+        const res = await dbClient.from('vault_items').insert([body]).select();
+        if (!res.error) return res;
+        lastRes = res;
+      }
+      return lastRes || { data: null, error: { message: 'Nie udało się zapisać wpisu w vault_items.' } };
+    }
+
+    async function insertVaultItemSafe(kind, titleText, metaObj) {
+      return insertVaultItemForVault(currentVault.id, kind, titleText, metaObj);
+    }
+
+    async function updateVaultItemSafe(row, titleText, metaObj) {
+      const jsonStr = JSON.stringify({ _meta: metaObj });
+      const candidates = [
+        { title: titleText, payload: { _meta: metaObj } },
+        { payload: { _meta: metaObj } },
+        { title: titleText, content: jsonStr },
+        { content: jsonStr },
+        { title: titleText }
+      ];
+
+      let lastRes = null;
+      for (const patch of candidates) {
+        const res = await dbClient.from('vault_items').update(patch).eq('id', row.id);
+        if (!res.error) return res;
+        lastRes = res;
+      }
+      return lastRes || { data: null, error: { message: 'Nie udało się zaktualizować wpisu.' } };
     }
 
     function updatePortionScalePreview() {
@@ -449,38 +553,101 @@
       document.getElementById('creatorLogin').value = generateLogin(e.target.value);
     });
 
+    function populateSourceVaultSelect() {
+      const select = document.getElementById('sourceVaultSelect');
+      if (!select) return;
+
+      const savedSourceId = localStorage.getItem('source_recipe_vault_id') || '';
+      select.innerHTML = '<option value="">-- Brak dodatkowej Krypty --</option>';
+
+      availableVaults.forEach((entry) => {
+        if (currentVault && String(entry.raw.id) === String(currentVault.id)) return;
+        const opt = document.createElement('option');
+        opt.value = entry.raw.id;
+        const labelName = entry.raw.name || entry.raw.title || `Krypta Domowa ${entry.num}`;
+        opt.textContent = `Krypta #${entry.num} — ${labelName}`;
+        if (String(entry.raw.id) === String(savedSourceId)) {
+          opt.selected = true;
+        }
+        select.appendChild(opt);
+      });
+    }
+
+    async function loadSourceVaultRecipes() {
+      const select = document.getElementById('sourceVaultSelect');
+      const statusEl = document.getElementById('sourceVaultStatus');
+      const sourceVaultId = select ? select.value : '';
+
+      localStorage.setItem('source_recipe_vault_id', sourceVaultId || '');
+
+      if (!dbClient || !sourceVaultId) {
+        sourceVaultItems = [];
+        if (statusEl) {
+          statusEl.textContent = 'Wybierz inną Kryptę jako bazę przepisów do podpowiadania podczas wpisywania.';
+        }
+        return;
+      }
+
+      const { data, error } = await dbClient
+        .from('vault_items')
+        .select('*')
+        .eq('vault_id', sourceVaultId);
+
+      if (error) {
+        console.error('Błąd odczytu przepisów z Krypty źródłowej:', error);
+        if (statusEl) statusEl.textContent = 'Nie udało się pobrać przepisów z wybranej Krypty.';
+        return;
+      }
+
+      sourceVaultItems = data || [];
+      const chosen = availableVaults.find((v) => String(v.raw.id) === String(sourceVaultId));
+      const chosenLabel = chosen
+        ? `Krypta #${chosen.num} (${chosen.raw.name || 'Krypta'})`
+        : 'wybrana Krypta';
+      const count = sourceVaultItems.filter((r) => ['meal_plan', 'recipe'].includes(r.kind)).length;
+      if (statusEl) {
+        statusEl.textContent = `Podpięto ${chosenLabel} — załadowano ${count} pozycji przepisów/potraw.`;
+      }
+    }
+
+    document.getElementById('sourceVaultSelect').addEventListener('change', loadSourceVaultRecipes);
+    document.getElementById('reloadSourceRecipesBtn').addEventListener('click', loadSourceVaultRecipes);
+
+    function parseRecipeFromRow(r, defaultSourceLabel) {
+      const meta = parseItemMeta(r);
+      const title = String(meta.title || r.title || '').trim();
+      if (!title) return null;
+      return {
+        title,
+        mealKind: meta.mealKind || meta.kind || 'Drugie danie',
+        basePortions: Math.max(1, parseInt(meta.basePortions, 10) || 2),
+        deliveryWave: meta.deliveryWave || 'Poniedziałek rano (na Pn–Wt)',
+        prepStart: meta.prepStart || '',
+        serveTime: meta.serveTime || '',
+        timeAndCost: meta.timeAndCost || '',
+        ingredients: meta.ingredients || '',
+        imageUrl: meta.imageUrl || meta.image || '',
+        sourceUrl: meta.sourceUrl || '',
+        rating: meta.rating || null,
+        sourceLabel: defaultSourceLabel
+      };
+    }
+
     function buildRecipeCatalog() {
       const map = new Map();
 
-      STARTER_RECIPES.forEach((r) => {
-        const key = r.title.toLowerCase().trim();
-        map.set(key, {
-          ...r,
-          sourceLabel: 'Baza startowa',
-          rating: null
+      sourceVaultItems
+        .filter((r) => ['meal_plan', 'recipe'].includes(r.kind))
+        .forEach((r) => {
+          const item = parseRecipeFromRow(r, 'Z Krypty przepisów');
+          if (item) map.set(item.title.toLowerCase(), item);
         });
-      });
 
       allVaultItems
-        .filter((r) => r.kind === 'meal_plan')
+        .filter((r) => ['meal_plan', 'recipe'].includes(r.kind))
         .forEach((r) => {
-          const meta = parseItemMeta(r);
-          const title = String(meta.title || r.title || '').trim();
-          if (!title) return;
-          const key = title.toLowerCase();
-          map.set(key, {
-            title,
-            mealKind: meta.mealKind || 'Drugie danie',
-            basePortions: Math.max(1, parseInt(meta.basePortions, 10) || 2),
-            deliveryWave: meta.deliveryWave || 'Poniedziałek rano (na Pn–Wt)',
-            prepStart: meta.prepStart || '',
-            serveTime: meta.serveTime || '',
-            timeAndCost: meta.timeAndCost || '',
-            ingredients: meta.ingredients || '',
-            imageUrl: meta.imageUrl || '',
-            rating: meta.rating || null,
-            sourceLabel: 'Z Krypty'
-          });
+          const item = parseRecipeFromRow(r, 'Z tej Krypty');
+          if (item) map.set(item.title.toLowerCase(), item);
         });
 
       return Array.from(map.values());
@@ -497,19 +664,22 @@
           String(item.ingredients || '').toLowerCase().includes(q) ||
           String(item.mealKind || '').toLowerCase().includes(q)
         )
-        .slice(0, 8);
+        .slice(0, 10);
 
       if (matches.length === 0) {
-        box.innerHTML = `<div class="p-3 text-xs text-slate-400">Brak pasujących potraw w bazie — zapiszesz ten wpis jako nową potrawę.</div>`;
+        const siteVal = document.getElementById('topRecipeSiteSelect')?.value || 'aniagotuje.pl';
+        const msg = `Brak w Krypcie — wpisz nazwę i kliknij „Szukaj przepisu” (${siteVal}) albo „Wklej / importuj”.`;
+        box.innerHTML = `<div class="p-3 text-xs text-slate-400">${escapeHtml(msg)}</div>`;
         box.classList.remove('hidden');
         return;
       }
 
       box.innerHTML = matches.map((item, idx) => {
         const ratingBadge = item.rating ? ` • ★ ${escapeHtml(item.rating)}/5` : '';
-        const imgTag = sanitizeImageUrl(item.imageUrl)
-          ? `<img src="${escapeHtml(sanitizeImageUrl(item.imageUrl))}" alt="" class="w-10 h-10 rounded-lg object-cover border border-slate-700 shrink-0">`
-          : `<div class="w-10 h-10 rounded-lg bg-slate-900 border border-slate-800 flex items-center justify-center text-base shrink-0">🍽️</div>`;
+        const safeImg = sanitizeImageUrl(item.imageUrl);
+        const imgTag = safeImg
+          ? `<img src="${escapeHtml(safeImg)}" alt="" onerror="this.style.display='none'" class="w-11 h-11 rounded-lg object-cover border border-slate-700 shrink-0">`
+          : `<div class="w-11 h-11 rounded-lg bg-slate-900 border border-slate-800 flex items-center justify-center text-base shrink-0">🍽️</div>`;
 
         return `
           <button type="button" data-recipe-idx="${idx}" class="w-full text-left p-3 hover:bg-slate-900/90 flex items-center gap-3 transition">
@@ -551,8 +721,105 @@
       document.getElementById('timeAndCost').value = recipe.timeAndCost || '';
       document.getElementById('ingredientsText').value = recipe.ingredients || '';
       document.getElementById('imageUrl').value = recipe.imageUrl || '';
+      if (recipe.sourceUrl) {
+        document.getElementById('sourceRecipeUrl').value = recipe.sourceUrl;
+      }
       updatePortionScalePreview();
     }
+
+    document.getElementById('searchTopSiteBtn').addEventListener('click', () => {
+      const query = document.getElementById('mealTitle').value.trim();
+      const siteExpr = document.getElementById('topRecipeSiteSelect').value || 'aniagotuje.pl';
+      const sitePart = siteExpr.includes(' OR ')
+        ? `(${siteExpr.split(' OR ').map((s) => `site:${s.trim()}`).join(' OR ')})`
+        : `site:${siteExpr.trim()}`;
+      const searchPhrase = encodeURIComponent(`${sitePart} ${query}`.trim());
+      window.open(`https://www.google.com/search?q=${searchPhrase}`, '_blank', 'noopener,noreferrer');
+    });
+
+    document.getElementById('toggleQuickPasteBtn').addEventListener('click', () => {
+      document.getElementById('quickPasteBox').classList.toggle('hidden');
+    });
+
+    document.getElementById('parseQuickRecipeBtn').addEventListener('click', () => {
+      const rawText = document.getElementById('quickRecipeRaw').value || '';
+      const qImg = document.getElementById('quickImageUrl').value.trim();
+      const lines = rawText
+        .split(/\r?\n/)
+        .map((l) => l.trim())
+        .filter(Boolean);
+
+      if (!document.getElementById('mealTitle').value.trim() && lines.length > 0 && lines[0].length < 90) {
+        document.getElementById('mealTitle').value = lines[0];
+      }
+
+      const ingLines = lines.filter((l) => !/^https?:\/\//i.test(l) && l !== document.getElementById('mealTitle').value.trim());
+      if (ingLines.length > 0 && !document.getElementById('ingredientsText').value.trim()) {
+        document.getElementById('ingredientsText').value = ingLines.join(', ');
+      }
+
+      const portionsMatch = rawText.match(/(\d+)\s*(?:porcj|os\.|osob)/i);
+      if (portionsMatch) {
+        document.getElementById('basePortions').value = Math.max(1, parseInt(portionsMatch[1], 10) || 2);
+      }
+
+      const timeMatch = rawText.match(/(\d+\s*min(?:ut)?)/i);
+      if (timeMatch && !document.getElementById('timeAndCost').value.trim()) {
+        document.getElementById('timeAndCost').value = timeMatch[1];
+      }
+
+      if (qImg) {
+        document.getElementById('imageUrl').value = qImg;
+      }
+
+      updatePortionScalePreview();
+    });
+
+    document.getElementById('saveToSourceCatalogBtn').addEventListener('click', async () => {
+      const sourceVaultId = document.getElementById('sourceVaultSelect').value;
+      const errEl = document.getElementById('mealError');
+      errEl.className = 'text-xs text-red-400';
+      errEl.classList.add('hidden');
+
+      if (!dbClient || !sourceVaultId) {
+        errEl.textContent = 'Najpierw wybierz u góry Kryptę źródłową z przepisami.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      const title = document.getElementById('mealTitle').value.trim();
+      if (!title) {
+        errEl.textContent = 'Wpisz nazwę potrawy, aby zapisać przepis w Krypcie przepisów.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      const meta = {
+        title,
+        mealKind: document.getElementById('mealKind').value,
+        basePortions: Math.max(1, parseInt(document.getElementById('basePortions').value, 10) || 2),
+        deliveryWave: document.getElementById('deliveryWave').value,
+        prepStart: document.getElementById('prepStart').value.trim(),
+        serveTime: document.getElementById('serveTime').value.trim(),
+        timeAndCost: document.getElementById('timeAndCost').value.trim(),
+        ingredients: document.getElementById('ingredientsText').value.trim(),
+        imageUrl: document.getElementById('imageUrl').value.trim(),
+        sourceUrl: document.getElementById('sourceRecipeUrl').value.trim(),
+        author: currentUser?.name || 'Domownik'
+      };
+
+      const { error } = await insertVaultItemForVault(sourceVaultId, 'recipe', title, meta);
+      if (error) {
+        errEl.textContent = 'Błąd zapisu do Krypty przepisów: ' + error.message;
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      await loadSourceVaultRecipes();
+      errEl.textContent = 'Zapisano przepis w wybranej Krypcie przepisów — jest już dostępny w podpowiedziach.';
+      errEl.className = 'text-xs text-emerald-400';
+      errEl.classList.remove('hidden');
+    });
 
     const mealTitleInput = document.getElementById('mealTitle');
     mealTitleInput.addEventListener('input', (e) => renderMealSuggestions(e.target.value));
@@ -677,6 +944,9 @@
         raw: v,
         num: getVaultNumber(v, idx)
       })).sort((a, b) => a.num - b.num);
+
+      availableVaults = withNums;
+      populateSourceVaultSelect();
 
       const select = document.getElementById('vaultSelect');
       select.innerHTML = '<option value="">-- Wybierz z listy --</option>';
@@ -906,6 +1176,8 @@
       document.getElementById('currentVaultTitle').textContent = `Krypta #${num} — ${vName}`;
       document.getElementById('userRoleBadge').textContent = `Zalogowany: ${user.name} (@${user.login}) • ${user.roleLabel}`;
 
+      populateSourceVaultSelect();
+      await loadSourceVaultRecipes();
       renderDaysBar();
       await refreshVaultData();
     }
@@ -973,112 +1245,6 @@
       renderGeneralItems();
     }
 
-    function extractRawText(row) {
-      if (row && row.payload !== undefined && row.payload !== null) {
-        if (typeof row.payload === 'string') return row.payload;
-        if (typeof row.payload === 'object') return JSON.stringify(row.payload);
-      }
-      if (typeof row?.content === 'string' && row.content.trim()) {
-        return row.content;
-      }
-      return typeof row?.title === 'string' ? row.title : '';
-    }
-
-    function parseItemMeta(row) {
-      if (row && row.payload && typeof row.payload === 'object') {
-        const meta = row.payload._meta || row.payload;
-        if (meta && typeof meta === 'object') {
-          return {
-            ...meta,
-            title: meta.title || row.title || ''
-          };
-        }
-      }
-      const raw = extractRawText(row);
-      if (raw.startsWith('{')) {
-        try {
-          const parsed = JSON.parse(raw);
-          if (parsed && parsed._meta) {
-            return {
-              ...parsed._meta,
-              title: parsed._meta.title || row.title || ''
-            };
-          }
-          if (parsed && typeof parsed === 'object') {
-            return {
-              ...parsed,
-              title: parsed.title || row.title || ''
-            };
-          }
-        } catch (_) {}
-      }
-      return { title: row?.title || raw };
-    }
-
-    function getItemPayloadCandidates(kind, titleText, metaObj) {
-      const author = currentUser?.login || currentUser?.name || 'domownik';
-      const jsonStr = JSON.stringify({ _meta: metaObj });
-      const baseWithPayload = {
-        vault_id: currentVault.id,
-        kind,
-        title: titleText,
-        payload: { _meta: metaObj }
-      };
-      const baseWithPayloadAndAuthor = {
-        ...baseWithPayload,
-        created_by: author
-      };
-      const baseWithContent = {
-        vault_id: currentVault.id,
-        kind,
-        title: titleText,
-        content: jsonStr
-      };
-      const minimalTitleOnly = {
-        vault_id: currentVault.id,
-        kind,
-        title: titleText
-      };
-
-      return [
-        baseWithPayloadAndAuthor,
-        baseWithPayload,
-        baseWithContent,
-        minimalTitleOnly
-      ];
-    }
-
-    async function insertVaultItemSafe(kind, titleText, metaObj) {
-      const candidates = getItemPayloadCandidates(kind, titleText, metaObj);
-      let lastRes = null;
-
-      for (const body of candidates) {
-        const res = await dbClient.from('vault_items').insert([body]).select();
-        if (!res.error) return res;
-        lastRes = res;
-      }
-      return lastRes || { data: null, error: { message: 'Nie udało się zapisać wpisu w vault_items.' } };
-    }
-
-    async function updateVaultItemSafe(row, titleText, metaObj) {
-      const jsonStr = JSON.stringify({ _meta: metaObj });
-      const candidates = [
-        { title: titleText, payload: { _meta: metaObj } },
-        { payload: { _meta: metaObj } },
-        { title: titleText, content: jsonStr },
-        { content: jsonStr },
-        { title: titleText }
-      ];
-
-      let lastRes = null;
-      for (const patch of candidates) {
-        const res = await dbClient.from('vault_items').update(patch).eq('id', row.id);
-        if (!res.error) return res;
-        lastRes = res;
-      }
-      return lastRes || { data: null, error: { message: 'Nie udało się zaktualizować wpisu.' } };
-    }
-
     function renderDayPlan() {
       const dayMeta = DAYS.find(x => x.key === selectedDay);
       document.getElementById('selectedDayWaveInfo').textContent = `${selectedDay}: ${dayMeta ? dayMeta.wave : ''}`;
@@ -1125,6 +1291,7 @@
         const suggestedHour = KIND_SUGGESTED_TIME[meta.mealKind] || 'dowolna pora';
         const dishTitle = meta.title || row.title || 'Bez nazwy';
         const safeImg = sanitizeImageUrl(meta.imageUrl);
+        const safeSourceUrl = sanitizeExternalUrl(meta.sourceUrl);
 
         return `
           <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 space-y-3">
@@ -1136,6 +1303,7 @@
                   <span class="text-xs px-2 py-0.5 rounded bg-slate-800 text-slate-300 mr-2">${escapeHtml(meta.mealMode || 'Propozycja')}</span>
                   <span class="text-xs text-slate-400">Sugerowana pora: ${escapeHtml(suggestedHour)}</span>
                   <h4 class="text-base font-bold text-slate-100 mt-1">${escapeHtml(dishTitle)}</h4>
+                  ${safeSourceUrl ? `<a href="${escapeHtml(safeSourceUrl)}" target="_blank" rel="noopener noreferrer" class="inline-block mt-1 text-xs text-sky-400 hover:text-sky-300 underline">🔗 Źródło przepisu</a>` : ''}
                 </div>
               </div>
               <div class="text-xs text-slate-400 text-left md:text-right shrink-0">
@@ -1210,6 +1378,7 @@
 
     document.getElementById('addMealBtn').addEventListener('click', async () => {
       const errEl = document.getElementById('mealError');
+      errEl.className = 'text-xs text-red-400';
       errEl.classList.add('hidden');
 
       if (!dbClient || !currentVault || !currentUser) return;
@@ -1234,6 +1403,7 @@
         timeAndCost: document.getElementById('timeAndCost').value.trim(),
         ingredients: document.getElementById('ingredientsText').value.trim(),
         imageUrl: document.getElementById('imageUrl').value.trim(),
+        sourceUrl: document.getElementById('sourceRecipeUrl').value.trim(),
         author: currentUser.name,
         upVotes: 0,
         downVotes: 0,
@@ -1256,6 +1426,9 @@
       document.getElementById('timeAndCost').value = '';
       document.getElementById('ingredientsText').value = '';
       document.getElementById('imageUrl').value = '';
+      document.getElementById('sourceRecipeUrl').value = '';
+      document.getElementById('quickImageUrl').value = '';
+      document.getElementById('quickRecipeRaw').value = '';
       await refreshVaultData();
     });
 
