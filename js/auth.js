@@ -173,6 +173,7 @@ function enterVault(vault, userName) {
 
   document.getElementById('viewWastelands')?.classList.add('hidden');
   document.getElementById('viewVault')?.classList.remove('hidden');
+  document.getElementById('logoutVaultBtn')?.classList.remove('hidden');
   document.getElementById('profileEditor')?.classList.add('hidden');
 
   const titleEl = document.getElementById('activeVaultTitle');
@@ -276,6 +277,7 @@ function handleLogout() {
 
   document.getElementById('profileEditor')?.classList.add('hidden');
   document.getElementById('viewVault')?.classList.add('hidden');
+  document.getElementById('logoutVaultBtn')?.classList.add('hidden');
   document.getElementById('viewWastelands')?.classList.remove('hidden');
   setWastelandStatus('Opuściłeś Kryptę.');
 }
