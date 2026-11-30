@@ -97,11 +97,21 @@
       <!-- Panel edycji własnego profilu (avatar, nazwa, hasło) -->
       <div id="profileEditor" class="panel-card hidden">
         <h3>Mój profil (avatar, nazwa i hasło)</h3>
+
         <label for="editDisplayNameInput">Nazwa / imię mieszkańca</label>
         <input id="editDisplayNameInput" type="text" placeholder="Twoje imię" />
 
-        <label for="editAvatarUrlInput">Adres zdjęcia avatara (URL)</label>
-        <input id="editAvatarUrlInput" type="text" placeholder="https://..." />
+        <div class="profile-upload-row">
+          <div class="profile-preview-box">
+            <img id="profilePreviewImg" alt="Podgląd avatara" class="hidden" />
+            <span id="profilePreviewInitials">?</span>
+          </div>
+          <div style="flex: 1; min-width: 220px;">
+            <label for="editAvatarFileInput">Wgraj zdjęcie avatara (automatycznie skalowane)</label>
+            <input id="editAvatarFileInput" type="file" accept="image/*" />
+            <button type="button" id="clearAvatarBtn">Usuń zdjęcie</button>
+          </div>
+        </div>
 
         <label for="editUserPasswordInput">Nowe hasło logowania (opcjonalnie)</label>
         <input id="editUserPasswordInput" type="password" placeholder="Zostaw puste, jeśli bez zmian" />
@@ -128,23 +138,25 @@
     </section>
 
     <footer id="appFooterBar" class="bottom-footer-bar">
+      <span aria-hidden="true"></span>
+
       <span class="footer-credit">Aplikacja stworzona przez DESIGNER</span>
 
-      <button type="button" id="logoutVaultBtn" class="btn-exit-door hidden" title="Wyjdź z Krypty na zewnątrz">
-        <svg viewBox="0 0 24 24" class="exit-door-icon" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <circle cx="10.5" cy="12" r="7.5" stroke-dasharray="3.2 2.2" />
-          <path d="M8.5 6.5h4v11h-4z" />
-          <path d="M12.5 8l4 1.5v5l-4 1.5" />
-          <path d="M16.5 12h4.5" />
-          <path d="M19 9.5l2 2.5-2 2.5" />
+      <button type="button" id="logoutVaultBtn" class="btn-exit-door hidden" title="Wyjdź z Krypty na zewnątrz" aria-label="Wyjdź z Krypty na zewnątrz">
+        <svg viewBox="0 0 24 24" class="exit-door-icon" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="10" cy="12" r="7.5" stroke-dasharray="3.2 2.2" />
+          <path d="M7.5 6.5h4v11h-4z" />
+          <path d="M11.5 8l4 1.5v5l-4 1.5" />
+          <path d="M16 12h5" />
+          <path d="M18.5 9.2c2 1.5 2 4.1 0 5.6" />
         </svg>
-        <span>Wyjście</span>
       </button>
     </footer>
   </div>
 
   <script src="js/config.js"></script>
   <script src="js/state.js"></script>
+  <script src="js/media.js"></script>
   <script src="js/auth.js"></script>
 </body>
 </html>
