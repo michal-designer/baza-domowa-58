@@ -59,7 +59,7 @@ function applyUserToTopBar(user) {
   const avatarImg = document.getElementById('currentUserAvatar');
 
   if (userEl) {
-    userEl.textContent = `${user.name} (${user.login})`;
+    userEl.textContent = user.name;
   }
   if (initialsEl) {
     initialsEl.textContent = user.name.trim().slice(0, 2).toUpperCase() || '?';
