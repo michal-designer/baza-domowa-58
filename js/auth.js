@@ -103,6 +103,8 @@ function syncProfilePreview(avatarUrl, displayName) {
 }
 
 async function initApp() {
+  window.VaultIcons?.renderAll?.();
+
   const { url, key } = getSupabaseCredentials();
 
   if (!url || !key || !window.supabase) {
