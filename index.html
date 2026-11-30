@@ -61,20 +61,31 @@
     <section id="viewVault" class="hidden">
       <header class="top-bar">
         <div class="top-bar-left">
-          <strong id="activeVaultTitle">Krypta</strong>
-          <div id="presentMembersBar" class="present-members-strip" aria-label="Obecni w Krypcie"></div>
+          <span class="present-label">Aktualnie przebywają w Krypcie</span>
+          <div id="presentMembersBar" class="present-members-strip" aria-label="Aktualnie przebywają w Krypcie"></div>
+        </div>
+
+        <div class="top-bar-center">
+          <strong id="activeVaultTitle" class="vault-title-center">Krypta</strong>
         </div>
 
         <div class="top-bar-right">
           <button type="button" id="openProfileBtn" class="user-chip-btn" title="Kliknij, aby zmienić avatar, nazwę i hasło">
+            <span id="activeUserInfo">Mieszkaniec</span>
             <span class="vault-avatar-frame">
               <img id="currentUserAvatar" alt="Avatar mieszkańca" class="hidden" />
               <span id="currentUserInitials">?</span>
             </span>
-            <span id="activeUserInfo">Mieszkaniec</span>
           </button>
 
-          <button type="button" id="logoutVaultBtn" class="btn-danger-soft">Opuść Kryptę</button>
+          <button type="button" id="logoutVaultBtn" class="btn-exit-vault">
+            <svg viewBox="0 0 24 24" class="vault-gear-icon" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <circle cx="12" cy="12" r="7.5" />
+              <circle cx="12" cy="12" r="3" />
+              <path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M19.1 4.9l-1.8 1.8M6.7 17.3l-1.8 1.8" />
+            </svg>
+            <span>Opuść Kryptę</span>
+          </button>
         </div>
       </header>
 
@@ -124,6 +135,10 @@
         <div id="viewMembers" class="hidden"><h2>Mieszkańcy i notatki</h2><p>Szkic mieszkańców i notatek.</p></div>
       </main>
     </section>
+
+    <footer id="appFooterBar" class="bottom-footer-bar">
+      Aplikacja stworzona przez DESIGNER
+    </footer>
   </div>
 
   <script src="js/config.js"></script>
