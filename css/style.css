@@ -199,9 +199,10 @@ button:hover {
 .btn-exit-door {
   background: var(--coral);
   color: #ffffff;
-  padding: 6px 10px;
+  padding: 6px 11px;
   font-size: 12px;
   border-radius: 10px;
+  margin-left: auto;
 }
 
 .btn-exit-door:hover {
@@ -209,8 +210,8 @@ button:hover {
 }
 
 .exit-door-icon {
-  width: 18px;
-  height: 18px;
+  width: 20px;
+  height: 20px;
   flex-shrink: 0;
 }
 
@@ -238,7 +239,7 @@ input, select {
 
 .bottom-footer-bar {
   margin-top: 14px;
-  background: var(--bg-white);
+  background: linear-gradient(90deg, var(--bg-white) 0%, #f5efe0 100%);
   border: 2px solid var(--navy);
   border-radius: 14px;
   padding: 8px 14px;
@@ -253,7 +254,8 @@ input, select {
 }
 
 .footer-credit {
-  margin: 0 auto;
+  flex: 1;
+  text-align: center;
 }
 
 .hidden {
@@ -275,5 +277,8 @@ input, select {
   .bottom-footer-bar {
     flex-direction: column;
     text-align: center;
+  }
+  .btn-exit-door {
+    margin-left: 0;
   }
 }
