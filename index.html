@@ -77,15 +77,6 @@
               <span id="currentUserInitials">?</span>
             </span>
           </button>
-
-          <button type="button" id="logoutVaultBtn" class="btn-exit-vault">
-            <svg viewBox="0 0 24 24" class="vault-gear-icon" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-              <circle cx="12" cy="12" r="7.5" />
-              <circle cx="12" cy="12" r="3" />
-              <path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M19.1 4.9l-1.8 1.8M6.7 17.3l-1.8 1.8" />
-            </svg>
-            <span>Opuść Kryptę</span>
-          </button>
         </div>
       </header>
 
@@ -137,7 +128,17 @@
     </section>
 
     <footer id="appFooterBar" class="bottom-footer-bar">
-      Aplikacja stworzona przez DESIGNER
+      <button type="button" id="logoutVaultBtn" class="btn-exit-door hidden" title="Opuść Kryptę">
+        <svg viewBox="0 0 24 24" class="exit-door-icon" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M4 3h9v18H4z" />
+          <path d="M13 5l5 2v12l-5 2" />
+          <path d="M15.5 12h5.5" />
+          <path d="M18.5 9.5c1.8 1.4 1.8 3.6 0 5" />
+        </svg>
+        <span>Wyjście</span>
+      </button>
+
+      <span class="footer-credit">Aplikacja stworzona przez DESIGNER</span>
     </footer>
   </div>
 
