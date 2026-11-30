@@ -2,6 +2,7 @@ const STORAGE_KEYS = {
   vaultId: 'bd58_vault_id',
   userName: 'bd58_user_name',
   userAvatar: 'bd58_user_avatar',
+  userPassword: 'bd58_user_password',
   sbUrl: 'bd58_sb_url',
   sbKey: 'bd58_sb_key'
 };
@@ -40,6 +41,18 @@ function getVaultPasswordValue(vault) {
   return String(vault.password ?? vault.passcode ?? vault.access_code ?? '').trim();
 }
 
+function renderPresentMembers(activeUser) {
+  const bar = document.getElementById('presentMembersBar');
+  if (!bar || !activeUser) return;
+
+  const initials = activeUser.name.trim().slice(0, 2).toUpperCase() || '?';
+  const avatarHtml = activeUser.avatarUrl
+    ? `<img src="${activeUser.avatarUrl}" alt="${activeUser.name}" />`
+    : `<span>${initials}</span>`;
+
+  bar.innerHTML = `<span class="present-member-badge" title="${activeUser.name}">${avatarHtml}</span>`;
+}
+
 function applyUserToTopBar(user) {
   const userEl = document.getElementById('activeUserInfo');
   const initialsEl = document.getElementById('currentUserInitials');
@@ -62,6 +75,8 @@ function applyUserToTopBar(user) {
       if (initialsEl) initialsEl.classList.remove('hidden');
     }
   }
+
+  renderPresentMembers(user);
 }
 
 async function initApp() {
@@ -158,24 +173,19 @@ function enterVault(vault, userName) {
 
   document.getElementById('viewWastelands')?.classList.add('hidden');
   document.getElementById('viewVault')?.classList.remove('hidden');
+  document.getElementById('profileEditor')?.classList.add('hidden');
 
   const titleEl = document.getElementById('activeVaultTitle');
-  const editorEl = document.getElementById('profileEditor');
   const editNameInput = document.getElementById('editDisplayNameInput');
   const editAvatarInput = document.getElementById('editAvatarUrlInput');
+  const editPassInput = document.getElementById('editUserPasswordInput');
 
   if (titleEl) {
     titleEl.textContent = vault.name || vault.title || `Krypta #${vault.id}`;
   }
-  if (editorEl) {
-    editorEl.classList.remove('hidden');
-  }
-  if (editNameInput) {
-    editNameInput.value = userName;
-  }
-  if (editAvatarInput) {
-    editAvatarInput.value = savedAvatar;
-  }
+  if (editNameInput) editNameInput.value = userName;
+  if (editAvatarInput) editAvatarInput.value = savedAvatar;
+  if (editPassInput) editPassInput.value = '';
 
   applyUserToTopBar(window.AppState.currentUser);
 
@@ -217,17 +227,26 @@ function handleEnterVault() {
   enterVault(vault, userName);
 }
 
+function toggleProfileEditor(forceState) {
+  const editor = document.getElementById('profileEditor');
+  if (!editor) return;
+  const shouldShow = typeof forceState === 'boolean' ? forceState : editor.classList.contains('hidden');
+  editor.classList.toggle('hidden', !shouldShow);
+}
+
 function handleSaveProfile() {
   if (!window.AppState.currentUser) return;
 
   const nameInput = document.getElementById('editDisplayNameInput');
   const avatarInput = document.getElementById('editAvatarUrlInput');
+  const passInput = document.getElementById('editUserPasswordInput');
 
   const newName = nameInput ? nameInput.value.trim() : '';
   const newAvatarUrl = avatarInput ? avatarInput.value.trim() : '';
+  const newPass = passInput ? passInput.value.trim() : '';
 
   if (!newName) {
-    setWastelandStatus('Imię mieszkańca nie może być puste.');
+    setWastelandStatus('Nazwa mieszkańca nie może być pusta.');
     return;
   }
 
@@ -240,9 +259,14 @@ function handleSaveProfile() {
 
   localStorage.setItem(STORAGE_KEYS.userName, newName);
   localStorage.setItem(STORAGE_KEYS.userAvatar, newAvatarUrl);
+  if (newPass) {
+    localStorage.setItem(STORAGE_KEYS.userPassword, newPass);
+    if (passInput) passInput.value = '';
+  }
 
   applyUserToTopBar(window.AppState.currentUser);
-  setWastelandStatus('Zapisano nowe imię i avatar.');
+  toggleProfileEditor(false);
+  setWastelandStatus('Zapisano profil.');
 }
 
 function handleLogout() {
@@ -250,6 +274,7 @@ function handleLogout() {
   window.AppState.currentUser = null;
   window.AppState.items = [];
 
+  document.getElementById('profileEditor')?.classList.add('hidden');
   document.getElementById('viewVault')?.classList.add('hidden');
   document.getElementById('viewWastelands')?.classList.remove('hidden');
   setWastelandStatus('Opuściłeś Kryptę.');
@@ -275,6 +300,8 @@ function switchWastelandTab(tabName) {
 
 document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('enterVaultBtn')?.addEventListener('click', handleEnterVault);
+  document.getElementById('openProfileBtn')?.addEventListener('click', () => toggleProfileEditor());
+  document.getElementById('closeProfileBtn')?.addEventListener('click', () => toggleProfileEditor(false));
   document.getElementById('saveProfileBtn')?.addEventListener('click', handleSaveProfile);
   document.getElementById('logoutVaultBtn')?.addEventListener('click', handleLogout);
 
