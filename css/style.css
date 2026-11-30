@@ -196,18 +196,21 @@ button:hover {
   background: var(--mustard);
 }
 
-.btn-exit-vault {
+.btn-exit-door {
   background: var(--coral);
   color: #ffffff;
+  padding: 6px 10px;
+  font-size: 12px;
+  border-radius: 10px;
 }
 
-.btn-exit-vault:hover {
+.btn-exit-door:hover {
   background: #b24a43;
 }
 
-.vault-gear-icon {
-  width: 16px;
-  height: 16px;
+.exit-door-icon {
+  width: 18px;
+  height: 18px;
   flex-shrink: 0;
 }
 
@@ -239,11 +242,18 @@ input, select {
   border: 2px solid var(--navy);
   border-radius: 14px;
   padding: 8px 14px;
-  text-align: center;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
   font-size: 12px;
   font-weight: 700;
   color: var(--navy);
   box-shadow: 0 2px 0 var(--navy);
+}
+
+.footer-credit {
+  margin: 0 auto;
 }
 
 .hidden {
@@ -261,5 +271,9 @@ input, select {
     justify-self: center;
     align-items: center;
     justify-content: center;
+  }
+  .bottom-footer-bar {
+    flex-direction: column;
+    text-align: center;
   }
 }
