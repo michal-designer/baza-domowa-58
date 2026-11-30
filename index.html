@@ -1,117 +1,313 @@
-<!DOCTYPE html>
-<html lang="pl">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Krypta Domowa 58</title>
-  <link rel="stylesheet" href="css/style.css" />
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-</head>
-<body>
-  <div id="app">
-    <!-- EKRAN 1: PUSTKOWIA -->
-    <section id="viewWastelands">
-      <header>
-        <h1>Krypta Domowa 58</h1>
-        <p>Pustkowia — wybierz swoją Kryptę lub sprawdź opcje wejścia.</p>
-      </header>
+const STORAGE_KEYS = {
+  vaultId: 'bd58_vault_id',
+  userName: 'bd58_user_name',
+  userAvatar: 'bd58_user_avatar',
+  userPassword: 'bd58_user_password',
+  sbUrl: 'bd58_sb_url',
+  sbKey: 'bd58_sb_key'
+};
 
-      <div id="wastelandTabs" role="tablist">
-        <button type="button" data-tab="enter" class="wasteland-tab-active">Wejście do Krypty</button>
-        <button type="button" data-tab="knock">Domofon (wkrótce)</button>
-        <button type="button" data-tab="create">Nowa Krypta (wkrótce)</button>
-      </div>
+function setWastelandStatus(message) {
+  const el = document.getElementById('wastelandStatus');
+  if (el) el.textContent = message || '';
+}
 
-      <div id="wastelandPanelEnter">
-        <label for="vaultSelect">Wybierz Kryptę</label>
-        <select id="vaultSelect"></select>
+function getSupabaseCredentials() {
+  const cfg = window.SUPABASE_CONFIG || {};
+  const savedUrl = localStorage.getItem(STORAGE_KEYS.sbUrl);
+  const savedKey = localStorage.getItem(STORAGE_KEYS.sbKey);
 
-        <label for="memberNameInput">Twój login lub imię</label>
-        <input id="memberNameInput" type="text" placeholder="np. Michał" />
+  const rawUrl = (savedUrl || cfg.url || '').trim();
+  const rawKey = (savedKey || cfg.publishableKey || cfg.anonKey || '').trim();
 
-        <label for="vaultPasswordInput">Hasło do Krypty</label>
-        <input id="vaultPasswordInput" type="password" placeholder="Wpisz hasło" />
+  const hasValidUrl = rawUrl.startsWith('https://') && !rawUrl.includes('WKLEJ_TUTAJ');
+  const hasValidKey = rawKey.length > 10 && !rawKey.includes('WKLEJ_TUTAJ');
 
-        <button type="button" id="enterVaultBtn">Wejdź do Krypty</button>
-      </div>
+  return {
+    url: hasValidUrl ? rawUrl : '',
+    key: hasValidKey ? rawKey : ''
+  };
+}
 
-      <div id="wastelandPanelKnock" class="hidden">
-        <p>Domofon odkładamy na kolejny etap — najpierw dopinamy wejście, profile i widoki Krypty.</p>
-      </div>
+function toggleConfigBox(show) {
+  const box = document.getElementById('supabaseConfigBox');
+  if (!box) return;
+  box.classList.toggle('hidden', !show);
+  if (show) box.open = true;
+}
 
-      <div id="wastelandPanelCreate" class="hidden">
-        <p>Zgłaszanie nowych Krypt odkładamy na kolejny etap.</p>
-      </div>
+function getVaultPasswordValue(vault) {
+  if (!vault) return '';
+  return String(vault.password ?? vault.passcode ?? vault.access_code ?? '').trim();
+}
 
-      <!-- Ukryta na co dzień konfiguracja Supabase -->
-      <details id="supabaseConfigBox" class="hidden">
-        <summary>Ustawienia połączenia (tylko konfiguracja / awaria)</summary>
-        <label for="sbUrlInput">Supabase URL</label>
-        <input id="sbUrlInput" type="text" placeholder="https://xxxx.supabase.co" />
+function renderPresentMembers(activeUser) {
+  const bar = document.getElementById('presentMembersBar');
+  if (!bar || !activeUser) return;
 
-        <label for="sbKeyInput">Supabase Anon Key</label>
-        <input id="sbKeyInput" type="password" placeholder="klucz anon" />
+  const initials = activeUser.name.trim().slice(0, 2).toUpperCase() || '?';
+  const avatarHtml = activeUser.avatarUrl
+    ? `<img src="${activeUser.avatarUrl}" alt="${activeUser.name}" />`
+    : `<span>${initials}</span>`;
 
-        <button type="button" id="saveConfigBtn">Zapisz połączenie</button>
-      </details>
+  bar.innerHTML = `<span class="present-member-badge" title="${activeUser.name}">${avatarHtml}</span>`;
+}
 
-      <p id="wastelandStatus" aria-live="polite"></p>
-    </section>
+function applyUserToTopBar(user) {
+  const userEl = document.getElementById('activeUserInfo');
+  const initialsEl = document.getElementById('currentUserInitials');
+  const avatarImg = document.getElementById('currentUserAvatar');
 
-    <!-- EKRAN 2: WNĘTRZE KRYPTY -->
-    <section id="viewVault" class="hidden">
-      <header id="vaultTopBar">
-        <div class="vault-avatar-frame">
-          <img id="currentUserAvatar" alt="Avatar mieszkańca" class="hidden" />
-          <span id="currentUserInitials">?</span>
-        </div>
+  if (userEl) {
+    userEl.textContent = `${user.name} (${user.login})`;
+  }
+  if (initialsEl) {
+    initialsEl.textContent = user.name.trim().slice(0, 2).toUpperCase() || '?';
+  }
+  if (avatarImg) {
+    if (user.avatarUrl) {
+      avatarImg.src = user.avatarUrl;
+      avatarImg.classList.remove('hidden');
+      if (initialsEl) initialsEl.classList.add('hidden');
+    } else {
+      avatarImg.removeAttribute('src');
+      avatarImg.classList.add('hidden');
+      if (initialsEl) initialsEl.classList.remove('hidden');
+    }
+  }
 
-        <div>
-          <strong id="activeVaultTitle">Krypta</strong>
-          <div id="activeUserInfo">Mieszkaniec</div>
-        </div>
+  renderPresentMembers(user);
+}
 
-        <button type="button" id="backToHubBtn" class="hidden" onclick="openView('viewHub')">
-          Wróć do centrum Krypty
-        </button>
-        <button type="button" id="logoutVaultBtn">Opuść Kryptę</button>
-      </header>
+async function initApp() {
+  const { url, key } = getSupabaseCredentials();
 
-      <div id="profileEditor" class="hidden">
-        <label for="editDisplayNameInput">Imię / nazwa mieszkańca</label>
-        <input id="editDisplayNameInput" type="text" placeholder="Twoje imię" />
+  if (!url || !key || !window.supabase) {
+    toggleConfigBox(true);
+    setWastelandStatus('Brak poprawnego adresu URL Supabase w js/config.js. Uzupełnij go i odśwież stronę.');
+    return;
+  }
 
-        <label for="editAvatarUrlInput">Adres zdjęcia avatara (URL)</label>
-        <input id="editAvatarUrlInput" type="text" placeholder="https://..." />
+  toggleConfigBox(false);
 
-        <button type="button" id="saveProfileBtn">Zapisz avatar i imię</button>
-      </div>
+  try {
+    window.AppState.db = window.supabase.createClient(url, key);
+    await loadVaultsList();
+  } catch (err) {
+    toggleConfigBox(true);
+    setWastelandStatus('Błąd połączenia z bazą: ' + (err.message || err));
+  }
+}
 
-      <main id="vaultViews">
-        <div id="viewHub">
-          <p id="vaultOverviewText">Stan Krypty i mieszkańcy...</p>
-          <div id="vaultAlerts"></div>
+async function loadVaultsList() {
+  const select = document.getElementById('vaultSelect');
+  const knockSelect = document.getElementById('knockVaultSelect');
+  if (!window.AppState.db || !select) return;
 
-          <nav aria-label="Działania w Krypcie">
-            <button type="button" onclick="openView('viewPlan')">Plan tygodnia</button>
-            <button type="button" onclick="openView('viewRecipe')">Przepisy i półki</button>
-            <button type="button" onclick="openView('viewShopping')">Lista zakupowa</button>
-            <button type="button" onclick="openView('viewThermomix')">Thermomix</button>
-            <button type="button" onclick="openView('viewMembers')">Mieszkańcy i notatki</button>
-          </nav>
-        </div>
+  setWastelandStatus('Ładowanie listy Krypt...');
 
-        <div id="viewPlan" class="hidden"><h2>Plan tygodnia</h2></div>
-        <div id="viewRecipe" class="hidden"><h2>Przepisy i półki</h2></div>
-        <div id="viewShopping" class="hidden"><h2>Lista zakupowa</h2></div>
-        <div id="viewThermomix" class="hidden"><h2>Thermomix</h2></div>
-        <div id="viewMembers" class="hidden"><h2>Mieszkańcy i notatki</h2></div>
-      </main>
-    </section>
-  </div>
+  const { data, error } = await window.AppState.db
+    .from('vaults')
+    .select('*')
+    .order('id', { ascending: true });
 
-  <script src="js/config.js"></script>
-  <script src="js/state.js"></script>
-  <script src="js/auth.js"></script>
-</body>
-</html>
+  if (error) {
+    setWastelandStatus('Nie udało się pobrać listy Krypt: ' + error.message);
+    return;
+  }
+
+  window.AppState.vaults = data || [];
+  select.innerHTML = '';
+  if (knockSelect) knockSelect.innerHTML = '';
+
+  if (window.AppState.vaults.length === 0) {
+    const opt = document.createElement('option');
+    opt.value = '';
+    opt.textContent = 'Brak Krypt w bazie';
+    select.appendChild(opt);
+    setWastelandStatus('W bazie nie ma jeszcze żadnej Krypty.');
+    return;
+  }
+
+  window.AppState.vaults.forEach((vault) => {
+    const label = vault.name || vault.title || `Krypta #${vault.id}`;
+    const opt1 = document.createElement('option');
+    opt1.value = vault.id;
+    opt1.textContent = label;
+    select.appendChild(opt1);
+
+    if (knockSelect) {
+      const opt2 = document.createElement('option');
+      opt2.value = vault.id;
+      opt2.textContent = label;
+      knockSelect.appendChild(opt2);
+    }
+  });
+
+  const savedVaultId = localStorage.getItem(STORAGE_KEYS.vaultId);
+  const savedUserName = localStorage.getItem(STORAGE_KEYS.userName);
+  const nameInput = document.getElementById('memberNameInput');
+
+  if (savedVaultId && window.AppState.vaults.some((v) => String(v.id) === String(savedVaultId))) {
+    select.value = savedVaultId;
+  }
+  if (savedUserName && nameInput) {
+    nameInput.value = savedUserName;
+  }
+
+  setWastelandStatus(`Wykryto Krypt: ${window.AppState.vaults.length}.`);
+}
+
+function enterVault(vault, userName) {
+  const savedAvatar = localStorage.getItem(STORAGE_KEYS.userAvatar) || '';
+
+  window.AppState.currentVault = vault;
+  window.AppState.currentUser = {
+    name: userName,
+    login: window.generateLogin(userName),
+    avatarUrl: savedAvatar
+  };
+
+  localStorage.setItem(STORAGE_KEYS.vaultId, String(vault.id));
+  localStorage.setItem(STORAGE_KEYS.userName, userName);
+
+  document.getElementById('viewWastelands')?.classList.add('hidden');
+  document.getElementById('viewVault')?.classList.remove('hidden');
+  document.getElementById('profileEditor')?.classList.add('hidden');
+
+  const titleEl = document.getElementById('activeVaultTitle');
+  const editNameInput = document.getElementById('editDisplayNameInput');
+  const editAvatarInput = document.getElementById('editAvatarUrlInput');
+  const editPassInput = document.getElementById('editUserPasswordInput');
+
+  if (titleEl) {
+    titleEl.textContent = vault.name || vault.title || `Krypta #${vault.id}`;
+  }
+  if (editNameInput) editNameInput.value = userName;
+  if (editAvatarInput) editAvatarInput.value = savedAvatar;
+  if (editPassInput) editPassInput.value = '';
+
+  applyUserToTopBar(window.AppState.currentUser);
+
+  if (typeof window.openView === 'function') {
+    window.openView('viewHub');
+  }
+}
+
+function handleEnterVault() {
+  const select = document.getElementById('vaultSelect');
+  const nameInput = document.getElementById('memberNameInput');
+  const passwordInput = document.getElementById('vaultPasswordInput');
+
+  const vaultId = select ? select.value : '';
+  const userName = nameInput ? nameInput.value.trim() : '';
+  const enteredPassword = passwordInput ? passwordInput.value.trim() : '';
+
+  if (!vaultId) {
+    setWastelandStatus('Wybierz Kryptę z listy.');
+    return;
+  }
+  if (!userName) {
+    setWastelandStatus('Wpisz swoje imię lub login.');
+    return;
+  }
+
+  const vault = window.AppState.vaults.find((v) => String(v.id) === String(vaultId));
+  if (!vault) {
+    setWastelandStatus('Nie znaleziono wybranej Krypty.');
+    return;
+  }
+
+  const expectedPassword = getVaultPasswordValue(vault);
+  if (expectedPassword && enteredPassword !== expectedPassword) {
+    setWastelandStatus('Niepoprawne hasło do wybranej Krypty.');
+    return;
+  }
+
+  enterVault(vault, userName);
+}
+
+function toggleProfileEditor(forceState) {
+  const editor = document.getElementById('profileEditor');
+  if (!editor) return;
+  const shouldShow = typeof forceState === 'boolean' ? forceState : editor.classList.contains('hidden');
+  editor.classList.toggle('hidden', !shouldShow);
+}
+
+function handleSaveProfile() {
+  if (!window.AppState.currentUser) return;
+
+  const nameInput = document.getElementById('editDisplayNameInput');
+  const avatarInput = document.getElementById('editAvatarUrlInput');
+  const passInput = document.getElementById('editUserPasswordInput');
+
+  const newName = nameInput ? nameInput.value.trim() : '';
+  const newAvatarUrl = avatarInput ? avatarInput.value.trim() : '';
+  const newPass = passInput ? passInput.value.trim() : '';
+
+  if (!newName) {
+    setWastelandStatus('Nazwa mieszkańca nie może być pusta.');
+    return;
+  }
+
+  window.AppState.currentUser = {
+    ...window.AppState.currentUser,
+    name: newName,
+    login: window.generateLogin(newName),
+    avatarUrl: newAvatarUrl
+  };
+
+  localStorage.setItem(STORAGE_KEYS.userName, newName);
+  localStorage.setItem(STORAGE_KEYS.userAvatar, newAvatarUrl);
+  if (newPass) {
+    localStorage.setItem(STORAGE_KEYS.userPassword, newPass);
+    if (passInput) passInput.value = '';
+  }
+
+  applyUserToTopBar(window.AppState.currentUser);
+  toggleProfileEditor(false);
+  setWastelandStatus('Zapisano profil.');
+}
+
+function handleLogout() {
+  window.AppState.currentVault = null;
+  window.AppState.currentUser = null;
+  window.AppState.items = [];
+
+  document.getElementById('profileEditor')?.classList.add('hidden');
+  document.getElementById('viewVault')?.classList.add('hidden');
+  document.getElementById('viewWastelands')?.classList.remove('hidden');
+  setWastelandStatus('Opuściłeś Kryptę.');
+}
+
+function switchWastelandTab(tabName) {
+  const panels = {
+    enter: document.getElementById('wastelandPanelEnter'),
+    knock: document.getElementById('wastelandPanelKnock'),
+    create: document.getElementById('wastelandPanelCreate')
+  };
+
+  Object.entries(panels).forEach(([key, el]) => {
+    if (el) el.classList.toggle('hidden', key !== tabName);
+  });
+
+  document.querySelectorAll('#wastelandTabs [data-tab]').forEach((btn) => {
+    btn.classList.toggle('wasteland-tab-active', btn.dataset.tab === tabName);
+  });
+
+  setWastelandStatus('');
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  document.getElementById('enterVaultBtn')?.addEventListener('click', handleEnterVault);
+  document.getElementById('openProfileBtn')?.addEventListener('click', () => toggleProfileEditor());
+  document.getElementById('closeProfileBtn')?.addEventListener('click', () => toggleProfileEditor(false));
+  document.getElementById('saveProfileBtn')?.addEventListener('click', handleSaveProfile);
+  document.getElementById('logoutVaultBtn')?.addEventListener('click', handleLogout);
+
+  document.querySelectorAll('#wastelandTabs [data-tab]').forEach((btn) => {
+    btn.addEventListener('click', () => switchWastelandTab(btn.dataset.tab));
+  });
+
+  initApp();
+});
