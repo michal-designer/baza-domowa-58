@@ -9,17 +9,17 @@
 </head>
 <body>
   <div id="app">
-    <!-- EKRAN 1: PUSTKOWIA (wejście do Krypty, domofon, zgłoszenie nowej Krypty) -->
+    <!-- EKRAN 1: PUSTKOWIA -->
     <section id="viewWastelands">
       <header>
         <h1>Krypta Domowa 58</h1>
-        <p>Pustkowia — wybierz swoją Kryptę, zadzwoń domofonem lub zgłoś nową.</p>
+        <p>Pustkowia — wybierz swoją Kryptę lub sprawdź opcje wejścia.</p>
       </header>
 
       <div id="wastelandTabs" role="tablist">
         <button type="button" data-tab="enter" class="wasteland-tab-active">Wejście do Krypty</button>
-        <button type="button" data-tab="knock">Domofon</button>
-        <button type="button" data-tab="create">Nowa Krypta</button>
+        <button type="button" data-tab="knock">Domofon (wkrótce)</button>
+        <button type="button" data-tab="create">Nowa Krypta (wkrótce)</button>
       </div>
 
       <div id="wastelandPanelEnter">
@@ -29,32 +29,21 @@
         <label for="memberNameInput">Twój login lub imię</label>
         <input id="memberNameInput" type="text" placeholder="np. Michał" />
 
+        <label for="vaultPasswordInput">Hasło do Krypty</label>
+        <input id="vaultPasswordInput" type="password" placeholder="Wpisz hasło" />
+
         <button type="button" id="enterVaultBtn">Wejdź do Krypty</button>
       </div>
 
       <div id="wastelandPanelKnock" class="hidden">
-        <p>Zgłoś chęć dołączenia do wybranej Krypty.</p>
-        <label for="knockVaultSelect">Krypta docelowa</label>
-        <select id="knockVaultSelect"></select>
-
-        <label for="knockNameInput">Twoje imię / pseudonim</label>
-        <input id="knockNameInput" type="text" placeholder="np. Ania" />
-
-        <button type="button" id="knockVaultBtn">Zadzwoń domofonem</button>
+        <p>Domofon odkładamy na kolejny etap — najpierw dopinamy wejście, profile i widoki Krypty.</p>
       </div>
 
       <div id="wastelandPanelCreate" class="hidden">
-        <p>Zgłoś wniosek o utworzenie kolejnej Krypty.</p>
-        <label for="newVaultNameInput">Proponowana nazwa Krypty</label>
-        <input id="newVaultNameInput" type="text" placeholder="np. Krypta Rodzinna #59" />
-
-        <label for="requesterNameInput">Twoje imię</label>
-        <input id="requesterNameInput" type="text" placeholder="np. Michał" />
-
-        <button type="button" id="createVaultRequestBtn">Wyślij zgłoszenie Krypty</button>
+        <p>Zgłaszanie nowych Krypt odkładamy na kolejny etap.</p>
       </div>
 
-      <!-- Ukryta na co dzień konfiguracja Supabase (widoczna tylko przy konfiguracji/błędzie) -->
+      <!-- Ukryta na co dzień konfiguracja Supabase -->
       <details id="supabaseConfigBox" class="hidden">
         <summary>Ustawienia połączenia (tylko konfiguracja / awaria)</summary>
         <label for="sbUrlInput">Supabase URL</label>
@@ -88,8 +77,17 @@
         <button type="button" id="logoutVaultBtn">Opuść Kryptę</button>
       </header>
 
+      <div id="profileEditor" class="hidden">
+        <label for="editDisplayNameInput">Imię / nazwa mieszkańca</label>
+        <input id="editDisplayNameInput" type="text" placeholder="Twoje imię" />
+
+        <label for="editAvatarUrlInput">Adres zdjęcia avatara (URL)</label>
+        <input id="editAvatarUrlInput" type="text" placeholder="https://..." />
+
+        <button type="button" id="saveProfileBtn">Zapisz avatar i imię</button>
+      </div>
+
       <main id="vaultViews">
-        <!-- Centrum Krypty -->
         <div id="viewHub">
           <p id="vaultOverviewText">Stan Krypty i mieszkańcy...</p>
           <div id="vaultAlerts"></div>
@@ -103,7 +101,6 @@
           </nav>
         </div>
 
-        <!-- Kolejne półki/widoki — do uzupełnienia w następnych zadaniach -->
         <div id="viewPlan" class="hidden"><h2>Plan tygodnia</h2></div>
         <div id="viewRecipe" class="hidden"><h2>Przepisy i półki</h2></div>
         <div id="viewShopping" class="hidden"><h2>Lista zakupowa</h2></div>
