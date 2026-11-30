@@ -37,3 +37,4 @@ body {
   border-color: #f59e0b !important;
   background-color: rgba(245, 158, 11, 0.12) !important;
 }
+.hidden { display: none !important; }
