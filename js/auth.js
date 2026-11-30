@@ -7,6 +7,8 @@ const STORAGE_KEYS = {
   sbKey: 'bd58_sb_key'
 };
 
+let draftAvatarDataUrl = '';
+
 function setWastelandStatus(message) {
   const el = document.getElementById('wastelandStatus');
   if (el) el.textContent = message || '';
@@ -77,6 +79,27 @@ function applyUserToTopBar(user) {
   }
 
   renderPresentMembers(user);
+}
+
+function syncProfilePreview(avatarUrl, displayName) {
+  const previewImg = document.getElementById('profilePreviewImg');
+  const previewInitials = document.getElementById('profilePreviewInitials');
+  const initials = (displayName || '').trim().slice(0, 2).toUpperCase() || '?';
+
+  if (previewInitials) {
+    previewInitials.textContent = initials;
+  }
+  if (previewImg) {
+    if (avatarUrl) {
+      previewImg.src = avatarUrl;
+      previewImg.classList.remove('hidden');
+      if (previewInitials) previewInitials.classList.add('hidden');
+    } else {
+      previewImg.removeAttribute('src');
+      previewImg.classList.add('hidden');
+      if (previewInitials) previewInitials.classList.remove('hidden');
+    }
+  }
 }
 
 async function initApp() {
@@ -160,6 +183,7 @@ async function loadVaultsList() {
 
 function enterVault(vault, userName) {
   const savedAvatar = localStorage.getItem(STORAGE_KEYS.userAvatar) || '';
+  draftAvatarDataUrl = savedAvatar;
 
   window.AppState.currentVault = vault;
   window.AppState.currentUser = {
@@ -178,16 +202,17 @@ function enterVault(vault, userName) {
 
   const titleEl = document.getElementById('activeVaultTitle');
   const editNameInput = document.getElementById('editDisplayNameInput');
-  const editAvatarInput = document.getElementById('editAvatarUrlInput');
+  const editFileInput = document.getElementById('editAvatarFileInput');
   const editPassInput = document.getElementById('editUserPasswordInput');
 
   if (titleEl) {
     titleEl.textContent = vault.name || vault.title || `Krypta #${vault.id}`;
   }
   if (editNameInput) editNameInput.value = userName;
-  if (editAvatarInput) editAvatarInput.value = savedAvatar;
+  if (editFileInput) editFileInput.value = '';
   if (editPassInput) editPassInput.value = '';
 
+  syncProfilePreview(savedAvatar, userName);
   applyUserToTopBar(window.AppState.currentUser);
 
   if (typeof window.openView === 'function') {
@@ -233,17 +258,49 @@ function toggleProfileEditor(forceState) {
   if (!editor) return;
   const shouldShow = typeof forceState === 'boolean' ? forceState : editor.classList.contains('hidden');
   editor.classList.toggle('hidden', !shouldShow);
+
+  if (shouldShow && window.AppState.currentUser) {
+    draftAvatarDataUrl = window.AppState.currentUser.avatarUrl || '';
+    const nameInput = document.getElementById('editDisplayNameInput');
+    if (nameInput) nameInput.value = window.AppState.currentUser.name;
+    syncProfilePreview(draftAvatarDataUrl, window.AppState.currentUser.name);
+  }
+}
+
+async function handleAvatarFileChange(event) {
+  const file = event.target?.files?.[0];
+  if (!file || !window.MediaHelper) return;
+
+  try {
+    const processed = await window.MediaHelper.prepareImageForStorage(file, {
+      maxWidth: 256,
+      maxHeight: 256,
+      quality: 0.82,
+      squareCrop: true
+    });
+    draftAvatarDataUrl = processed.dataUrl;
+    const nameVal = document.getElementById('editDisplayNameInput')?.value || window.AppState.currentUser?.name || '';
+    syncProfilePreview(draftAvatarDataUrl, nameVal);
+  } catch (err) {
+    setWastelandStatus(err.message || 'Nie udało się przetworzyć zdjęcia.');
+  }
+}
+
+function handleClearAvatar() {
+  draftAvatarDataUrl = '';
+  const fileInput = document.getElementById('editAvatarFileInput');
+  if (fileInput) fileInput.value = '';
+  const nameVal = document.getElementById('editDisplayNameInput')?.value || window.AppState.currentUser?.name || '';
+  syncProfilePreview('', nameVal);
 }
 
 function handleSaveProfile() {
   if (!window.AppState.currentUser) return;
 
   const nameInput = document.getElementById('editDisplayNameInput');
-  const avatarInput = document.getElementById('editAvatarUrlInput');
   const passInput = document.getElementById('editUserPasswordInput');
 
   const newName = nameInput ? nameInput.value.trim() : '';
-  const newAvatarUrl = avatarInput ? avatarInput.value.trim() : '';
   const newPass = passInput ? passInput.value.trim() : '';
 
   if (!newName) {
@@ -255,11 +312,11 @@ function handleSaveProfile() {
     ...window.AppState.currentUser,
     name: newName,
     login: window.generateLogin(newName),
-    avatarUrl: newAvatarUrl
+    avatarUrl: draftAvatarDataUrl
   };
 
   localStorage.setItem(STORAGE_KEYS.userName, newName);
-  localStorage.setItem(STORAGE_KEYS.userAvatar, newAvatarUrl);
+  localStorage.setItem(STORAGE_KEYS.userAvatar, draftAvatarDataUrl);
   if (newPass) {
     localStorage.setItem(STORAGE_KEYS.userPassword, newPass);
     if (passInput) passInput.value = '';
@@ -274,10 +331,11 @@ function handleLogout() {
   window.AppState.currentVault = null;
   window.AppState.currentUser = null;
   window.AppState.items = [];
+  draftAvatarDataUrl = '';
 
   document.getElementById('profileEditor')?.classList.add('hidden');
-  document.getElementById('viewVault')?.classList.add('hidden');
   document.getElementById('logoutVaultBtn')?.classList.add('hidden');
+  document.getElementById('viewVault')?.classList.add('hidden');
   document.getElementById('viewWastelands')?.classList.remove('hidden');
   setWastelandStatus('Opuściłeś Kryptę.');
 }
@@ -304,6 +362,8 @@ document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('enterVaultBtn')?.addEventListener('click', handleEnterVault);
   document.getElementById('openProfileBtn')?.addEventListener('click', () => toggleProfileEditor());
   document.getElementById('closeProfileBtn')?.addEventListener('click', () => toggleProfileEditor(false));
+  document.getElementById('editAvatarFileInput')?.addEventListener('change', handleAvatarFileChange);
+  document.getElementById('clearAvatarBtn')?.addEventListener('click', handleClearAvatar);
   document.getElementById('saveProfileBtn')?.addEventListener('click', handleSaveProfile);
   document.getElementById('logoutVaultBtn')?.addEventListener('click', handleLogout);
 
