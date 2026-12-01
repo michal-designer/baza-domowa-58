@@ -15,8 +15,8 @@
       --muted: #9fb0c2;
       --accent: #ffd400;
       --accent-soft: rgba(255, 212, 0, 0.14);
-      --ok: #38bdf8;
-      --ok-soft: rgba(56, 189, 248, 0.14);
+      --danger: #ef4444;
+      --danger-soft: rgba(239, 68, 68, 0.16);
       --font-display: 'Futura Condensed ExtraBold', 'Futura Condensed', Futura, 'Arial Narrow', Impact, sans-serif;
       --font-ui: 'Gill Sans', 'Trebuchet MS', system-ui, -apple-system, sans-serif;
     }
@@ -49,11 +49,11 @@
       box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
     }
 
-    .vault-topbar {
-      display: flex;
-      flex-wrap: wrap;
+    /* Czołówka Krypty: lewa (krypta.jpeg + obecni), środek (FAMILY-SHELTER nad logo z numerem), prawa (avatar + krótkie imię) */
+    .vault-header {
+      display: grid;
+      grid-template-columns: minmax(140px, 190px) 1fr auto;
       align-items: center;
-      justify-content: space-between;
       gap: 12px;
       padding: 12px 14px;
       background: var(--surface-2);
@@ -61,23 +61,47 @@
       border-radius: 12px;
     }
 
-    .vault-resident-info {
+    .vault-left {
       display: flex;
-      align-items: center;
-      gap: 12px;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 0;
     }
 
-    .vault-avatar-frame {
-      width: 48px;
-      height: 56px;
-      border-radius: 10px;
-      border: 2px solid var(--accent);
+    .vault-scene-box {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      overflow: hidden;
+      background: var(--bg);
+    }
+
+    .vault-scene-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .present-family-row {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    .present-mini-avatar {
+      width: 22px;
+      height: 26px;
+      border-radius: 5px;
+      border: 1px solid var(--border-sub);
       overflow: hidden;
       background: #e7e1d3;
       flex-shrink: 0;
     }
 
-    .vault-avatar-img {
+    .present-mini-avatar img {
       width: 100%;
       height: 100%;
       object-fit: cover;
@@ -85,68 +109,177 @@
       display: block;
     }
 
-    .vault-title-row {
+    .present-label {
+      font-size: 9px;
+      color: var(--muted);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .vault-center {
       display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 4px;
+      min-width: 0;
+    }
+
+    .vault-overtitle {
+      font-family: var(--font-display);
+      font-size: 16px;
+      font-weight: 900;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--text);
+      line-height: 1;
+    }
+
+    .vault-emblem-wrap {
+      display: inline-flex;
       align-items: center;
       gap: 8px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(17, 22, 28, 0.75);
+      border: 1px solid var(--accent);
     }
 
     .vault-logo {
-      width: 20px;
-      height: 20px;
+      width: 24px;
+      height: 24px;
       display: block;
       flex-shrink: 0;
     }
 
-    .vault-resident-title {
+    .vault-number-badge {
       font-family: var(--font-display);
       font-size: 18px;
       font-weight: 900;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
+      letter-spacing: 0.1em;
       color: var(--accent);
-      line-height: 1.1;
+      line-height: 1;
     }
 
-    .vault-resident-sub {
-      font-size: 11px;
-      color: var(--muted);
-      margin-top: 2px;
-    }
-
-    .vault-topbar-actions {
+    .vault-right {
       display: flex;
+      flex-direction: column;
       align-items: center;
-      gap: 8px;
+      gap: 4px;
+      width: 68px;
+      flex-shrink: 0;
     }
 
-    .vault-pill {
+    .resident-avatar-btn {
+      width: 58px;
+      height: 68px;
+      padding: 0;
+      border-radius: 10px;
+      border: 2px solid var(--accent);
+      overflow: hidden;
+      background: #e7e1d3;
+      cursor: pointer;
+      display: block;
+    }
+
+    .resident-avatar-btn:hover {
+      border-color: #fff;
+    }
+
+    .resident-avatar-btn img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: 50% 22%;
+      display: block;
+    }
+
+    /* Tylko tyle literek, ile zmieści się pod avatarem, małym drukiem */
+    .resident-short-name {
+      width: 100%;
+      font-size: 10px;
+      line-height: 1.15;
+      color: var(--muted);
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: clip;
+    }
+
+    .profile-editor {
+      background: var(--surface-2);
+      border: 1.5px solid var(--accent);
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .profile-editor.is-open {
+      display: flex;
+    }
+
+    .profile-editor-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .field-label {
       font-size: 10px;
       font-weight: 700;
-      letter-spacing: 0.07em;
+      letter-spacing: 0.06em;
       text-transform: uppercase;
-      padding: 4px 10px;
-      border-radius: 999px;
-      background: var(--ok-soft);
-      border: 1px solid rgba(56, 189, 248, 0.4);
-      color: var(--ok);
+      color: var(--muted);
     }
 
-    .exit-btn {
-      padding: 7px 12px;
+    .field-input {
+      width: 100%;
+      padding: 8px 10px;
       border-radius: 8px;
       border: 1px solid var(--border-sub);
       background: var(--bg);
       color: var(--text);
       font-family: var(--font-ui);
-      font-size: 11px;
-      font-weight: 700;
+      font-size: 12px;
+    }
+
+    .editor-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    .btn-save {
+      padding: 7px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--accent);
+      background: var(--accent);
+      color: #11161c;
+      font-family: var(--font-display);
+      font-size: 12px;
+      font-weight: 900;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
       cursor: pointer;
     }
 
-    .exit-btn:hover {
-      border-color: var(--accent);
-      color: var(--accent);
+    .btn-cancel {
+      padding: 7px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border-sub);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 11px;
+      cursor: pointer;
     }
 
     .vault-modules-grid {
@@ -159,6 +292,7 @@
       display: flex;
       flex-direction: column;
       align-items: center;
+      justify-content: space-between;
       text-align: center;
       gap: 10px;
       padding: 12px;
@@ -168,6 +302,7 @@
       color: var(--text);
       font-family: var(--font-ui);
       cursor: pointer;
+      height: 100%;
       transition: border-color 0.15s ease, transform 0.15s ease, background 0.15s ease;
     }
 
@@ -181,12 +316,27 @@
       background: linear-gradient(180deg, var(--accent-soft) 0%, var(--surface-2) 100%);
     }
 
+    /* Ostrzegawcze wyróżnienie kafelka opuszczania Krypty */
+    .module-tile.is-danger {
+      border-color: rgba(239, 68, 68, 0.75);
+      background: linear-gradient(180deg, var(--danger-soft) 0%, var(--surface-2) 100%);
+    }
+
+    .module-tile.is-danger:hover {
+      border-color: var(--danger);
+      background: rgba(239, 68, 68, 0.24);
+    }
+
+    .module-tile.is-danger .module-title {
+      color: #fca5a5;
+    }
+
     .tile-header {
       display: flex;
       flex-direction: column;
       align-items: center;
+      justify-content: flex-start;
       gap: 4px;
-      min-height: 48px;
       width: 100%;
     }
 
@@ -197,9 +347,14 @@
       letter-spacing: 0.08em;
       text-transform: uppercase;
       color: var(--accent);
-      line-height: 1.05;
+      line-height: 1.1;
+      display: -webkit-box;
+      -webkit-line-clamp: 1;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
     }
 
+    /* Rygor maksymalnie 2 linijek opisu z rezerwą miejsca na drugą linijkę */
     .module-sub {
       font-size: 10px;
       font-weight: 700;
@@ -207,6 +362,11 @@
       text-transform: uppercase;
       color: var(--muted);
       line-height: 1.25;
+      height: calc(10px * 1.25 * 2);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
     }
 
     .module-media {
@@ -216,6 +376,7 @@
       border: 1px solid var(--border);
       overflow: hidden;
       background: var(--bg);
+      flex-shrink: 0;
     }
 
     .module-img {
@@ -234,44 +395,74 @@
       font-size: 12px;
       color: var(--text);
       line-height: 1.4;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .idle-hint {
+      font-size: 10px;
+      color: var(--muted);
     }
 
     @media (max-width: 760px) {
-  body {
-    padding: 10px;
-  }
+      body {
+        padding: 10px;
+      }
 
-  .vault-shell {
-    padding: 12px;
-    gap: 10px;
-  }
+      .vault-shell {
+        padding: 12px;
+        gap: 10px;
+      }
 
-  .vault-modules-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 8px;
-  }
+      .vault-header {
+        grid-template-columns: 96px 1fr 56px;
+        gap: 8px;
+        padding: 10px;
+      }
 
-  .module-tile {
-    padding: 9px;
-    gap: 8px;
-  }
+      .vault-overtitle {
+        font-size: 12px;
+        letter-spacing: 0.08em;
+      }
 
-  .tile-header {
-    min-height: 42px;
-  }
+      .vault-number-badge {
+        font-size: 14px;
+      }
 
-  .module-title {
-    font-size: 14px;
-    letter-spacing: 0.05em;
-  }
+      .vault-right {
+        width: 56px;
+      }
 
-  .module-sub {
-    font-size: 9px;
-  }
-}
+      .resident-avatar-btn {
+        width: 50px;
+        height: 58px;
+      }
 
-      .tile-header {
-        min-height: 0;
+      .profile-editor-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .vault-modules-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+      }
+
+      .module-tile {
+        padding: 9px;
+        gap: 8px;
+      }
+
+      .module-title {
+        font-size: 14px;
+        letter-spacing: 0.05em;
+      }
+
+      .module-sub {
+        font-size: 9px;
+        height: calc(9px * 1.25 * 2);
       }
     }
   </style>
@@ -279,41 +470,73 @@
 <body>
   <main class="app-wrap">
     <section class="vault-shell" aria-label="Wnętrze Krypty">
-      <div class="vault-topbar">
-        <div class="vault-resident-info">
-          <div class="vault-avatar-frame">
-            <img id="vaultHeaderAvatar" class="vault-avatar-img" src="assets/avatar_1.jpg" alt="Avatar mieszkańca" />
+      <header class="vault-header">
+        <div class="vault-left">
+          <div class="vault-scene-box">
+            <img class="vault-scene-img" src="assets/krypta.jpeg" alt="Krypta" />
           </div>
-          <div>
-            <div class="vault-title-row">
-              <img
-                class="vault-logo"
-                src="assets/logo_vault_tec_3.svg"
-                alt="Logo Krypty"
-                onerror="this.style.display='none'"
-              />
-              <div id="vaultHeaderTitle" class="vault-resident-title">KRYPTA 061 • MIESZKANIEC</div>
-            </div>
-            <div id="vaultHeaderSub" class="vault-resident-sub">Wnętrze Krypty aktywne</div>
+          <div id="presentFamilyRow" class="present-family-row"></div>
+        </div>
+
+        <div class="vault-center">
+          <span class="vault-overtitle">FAMILY-SHELTER</span>
+          <div class="vault-emblem-wrap">
+            <img
+              class="vault-logo"
+              src="assets/logo_vault_tec_3.svg"
+              alt="Logo Krypty"
+              onerror="this.style.display='none'"
+            />
+            <span id="vaultNumberBadge" class="vault-number-badge">061</span>
           </div>
         </div>
 
-        <div class="vault-topbar-actions">
-          <span class="vault-pill">WNĘTRZE KRYPTY</span>
-          <button type="button" class="exit-btn" onclick="exitVault()">Wyjdź z Krypty</button>
+        <div class="vault-right">
+          <button
+            type="button"
+            class="resident-avatar-btn"
+            onclick="toggleProfileEditor()"
+            title="Zmień imię lub hasło"
+          >
+            <img id="vaultHeaderAvatar" src="assets/avatar_1.jpg" alt="Avatar mieszkańca" />
+          </button>
+          <span id="residentShortName" class="resident-short-name">mieszkaniec</span>
+        </div>
+      </header>
+
+      <div id="profileEditor" class="profile-editor">
+        <div style="font-size:11px;font-weight:700;color:var(--accent);text-transform:uppercase;">
+          Ustawienia mieszkańca (zmiana imienia i hasła)
+        </div>
+        <div class="profile-editor-grid">
+          <div class="field-group">
+            <label class="field-label" for="editResidentName">Nowe imię</label>
+            <input id="editResidentName" class="field-input" type="text" />
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="editResidentPass">Nowe hasło</label>
+            <input id="editResidentPass" class="field-input" type="password" placeholder="Pozostaw puste lub wpisz nowe" />
+          </div>
+        </div>
+        <div class="editor-actions">
+          <button type="button" class="btn-cancel" onclick="toggleProfileEditor(false)">Anuluj</button>
+          <button type="button" class="btn-save" onclick="saveResidentProfile()">Zapisz</button>
         </div>
       </div>
 
       <div id="vaultModulesGrid" class="vault-modules-grid"></div>
 
       <div id="moduleStatusBar" class="module-status-bar">
-        Jesteś wewnątrz Krypty. Wybierz kafelek z siatki 2×3 albo kliknij „Wyjdź z Krypty”, aby wrócić na ekran wejścia.
+        <span id="moduleStatusText">Jesteś wewnątrz Krypty. Wybierz kafelek z siatki 2×3.</span>
+        <span class="idle-hint">Auto-wylogowanie po 10 min nieobecności</span>
       </div>
     </section>
   </main>
 
   <script>
     const SESSION_KEY = 'fs_vault_session_v1';
+    const DEVICE_KEY = 'fs_remembered_device_v1';
+    const IDLE_LIMIT_MS = 10 * 60 * 1000;
 
     const VAULT_MODULES_6 = [
       {
@@ -331,7 +554,7 @@
       {
         id: 'shopping',
         title: 'ZAKUPY',
-        sub: 'LISTA ZAPASÓW I SPRAWUNKÓW',
+        sub: 'LISTA ZAPASÓW',
         img: 'assets/zakupy.jpg'
       },
       {
@@ -343,16 +566,20 @@
       {
         id: 'thermomix',
         title: 'THERMOMIX',
-        sub: 'TRYBY PRACY I PROGRAMY KUCHENNE',
+        sub: 'PROGRAMY KUCHENNE',
         img: 'assets/thermomix.jpg'
       },
       {
         id: 'exit',
-        title: 'WYJDŹ Z KRYPTY',
+        title: 'OPUSZCZASZ KRYPTĘ',
         sub: 'POWRÓT DO EKRANU WEJŚCIA',
-        img: 'assets/wychodze_2.jpg'
+        img: 'assets/wychodze_2.jpg',
+        danger: true
       }
     ];
+
+    let currentSession = null;
+    let idleTimer = null;
 
     function loadSession() {
       try {
@@ -363,20 +590,113 @@
       }
     }
 
-    function exitVault() {
+    function saveSession(session) {
+      try {
+        localStorage.setItem(SESSION_KEY, JSON.stringify(session));
+      } catch (e) {}
+    }
+
+    function exitVault(reason) {
       try {
         localStorage.removeItem(SESSION_KEY);
+        if (reason === 'idle') {
+          localStorage.removeItem(DEVICE_KEY);
+        }
       } catch (e) {}
-      window.location.href = 'index.html?logout=1';
+      const target = reason === 'idle' ? 'index.html?reason=idle' : 'index.html?logout=1';
+      window.location.href = target;
+    }
+
+    function resetIdleTimer() {
+      if (idleTimer) clearTimeout(idleTimer);
+      idleTimer = setTimeout(function () {
+        exitVault('idle');
+      }, IDLE_LIMIT_MS);
+    }
+
+    function bindActivityListeners() {
+      ['pointerdown', 'keydown', 'scroll', 'touchstart'].forEach(function (ev) {
+        window.addEventListener(ev, resetIdleTimer, { passive: true });
+      });
+      resetIdleTimer();
+    }
+
+    function renderPresentFamily(activeLogin, activeAvatarSrc) {
+      const row = document.getElementById('presentFamilyRow');
+      const sampleMembers = [
+        { name: activeLogin || 'ty', src: activeAvatarSrc || 'assets/avatar_1.jpg' },
+        { name: 'domownik', src: 'assets/avatar_2.jpg' },
+        { name: 'domownik', src: 'assets/avatar_4.jpg' }
+      ];
+
+      const avatarsHtml = sampleMembers.map(function (m) {
+        return `
+          <span class="present-mini-avatar" title="${m.name}">
+            <img src="${m.src}" alt="${m.name}" />
+          </span>
+        `;
+      }).join('');
+
+      row.innerHTML = avatarsHtml + '<span class="present-label">w krypcie</span>';
+    }
+
+    function renderHeaderFromSession() {
+      const vault = currentSession.vault || '061';
+      const login = (currentSession.login || 'mieszkaniec').toLowerCase();
+      const avatarSrc = currentSession.avatarSrc || 'assets/avatar_1.jpg';
+
+      document.getElementById('vaultNumberBadge').textContent = vault;
+      document.getElementById('vaultHeaderAvatar').src = avatarSrc;
+      document.getElementById('residentShortName').textContent = login;
+      document.getElementById('editResidentName').value = currentSession.login || '';
+      renderPresentFamily(currentSession.login, avatarSrc);
+    }
+
+    function toggleProfileEditor(forceState) {
+      const panel = document.getElementById('profileEditor');
+      const shouldOpen = typeof forceState === 'boolean' ? forceState : !panel.classList.contains('is-open');
+      panel.classList.toggle('is-open', shouldOpen);
+      if (shouldOpen) {
+        document.getElementById('editResidentName').value = currentSession.login || '';
+        document.getElementById('editResidentPass').value = '';
+      }
+    }
+
+    function saveResidentProfile() {
+      const newName = document.getElementById('editResidentName').value.trim();
+      const newPass = document.getElementById('editResidentPass').value;
+      if (newName) {
+        currentSession.login = newName;
+      }
+      if (newPass) {
+        currentSession.passUpdatedAt = Date.now();
+      }
+      saveSession(currentSession);
+
+      try {
+        const rawDev = localStorage.getItem(DEVICE_KEY);
+        if (rawDev) {
+          const dev = JSON.parse(rawDev);
+          if (newName) dev.login = newName;
+          localStorage.setItem(DEVICE_KEY, JSON.stringify(dev));
+        }
+      } catch (e) {}
+
+      renderHeaderFromSession();
+      toggleProfileEditor(false);
+      document.getElementById('moduleStatusText').textContent =
+        'Zaktualizowano profil mieszkańca: ' + (currentSession.login || '') + '.';
     }
 
     function renderModules() {
       const grid = document.getElementById('vaultModulesGrid');
       grid.innerHTML = VAULT_MODULES_6.map(function (mod, idx) {
+        const dangerClass = mod.danger ? ' is-danger' : '';
+        const selectedClass = idx === 0 && !mod.danger ? ' is-selected' : '';
         return `
           <button
             type="button"
-            class="module-tile ${idx === 0 ? 'is-selected' : ''}"
+            class="module-tile${dangerClass}${selectedClass}"
             onclick="selectModule('${mod.id}', this)"
           >
             <div class="tile-header">
@@ -392,20 +712,20 @@
     }
 
     function selectModule(modId, btnEl) {
+      if (modId === 'exit') {
+        exitVault('manual');
+        return;
+      }
+
       document.querySelectorAll('.module-tile').forEach(function (el) {
         el.classList.remove('is-selected');
       });
       if (btnEl) btnEl.classList.add('is-selected');
 
-      if (modId === 'exit') {
-        exitVault();
-        return;
-      }
-
       const mod = VAULT_MODULES_6.find(function (m) { return m.id === modId; });
       if (mod) {
-        document.getElementById('moduleStatusBar').textContent =
-          'Wybrano pokój: ' + mod.title + ' (' + mod.sub.toLowerCase() + '). Osobna logika tego pokoju zostanie podpięta w kolejnym kroku.';
+        document.getElementById('moduleStatusText').textContent =
+          'Wybrano pokój: ' + mod.title + ' (' + mod.sub.toLowerCase() + '). Podpinamy w kolejnym kroku.';
       }
     }
 
@@ -416,17 +736,10 @@
         return;
       }
 
-      const vault = session.vault || '061';
-      const login = session.login;
-      const avatarLabel = session.avatar || 'AV 01';
-      const avatarSrc = session.avatarSrc || 'assets/avatar_1.jpg';
-
-      document.getElementById('vaultHeaderAvatar').src = avatarSrc;
-      document.getElementById('vaultHeaderTitle').textContent = 'KRYPTA ' + vault + ' • ' + login.toUpperCase();
-      document.getElementById('vaultHeaderSub').textContent =
-        (session.remembered ? 'Urządzenie zapamiętane' : 'Sesja aktywna') + ' • ' + avatarLabel;
-
+      currentSession = session;
+      renderHeaderFromSession();
       renderModules();
+      bindActivityListeners();
     })();
   </script>
 </body>
