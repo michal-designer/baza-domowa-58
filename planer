@@ -1,0 +1,1177 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FAMILY-SHELTER — Wejście do Krypty</title>
+  <style>
+    :root {
+      --bg: #111c33;
+      --surface: #182747;
+      --tile-bg: #3b5f9e;
+      --tile-bg-hover: #456db3;
+      --panel-bg: #1e3159;
+      --border: #557bc2;
+      --border-sub: #3c5991;
+      --text: #f4f7ff;
+      --muted: #c8d8f8;
+      --accent: #f5c418;
+      --accent-soft: rgba(245, 196, 24, 0.18);
+      --accent-ink: #111c33;
+      --ok: #7dd3fc;
+      --tile-shadow: 0 8px 18px rgba(6, 11, 22, 0.55);
+      --font-display: 'Futura Condensed ExtraBold', 'Futura Condensed', Futura, 'Arial Narrow', Impact, sans-serif;
+      --font-ui: 'Gill Sans', 'Trebuchet MS', system-ui, -apple-system, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 16px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-ui);
+    }
+
+    .app-wrap {
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+
+    .boot-shell {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      padding: 16px;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      box-shadow: 0 14px 32px rgba(5, 10, 20, 0.65);
+    }
+
+    .boot-hero-frame {
+      position: relative;
+      width: 100%;
+      height: 170px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border-sub);
+      overflow: hidden;
+      background: var(--tile-bg);
+      box-shadow: var(--tile-shadow);
+    }
+
+    .boot-hero-img,
+    .tile-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: 50% 45%;
+      display: block;
+    }
+
+    .boot-hero-vignette {
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(180deg, rgba(17, 28, 51, 0.78) 0%, rgba(17, 28, 51, 0.14) 45%, rgba(17, 28, 51, 0.9) 100%),
+        radial-gradient(circle at center, transparent 48%, rgba(17, 28, 51, 0.68) 100%);
+      pointer-events: none;
+    }
+
+    .boot-hero-top {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 12px;
+    }
+
+    .boot-brand-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .boot-logo {
+      width: 24px;
+      height: 24px;
+      display: block;
+      flex-shrink: 0;
+    }
+
+    .boot-brand {
+      font-family: var(--font-display);
+      font-size: 19px;
+      font-weight: 900;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--accent);
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.85);
+      white-space: nowrap;
+    }
+
+    .boot-tag {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(17, 28, 51, 0.85);
+      border: 1px solid var(--border-sub);
+      color: var(--ok);
+      white-space: nowrap;
+    }
+
+    .boot-hero-bottom {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 2;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .boot-status-text {
+      font-size: 11px;
+      color: var(--text);
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
+    }
+
+    .boot-progress {
+      width: 110px;
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(17, 28, 51, 0.85);
+      border: 1px solid var(--border-sub);
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .boot-progress-fill {
+      width: 72%;
+      height: 100%;
+      background: var(--accent);
+      border-radius: 999px;
+    }
+
+    .boot-actions {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .action-tile,
+    .deadend-tile {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      text-align: center;
+      gap: 10px;
+      padding: 11px;
+      background: var(--tile-bg);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      color: var(--text);
+      font-family: var(--font-ui);
+      box-shadow: var(--tile-shadow);
+      height: 100%;
+    }
+
+    .action-tile {
+      cursor: pointer;
+      transition: border-color 0.15s ease, transform 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .action-tile:hover,
+    .action-tile.is-selected {
+      background: var(--tile-bg-hover);
+      border-color: var(--accent);
+      transform: translateY(-2px);
+      box-shadow: 0 12px 22px rgba(5, 10, 20, 0.68);
+    }
+
+    .action-tile.is-selected {
+      background: linear-gradient(180deg, rgba(245, 196, 24, 0.18) 0%, var(--tile-bg) 100%);
+    }
+
+    .deadend-tile {
+      display: flex;
+      background: #283c63;
+      border-style: dashed;
+      border-color: #466196;
+      opacity: 0.72;
+      box-shadow: 0 4px 10px rgba(6, 11, 22, 0.35);
+      cursor: default;
+    }
+
+    .deadend-tile .tile-img {
+      filter: grayscale(0.45) brightness(0.76) saturate(0.75);
+    }
+
+    .tile-header {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 4px;
+      width: 100%;
+    }
+
+    .tile-title {
+      font-family: var(--font-display);
+      font-size: 14px;
+      font-weight: 900;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--accent);
+      line-height: 1.1;
+      display: -webkit-box;
+      -webkit-line-clamp: 1;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .tile-sub {
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--muted);
+      line-height: 1.25;
+      height: calc(9px * 1.25 * 2);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .tile-media {
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      overflow: hidden;
+      background: var(--bg);
+      flex-shrink: 0;
+    }
+
+    .flow-panel {
+      background: var(--panel-bg);
+      border: 1.5px solid var(--border-sub);
+      border-radius: 12px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: var(--tile-shadow);
+    }
+
+    .flow-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border-sub);
+    }
+
+    .flow-title {
+      font-family: var(--font-display);
+      font-size: 16px;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+
+    .flow-badge {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field-group--full {
+      grid-column: 1 / -1;
+    }
+
+    .field-label {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .field-input,
+    .field-select {
+      width: 100%;
+      padding: 9px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border-sub);
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-ui);
+      font-size: 13px;
+    }
+
+    .field-input:focus,
+    .field-select:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+
+    .vault-code-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      background: var(--bg);
+      border: 1px dashed var(--accent);
+      font-size: 12px;
+    }
+
+    .vault-assigned {
+      font-family: var(--font-display);
+      font-size: 18px;
+      font-weight: 900;
+      letter-spacing: 0.1em;
+      color: var(--accent);
+    }
+
+    .photo-mini-btn {
+      padding: 7px 11px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--tile-bg);
+      color: var(--text);
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .photo-mini-btn:hover {
+      border-color: var(--accent);
+    }
+
+    .avatar-picker-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 10px;
+      border-radius: 10px;
+      background: rgba(17, 28, 51, 0.5);
+      border: 1px solid var(--border-sub);
+    }
+
+    /* 16 avatarów: na komputerze małe w 2 rzędach po 8; na telefonie w 2 rzędach */
+    .avatar-grid-rows {
+      display: grid;
+      grid-template-columns: repeat(8, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .avatar-tile,
+    .selected-avatar-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      padding: 4px;
+      border-radius: 8px;
+      border: 1.5px solid var(--border-sub);
+      background: var(--bg);
+      color: var(--muted);
+      font-family: var(--font-ui);
+      font-size: 9px;
+      font-weight: 700;
+    }
+
+    .avatar-tile {
+      cursor: pointer;
+    }
+
+    .avatar-tile:hover,
+    .avatar-tile.is-active {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .avatar-tile.is-active {
+      background: var(--accent-soft);
+    }
+
+    .avatar-thumb-wrap {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      border-radius: 6px;
+      overflow: hidden;
+      background: #e7e1d3;
+    }
+
+    .avatar-thumb-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: 50% 22%;
+      display: block;
+    }
+
+    .full-upload-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--tile-bg);
+      color: var(--text);
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .full-upload-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .selected-avatar-axis {
+      display: flex;
+      justify-content: center;
+      width: 100%;
+    }
+
+    .selected-avatar-card {
+      width: 84px;
+      border-color: var(--accent);
+      color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .selected-avatar-label {
+      width: 100%;
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .remember-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .remember-check {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      color: var(--text);
+    }
+
+    .submit-btn {
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--accent);
+      background: var(--accent);
+      color: var(--accent-ink);
+      font-family: var(--font-display);
+      font-size: 14px;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+
+    .flow-feedback {
+      padding: 9px 12px;
+      border-radius: 8px;
+      background: rgba(125, 211, 252, 0.12);
+      border: 1px solid rgba(125, 211, 252, 0.35);
+      color: var(--text);
+      font-size: 11px;
+      line-height: 1.4;
+      text-align: left;
+    }
+
+    .flow-feedback.is-waiting {
+      background: rgba(245, 196, 24, 0.14);
+      border-color: rgba(245, 196, 24, 0.5);
+      color: var(--accent);
+    }
+
+    .app-credit {
+      margin-top: 12px;
+      text-align: center;
+      font-size: 10px;
+      letter-spacing: 0.05em;
+      color: rgba(200, 216, 248, 0.52);
+    }
+
+    @media (max-width: 760px) and (orientation: landscape) {
+      .boot-actions {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 8px;
+      }
+
+      .avatar-grid-rows {
+        grid-template-columns: repeat(8, minmax(0, 1fr));
+        gap: 5px;
+      }
+    }
+
+    @media (max-width: 760px) and (orientation: portrait) {
+      body {
+        padding: 10px;
+      }
+
+      .boot-shell {
+        padding: 12px;
+        gap: 10px;
+      }
+
+      .boot-hero-frame {
+        height: 140px;
+      }
+
+      .boot-brand {
+        font-size: 17px;
+      }
+
+      .boot-actions {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+      }
+
+      .action-tile,
+      .deadend-tile {
+        padding: 9px;
+        gap: 8px;
+      }
+
+      .tile-title {
+        font-size: 13px;
+      }
+
+      .tile-sub {
+        font-size: 9px;
+        height: calc(9px * 1.25 * 2);
+      }
+
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+
+      /* Na telefonie 16 avatarów w 2 rzędach po 8 */
+      .avatar-grid-rows {
+        grid-template-columns: repeat(8, minmax(0, 1fr));
+        gap: 4px;
+      }
+
+      .flow-feedback {
+        text-align: center;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app-wrap">
+    <section class="boot-shell" aria-label="Ekran startowy FAMILY-SHELTER">
+      <div class="boot-hero-frame">
+        <img
+          class="boot-hero-img"
+          src="assets/panorama.jpg"
+          alt="Panorama wejścia do Krypty FAMILY-SHELTER"
+        />
+        <div class="boot-hero-vignette"></div>
+
+        <div class="boot-hero-top">
+          <div class="boot-brand-wrap">
+            <img
+              class="boot-logo"
+              src="assets/logo_vault_tec_3.svg"
+              alt="Logo Krypty"
+              onerror="this.style.display='none'"
+            />
+            <span class="boot-brand">FAMILY-SHELTER</span>
+          </div>
+          <span class="boot-tag">WEJŚCIE / START</span>
+        </div>
+
+        <div class="boot-hero-bottom">
+          <span id="bootMsg" class="boot-status-text">Skanowanie sektora pustkowi... wybierz kierunek.</span>
+          <div class="boot-progress" aria-hidden="true">
+            <div class="boot-progress-fill"></div>
+          </div>
+        </div>
+      </div>
+
+      <datalist id="knownLoginsList"></datalist>
+
+      <div class="boot-actions">
+        <button
+          type="button"
+          class="action-tile is-selected"
+          data-mode="build"
+          onclick="selectFlow('build', this)"
+        >
+          <div class="tile-header">
+            <span class="tile-title">ZBUDUJ NOWĄ KRYPTĘ</span>
+            <span class="tile-sub">ZBUDUJ KRYPTĘ DLA CZŁONKÓW RODZINY</span>
+          </div>
+          <div class="tile-media">
+            <img class="tile-img" src="assets/budowa.jpg" alt="Budowa nowej Krypty" />
+          </div>
+        </button>
+
+        <button
+          type="button"
+          class="action-tile"
+          data-mode="call"
+          onclick="selectFlow('call', this)"
+        >
+          <div class="tile-header">
+            <span class="tile-title">ZADZWOŃ BY WEJŚĆ</span>
+            <span class="tile-sub">ZADZWOŃ, BY DOŁĄCZYĆ JAKO CZŁONEK TEJ KRYPTY</span>
+          </div>
+          <div class="tile-media">
+            <img class="tile-img" src="assets/domofon.jpg" alt="Domofon wejścia do Krypty" />
+          </div>
+        </button>
+
+        <button
+          type="button"
+          class="action-tile"
+          data-mode="enter"
+          onclick="selectFlow('enter', this)"
+        >
+          <div class="tile-header">
+            <span class="tile-title">WEJDŹ DO KRYPTY</span>
+            <span class="tile-sub">WCHODZISZ DO KRYPTY, KTÓRĄ ZBUDOWAŁEŚ</span>
+          </div>
+          <div class="tile-media">
+            <img class="tile-img" src="assets/wchodze.jpg" alt="Wejście do zbudowanej Krypty" />
+          </div>
+        </button>
+
+        <div class="deadend-tile" aria-hidden="true">
+          <div class="tile-header">
+            <span class="tile-title">ŚLEPA ULICZKA</span>
+            <span class="tile-sub">BRAK DALSZEGO PRZEJŚCIA</span>
+          </div>
+          <div class="tile-media">
+            <img class="tile-img" src="assets/slepa_uliczka.jpeg" alt="" />
+          </div>
+        </div>
+      </div>
+
+      <div id="flowPanel" class="flow-panel">
+        <div class="flow-head">
+          <span id="flowTitle" class="flow-title">PRZYDZIAŁ NOWEJ KRYPTY</span>
+          <span id="flowBadge" class="flow-badge">TRYB: BUDOWA</span>
+        </div>
+
+        <form id="formBuild" class="form-grid" onsubmit="handleBuildSubmit(event)">
+          <div class="field-group field-group--full">
+            <span class="field-label">Przydział kolejnego numeru Krypty</span>
+            <div class="vault-code-box">
+              <span>Kolejny nadany numer Krypty: <strong id="assignedVaultCode" class="vault-assigned">061</strong></span>
+              <button type="button" class="photo-mini-btn" onclick="nextAssignedVault()">Następny numer</button>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="buildName">Imię (login mieszkańca)</label>
+            <input
+              id="buildName"
+              class="field-input"
+              type="text"
+              list="knownLoginsList"
+              placeholder="Wpisz pierwszą literę..."
+              oninput="syncAvatarCaption()"
+              required
+            />
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="buildPass">Hasło</label>
+            <input id="buildPass" class="field-input" type="password" placeholder="Ustaw hasło Krypty" required />
+          </div>
+
+          <div class="field-group field-group--full">
+            <div id="buildAvatarBox" class="avatar-picker-stack"></div>
+          </div>
+
+          <div class="field-group field-group--full remember-row">
+            <label class="remember-check">
+              <input id="buildRemember" type="checkbox" checked />
+              <span>Zapamiętaj to urządzenie dla szybkiego wejścia</span>
+            </label>
+            <button type="submit" class="submit-btn">Zbuduj i wejdź</button>
+          </div>
+        </form>
+
+        <form id="formCall" class="form-grid" style="display: none;" onsubmit="handleCallSubmit(event)">
+          <div class="field-group">
+            <label class="field-label" for="callVault">Wybierz numer Krypty, do której dzwonisz</label>
+            <select id="callVault" class="field-select">
+              <option value="058">Krypta 058</option>
+              <option value="059">Krypta 059</option>
+              <option value="060">Krypta 060</option>
+              <option value="061">Krypta 061</option>
+            </select>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="callName">Podaj imię</label>
+            <input
+              id="callName"
+              class="field-input"
+              type="text"
+              list="knownLoginsList"
+              placeholder="Wpisz pierwszą literę..."
+              oninput="syncAvatarCaption()"
+              required
+            />
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="callPass">Hasło</label>
+            <input id="callPass" class="field-input" type="password" placeholder="Hasło dostępu" required />
+          </div>
+
+          <div class="field-group field-group--full">
+            <div id="callAvatarBox" class="avatar-picker-stack"></div>
+          </div>
+
+          <div class="field-group field-group--full remember-row">
+            <span>Po wysłaniu zgłoszenia domofon oczekuje na akceptację rodziny.</span>
+            <button type="submit" class="submit-btn">Zadzwoń do Krypty</button>
+          </div>
+        </form>
+
+        <form id="formEnter" class="form-grid" style="display: none;" onsubmit="handleEnterSubmit(event)">
+          <div class="field-group">
+            <label class="field-label" for="enterVault">Numer Krypty</label>
+            <input id="enterVault" class="field-input" type="text" placeholder="np. 061" value="061" required />
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="enterLogin">Login (imię)</label>
+            <input
+              id="enterLogin"
+              class="field-input"
+              type="text"
+              list="knownLoginsList"
+              placeholder="Wpisz pierwszą literę..."
+              oninput="prefillFromKnownLogin(this.value)"
+              required
+            />
+          </div>
+
+          <div class="field-group field-group--full">
+            <label class="field-label" for="enterPass">Hasło</label>
+            <input id="enterPass" class="field-input" type="password" placeholder="Twoje hasło" required />
+          </div>
+
+          <div class="field-group field-group--full remember-row">
+            <label class="remember-check">
+              <input id="enterRemember" type="checkbox" checked />
+              <span>Zapamiętaj to urządzenie — przy kolejnym otwarciu wejdź od razu do Krypty</span>
+            </label>
+            <button type="submit" class="submit-btn">Wejdź do Krypty</button>
+          </div>
+        </form>
+
+        <div id="flowFeedback" class="flow-feedback">
+          Wybierz tryb powyżej lub uzupełnij formularz. Po wejściu otworzy się wnętrze Krypty (krypta.html).
+        </div>
+      </div>
+    </section>
+
+    <footer class="app-credit">aplikację wykonał DESIGNER PROJEKTOWANIE i WYKONAWSTWO</footer>
+  </main>
+
+  <script>
+    const SESSION_KEY = 'fs_vault_session_v1';
+    const DEVICE_KEY = 'fs_remembered_device_v1';
+    const KNOWN_LOGINS_KEY = 'fs_known_logins_v1';
+    const NEXT_VAULT_KEY = 'fs_next_vault_number_v1';
+    const PRESENCE_KEY = 'fs_vault_presence_v1';
+
+    const AVATARS_16 = Array.from({ length: 16 }, function (_, idx) {
+      const n = idx + 1;
+      const pad = String(n).padStart(2, '0');
+      return { id: 'AV-' + pad, label: 'AV ' + pad, src: 'assets/avatar_' + n + '.jpg' };
+    });
+
+    let selectedAvatar = { ...AVATARS_16[0], isCustom: false };
+    let currentMode = 'build';
+
+    function formatVaultNumber(num) {
+      return String(num).padStart(3, '0');
+    }
+
+    function getCurrentAssignedVaultNumber() {
+      try {
+        const raw = localStorage.getItem(NEXT_VAULT_KEY);
+        const parsed = raw ? parseInt(raw, 10) : 61;
+        return Number.isFinite(parsed) && parsed >= 1 ? parsed : 61;
+      } catch (e) {
+        return 61;
+      }
+    }
+
+    function setAssignedVaultNumber(num) {
+      try {
+        localStorage.setItem(NEXT_VAULT_KEY, String(num));
+      } catch (e) {}
+      document.getElementById('assignedVaultCode').textContent = formatVaultNumber(num);
+    }
+
+    function nextAssignedVault() {
+      const nextNum = getCurrentAssignedVaultNumber() + 1;
+      setAssignedVaultNumber(nextNum);
+    }
+
+    function loadKnownLogins() {
+      try {
+        const raw = localStorage.getItem(KNOWN_LOGINS_KEY);
+        return raw ? JSON.parse(raw) : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveKnownLogin(entry) {
+      const list = loadKnownLogins().filter(function (item) {
+        return item.login.toLowerCase() !== entry.login.toLowerCase();
+      });
+      list.unshift(entry);
+      try {
+        localStorage.setItem(KNOWN_LOGINS_KEY, JSON.stringify(list.slice(0, 20)));
+      } catch (e) {}
+      renderKnownLoginsDatalist();
+    }
+
+    function renderKnownLoginsDatalist() {
+      const dl = document.getElementById('knownLoginsList');
+      const list = loadKnownLogins();
+      dl.innerHTML = list.map(function (item) {
+        return '<option value="' + item.login + '"></option>';
+      }).join('');
+    }
+
+    function getActiveTypedName() {
+      if (currentMode === 'build') return document.getElementById('buildName').value.trim();
+      if (currentMode === 'call') return document.getElementById('callName').value.trim();
+      return document.getElementById('enterLogin').value.trim();
+    }
+
+    function getAvatarCaptionText() {
+      const typed = getActiveTypedName();
+      return typed ? typed : 'AVATAR';
+    }
+
+    function syncAvatarCaption() {
+      const text = getAvatarCaptionText();
+      document.querySelectorAll('.selected-avatar-label').forEach(function (el) {
+        el.textContent = text;
+      });
+    }
+
+    function prefillFromKnownLogin(val) {
+      syncAvatarCaption();
+      const found = loadKnownLogins().find(function (item) {
+        return item.login.toLowerCase() === val.trim().toLowerCase();
+      });
+      if (found) {
+        if (found.vault) {
+          document.getElementById('enterVault').value = found.vault;
+        }
+        if (found.avatarSrc) {
+          selectedAvatar = {
+            id: found.avatarId || 'SAVED',
+            label: found.avatar || 'AVATAR',
+            src: found.avatarSrc,
+            isCustom: Boolean(found.isCustom)
+          };
+          renderAllAvatarPickers();
+        }
+      }
+    }
+
+    function buildAvatarPickerHTML() {
+      const tiles = AVATARS_16.map(function (av) {
+        const active = !selectedAvatar.isCustom && selectedAvatar.id === av.id;
+        return `
+          <button
+            type="button"
+            class="avatar-tile ${active ? 'is-active' : ''}"
+            onclick="selectPresetAvatar('${av.id}')"
+            title="${av.label}"
+          >
+            <span class="avatar-thumb-wrap">
+              <img class="avatar-thumb-img" src="${av.src}" alt="${av.label}" />
+            </span>
+          </button>
+        `;
+      }).join('');
+
+      const caption = getAvatarCaptionText();
+
+      return `
+        <div class="avatar-grid-rows">${tiles}</div>
+        <label class="full-upload-btn">
+          Wgraj własne zdjęcie
+          <input type="file" accept="image/*" style="display:none;" onchange="handleCustomPhoto(this)" />
+        </label>
+        <div class="selected-avatar-axis">
+          <div class="selected-avatar-card">
+            <span class="avatar-thumb-wrap">
+              <img class="avatar-thumb-img" src="${selectedAvatar.src}" alt="${caption}" />
+            </span>
+            <span class="selected-avatar-label">${caption}</span>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderAllAvatarPickers() {
+      document.getElementById('buildAvatarBox').innerHTML = buildAvatarPickerHTML();
+      document.getElementById('callAvatarBox').innerHTML = buildAvatarPickerHTML();
+    }
+
+    function selectPresetAvatar(id) {
+      const found = AVATARS_16.find(function (a) { return a.id === id; });
+      if (!found) return;
+      selectedAvatar = { ...found, isCustom: false };
+      renderAllAvatarPickers();
+    }
+
+    function handleCustomPhoto(input) {
+      if (!input.files || !input.files[0]) return;
+      const file = input.files[0];
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        selectedAvatar = {
+          id: 'CUSTOM',
+          label: getActiveTypedName() || 'AVATAR',
+          src: e.target.result,
+          isCustom: true
+        };
+        renderAllAvatarPickers();
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function selectFlow(mode, tileEl) {
+      currentMode = mode;
+      document.querySelectorAll('.action-tile').forEach(function (el) {
+        el.classList.remove('is-selected');
+      });
+      if (tileEl) tileEl.classList.add('is-selected');
+
+      document.getElementById('formBuild').style.display = mode === 'build' ? 'grid' : 'none';
+      document.getElementById('formCall').style.display = mode === 'call' ? 'grid' : 'none';
+      document.getElementById('formEnter').style.display = mode === 'enter' ? 'grid' : 'none';
+
+      const titleEl = document.getElementById('flowTitle');
+      const badgeEl = document.getElementById('flowBadge');
+      const msgEl = document.getElementById('bootMsg');
+      const fbEl = document.getElementById('flowFeedback');
+      fbEl.classList.remove('is-waiting');
+
+      if (mode === 'build') {
+        titleEl.textContent = 'PRZYDZIAŁ NOWEJ KRYPTY';
+        badgeEl.textContent = 'TRYB: BUDOWA';
+        msgEl.textContent = 'Przydzielanie kolejnego numeru Krypty oraz rejestracja mieszkańca.';
+        fbEl.textContent = 'Wybierz avatar, podaj imię i hasło.';
+      } else if (mode === 'call') {
+        titleEl.textContent = 'DOMOFON — WYWOŁANIE KRYPTY';
+        badgeEl.textContent = 'TRYB: DZWONIENIE';
+        msgEl.textContent = 'Wybierz numer Krypty, podaj imię, zdjęcie i hasło, aby zadzwonić.';
+        fbEl.textContent = 'Po wysłaniu zgłoszenia domofon oczekuje na akceptację rodziny.';
+      } else {
+        titleEl.textContent = 'WEJŚCIE DO KRYPTY';
+        badgeEl.textContent = 'TRYB: WEJŚCIE';
+        msgEl.textContent = 'Wpisz pierwszą literę loginu, aby podpowiedzieć konto.';
+        const saved = getSavedDevice();
+        if (saved) {
+          document.getElementById('enterLogin').value = saved.login || '';
+          document.getElementById('enterVault').value = saved.vault || '061';
+          fbEl.textContent = 'Ostatnie konto na urządzeniu: "' + saved.login + '" (Krypta ' + saved.vault + ').';
+        } else {
+          fbEl.textContent = 'Podaj numer Krypty, login (imię) i hasło.';
+        }
+      }
+      syncAvatarCaption();
+    }
+
+    function getSavedDevice() {
+      try {
+        const raw = localStorage.getItem(DEVICE_KEY);
+        return raw ? JSON.parse(raw) : null;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function saveDevice(payload) {
+      try {
+        localStorage.setItem(DEVICE_KEY, JSON.stringify(payload));
+      } catch (e) {}
+    }
+
+    function registerVaultArrival(sessionPayload) {
+      try {
+        const raw = localStorage.getItem(PRESENCE_KEY);
+        const map = raw ? JSON.parse(raw) : {};
+        const vKey = String(sessionPayload.vault || '061');
+        const list = Array.isArray(map[vKey]) ? map[vKey] : [];
+        const filtered = list.filter(function (p) {
+          return (p.login || '').toLowerCase() !== (sessionPayload.login || '').toLowerCase();
+        });
+        filtered.unshift({
+          login: sessionPayload.login,
+          avatarSrc: sessionPayload.avatarSrc || 'assets/avatar_1.jpg',
+          enteredAt: Date.now()
+        });
+        map[vKey] = filtered.slice(0, 12);
+        localStorage.setItem(PRESENCE_KEY, JSON.stringify(map));
+      } catch (e) {}
+    }
+
+    function goToVault(sessionPayload) {
+      registerVaultArrival(sessionPayload);
+      try {
+        localStorage.setItem(SESSION_KEY, JSON.stringify(sessionPayload));
+      } catch (e) {}
+      window.location.href = 'krypta.html';
+    }
+
+    function handleBuildSubmit(event) {
+      event.preventDefault();
+      const currentNum = getCurrentAssignedVaultNumber();
+      const vault = formatVaultNumber(currentNum);
+      const login = document.getElementById('buildName').value.trim();
+      const remember = document.getElementById('buildRemember').checked;
+      const record = {
+        login: login,
+        vault: vault,
+        avatarId: selectedAvatar.id,
+        avatar: selectedAvatar.label,
+        avatarSrc: selectedAvatar.src,
+        isCustom: selectedAvatar.isCustom
+      };
+
+      setAssignedVaultNumber(currentNum + 1);
+      saveKnownLogin(record);
+      if (remember) {
+        saveDevice(record);
+      }
+      goToVault({ ...record, remembered: remember });
+    }
+
+    function handleCallSubmit(event) {
+      event.preventDefault();
+      const vault = document.getElementById('callVault').value;
+      const name = document.getElementById('callName').value.trim();
+      saveKnownLogin({
+        login: name,
+        vault: vault,
+        avatarId: selectedAvatar.id,
+        avatar: selectedAvatar.label,
+        avatarSrc: selectedAvatar.src,
+        isCustom: selectedAvatar.isCustom
+      });
+      const fbEl = document.getElementById('flowFeedback');
+      fbEl.classList.add('is-waiting');
+      fbEl.textContent = 'Dzwonisz do Krypty ' + vault + ' jako "' + name + '". Czekaj na potwierdzenie możliwości wejścia.';
+      document.getElementById('bootMsg').textContent = 'Czekaj na potwierdzenie możliwości wejścia do Krypty ' + vault + '...';
+    }
+
+    function handleEnterSubmit(event) {
+      event.preventDefault();
+      const vault = document.getElementById('enterVault').value.trim() || '061';
+      const login = document.getElementById('enterLogin').value.trim();
+      const remember = document.getElementById('enterRemember').checked;
+      const known = loadKnownLogins().find(function (item) {
+        return item.login.toLowerCase() === login.toLowerCase();
+      });
+      const record = {
+        login: login,
+        vault: vault,
+        avatarId: (known && known.avatarId) || selectedAvatar.id,
+        avatar: (known && known.avatar) || selectedAvatar.label,
+        avatarSrc: (known && known.avatarSrc) || selectedAvatar.src,
+        isCustom: Boolean(known && known.isCustom)
+      };
+
+      saveKnownLogin(record);
+      if (remember) {
+        saveDevice(record);
+      }
+      goToVault({ ...record, remembered: remember });
+    }
+
+    setAssignedVaultNumber(getCurrentAssignedVaultNumber());
+    renderKnownLoginsDatalist();
+    renderAllAvatarPickers();
+
+    (function initStartScreen() {
+      const urlParams = new URLSearchParams(window.location.search);
+      const reason = urlParams.get('reason');
+      if (reason === 'idle') {
+        const fbEl = document.getElementById('flowFeedback');
+        fbEl.classList.add('is-waiting');
+        fbEl.textContent = 'Wylogowano automatycznie po 10 minutach nieobecności w Krypcie.';
+        document.getElementById('bootMsg').textContent = 'Sesja wygasła po 10 min bezczynności.';
+        return;
+      }
+      if (urlParams.get('logout') === '1') return;
+      const saved = getSavedDevice();
+      if (saved && saved.login && saved.vault) {
+        goToVault({ ...saved, remembered: true });
+      }
+    })();
+  </script>
+</body>
+</html>
