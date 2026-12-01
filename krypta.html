@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FAMILY-SHELTER — Wnętrze Krypty</title>
+  <style>
+    :root {
+      --bg: #11161c;
+      --surface: #182029;
+      --surface-2: #202b37;
+      --border: #2f3e4e;
+      --border-sub: #354659;
+      --text: #eef3f8;
+      --muted: #9fb0c2;
+      --accent: #ffd400;
+      --accent-soft: rgba(255, 212, 0, 0.14);
+      --ok: #38bdf8;
+      --ok-soft: rgba(56, 189, 248, 0.14);
+      --font-display: 'Futura Condensed ExtraBold', 'Futura Condensed', Futura, 'Arial Narrow', Impact, sans-serif;
+      --font-ui: 'Gill Sans', 'Trebuchet MS', system-ui, -apple-system, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 16px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-ui);
+    }
+
+    .app-wrap {
+      max-width: 1020px;
+      margin: 0 auto;
+    }
+
+    .vault-shell {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      padding: 16px;
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    .vault-topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      background: var(--surface-2);
+      border: 1.5px solid var(--border-sub);
+      border-radius: 12px;
+    }
+
+    .vault-resident-info {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .vault-avatar-frame {
+      width: 48px;
+      height: 56px;
+      border-radius: 10px;
+      border: 2px solid var(--accent);
+      overflow: hidden;
+      background: #e7e1d3;
+      flex-shrink: 0;
+    }
+
+    .vault-avatar-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: 50% 22%;
+      display: block;
+    }
+
+    .vault-title-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .vault-logo {
+      width: 20px;
+      height: 20px;
+      display: block;
+      flex-shrink: 0;
+    }
+
+    .vault-resident-title {
+      font-family: var(--font-display);
+      font-size: 18px;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+      line-height: 1.1;
+    }
+
+    .vault-resident-sub {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .vault-topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .vault-pill {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--ok-soft);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      color: var(--ok);
+    }
+
+    .exit-btn {
+      padding: 7px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border-sub);
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-ui);
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .exit-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .vault-modules-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .module-tile {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 10px;
+      padding: 12px;
+      background: var(--surface-2);
+      border: 1.5px solid var(--border-sub);
+      border-radius: 12px;
+      color: var(--text);
+      font-family: var(--font-ui);
+      cursor: pointer;
+      transition: border-color 0.15s ease, transform 0.15s ease, background 0.15s ease;
+    }
+
+    .module-tile:hover,
+    .module-tile.is-selected {
+      border-color: var(--accent);
+      transform: translateY(-1px);
+    }
+
+    .module-tile.is-selected {
+      background: linear-gradient(180deg, var(--accent-soft) 0%, var(--surface-2) 100%);
+    }
+
+    .tile-header {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      min-height: 48px;
+      width: 100%;
+    }
+
+    .module-title {
+      font-family: var(--font-display);
+      font-size: 17px;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+      line-height: 1.05;
+    }
+
+    .module-sub {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--muted);
+      line-height: 1.25;
+    }
+
+    .module-media {
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      overflow: hidden;
+      background: var(--bg);
+    }
+
+    .module-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: 50% 45%;
+      display: block;
+    }
+
+    .module-status-bar {
+      background: var(--surface-2);
+      border: 1.5px solid var(--border-sub);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 12px;
+      color: var(--text);
+      line-height: 1.4;
+    }
+
+    @media (max-width: 760px) {
+      body {
+        padding: 10px;
+      }
+
+      .vault-shell {
+        padding: 12px;
+        gap: 10px;
+      }
+
+      .vault-modules-grid {
+        grid-template-columns: 1fr;
+        gap: 10px;
+      }
+
+      .tile-header {
+        min-height: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app-wrap">
+    <section class="vault-shell" aria-label="Wnętrze Krypty">
+      <div class="vault-topbar">
+        <div class="vault-resident-info">
+          <div class="vault-avatar-frame">
+            <img id="vaultHeaderAvatar" class="vault-avatar-img" src="assets/avatar_1.jpg" alt="Avatar mieszkańca" />
+          </div>
+          <div>
+            <div class="vault-title-row">
+              <img
+                class="vault-logo"
+                src="assets/logo_vault_tec_3.svg"
+                alt="Logo Krypty"
+                onerror="this.style.display='none'"
+              />
+              <div id="vaultHeaderTitle" class="vault-resident-title">KRYPTA 061 • MIESZKANIEC</div>
+            </div>
+            <div id="vaultHeaderSub" class="vault-resident-sub">Wnętrze Krypty aktywne</div>
+          </div>
+        </div>
+
+        <div class="vault-topbar-actions">
+          <span class="vault-pill">WNĘTRZE KRYPTY</span>
+          <button type="button" class="exit-btn" onclick="exitVault()">Wyjdź z Krypty</button>
+        </div>
+      </div>
+
+      <div id="vaultModulesGrid" class="vault-modules-grid"></div>
+
+      <div id="moduleStatusBar" class="module-status-bar">
+        Jesteś wewnątrz Krypty. Wybierz kafelek z siatki 2×3 albo kliknij „Wyjdź z Krypty”, aby wrócić na ekran wejścia.
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const SESSION_KEY = 'fs_vault_session_v1';
+
+    const VAULT_MODULES_6 = [
+      {
+        id: 'planner',
+        title: 'TERMINARZ / PLANER',
+        sub: 'PLAN RODZINY I ZADANIA DNIA',
+        img: 'assets/planer.jpg'
+      },
+      {
+        id: 'cooking',
+        title: 'GOTOWANIE',
+        sub: 'POSIŁKI I PRZEPISY KRYPTY',
+        img: 'assets/gotuje.jpg'
+      },
+      {
+        id: 'shopping',
+        title: 'ZAKUPY',
+        sub: 'LISTA ZAPASÓW I SPRAWUNKÓW',
+        img: 'assets/zakupy.jpg'
+      },
+      {
+        id: 'notes',
+        title: 'UWAGI',
+        sub: 'NOTATKI I KOMUNIKATY RODZINY',
+        img: 'assets/uwagi.jpg'
+      },
+      {
+        id: 'thermomix',
+        title: 'THERMOMIX',
+        sub: 'TRYBY PRACY I PROGRAMY KUCHENNE',
+        img: 'assets/thermomix.jpg'
+      },
+      {
+        id: 'exit',
+        title: 'WYJDŹ Z KRYPTY',
+        sub: 'POWRÓT DO EKRANU WEJŚCIA',
+        img: 'assets/wychodze_2.jpg'
+      }
+    ];
+
+    function loadSession() {
+      try {
+        const raw = localStorage.getItem(SESSION_KEY);
+        return raw ? JSON.parse(raw) : null;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function exitVault() {
+      try {
+        localStorage.removeItem(SESSION_KEY);
+      } catch (e) {}
+      window.location.href = 'index.html?logout=1';
+    }
+
+    function renderModules() {
+      const grid = document.getElementById('vaultModulesGrid');
+      grid.innerHTML = VAULT_MODULES_6.map(function (mod, idx) {
+        return `
+          <button
+            type="button"
+            class="module-tile ${idx === 0 ? 'is-selected' : ''}"
+            onclick="selectModule('${mod.id}', this)"
+          >
+            <div class="tile-header">
+              <span class="module-title">${mod.title}</span>
+              <span class="module-sub">${mod.sub}</span>
+            </div>
+            <div class="module-media">
+              <img class="module-img" src="${mod.img}" alt="${mod.title}" />
+            </div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectModule(modId, btnEl) {
+      document.querySelectorAll('.module-tile').forEach(function (el) {
+        el.classList.remove('is-selected');
+      });
+      if (btnEl) btnEl.classList.add('is-selected');
+
+      if (modId === 'exit') {
+        exitVault();
+        return;
+      }
+
+      const mod = VAULT_MODULES_6.find(function (m) { return m.id === modId; });
+      if (mod) {
+        document.getElementById('moduleStatusBar').textContent =
+          'Wybrano pokój: ' + mod.title + ' (' + mod.sub.toLowerCase() + '). Osobna logika tego pokoju zostanie podpięta w kolejnym kroku.';
+      }
+    }
+
+    (function initVault() {
+      const session = loadSession();
+      if (!session || !session.login) {
+        window.location.href = 'index.html';
+        return;
+      }
+
+      const vault = session.vault || '061';
+      const login = session.login;
+      const avatarLabel = session.avatar || 'AV 01';
+      const avatarSrc = session.avatarSrc || 'assets/avatar_1.jpg';
+
+      document.getElementById('vaultHeaderAvatar').src = avatarSrc;
+      document.getElementById('vaultHeaderTitle').textContent = 'KRYPTA ' + vault + ' • ' + login.toUpperCase();
+      document.getElementById('vaultHeaderSub').textContent =
+        (session.remembered ? 'Urządzenie zapamiętane' : 'Sesja aktywna') + ' • ' + avatarLabel;
+
+      renderModules();
+    })();
+  </script>
+</body>
+</html>
