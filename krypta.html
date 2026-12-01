@@ -3,22 +3,52 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>FAMILY-SHELTER — Wnętrze Krypty</title>
+  <title>KRYPTA — Wnętrze</title>
   <style>
     :root {
-      --bg: #11161c;
-      --surface: #182029;
-      --surface-2: #202b37;
-      --border: #2f3e4e;
-      --border-sub: #354659;
-      --text: #eef3f8;
-      --muted: #9fb0c2;
-      --accent: #ffd400;
-      --accent-soft: rgba(255, 212, 0, 0.14);
+      --bg: #253a66;
+      --surface: #2f4980;
+      --surface-2: #395796;
+      --border: #5578bf;
+      --border-sub: #4869ab;
+      --text: #f5f8ff;
+      --muted: #c6d6f5;
+      --gear-gold: #f5c418;
+      --gear-blue: #2f4d8a;
+      --accent: #f5c418;
+      --accent-soft: rgba(245, 196, 24, 0.18);
       --danger: #ef4444;
-      --danger-soft: rgba(239, 68, 68, 0.16);
+      --danger-soft: rgba(239, 68, 68, 0.2);
       --font-display: 'Futura Condensed ExtraBold', 'Futura Condensed', Futura, 'Arial Narrow', Impact, sans-serif;
       --font-ui: 'Gill Sans', 'Trebuchet MS', system-ui, -apple-system, sans-serif;
+    }
+
+    body[data-theme="deep-bunker"] {
+      --bg: #15223d;
+      --surface: #1d2e52;
+      --surface-2: #263c69;
+      --border: #3d5c99;
+      --border-sub: #334e82;
+      --text: #f3f7ff;
+      --muted: #b5c7eb;
+      --gear-gold: #ffcf24;
+      --gear-blue: #1e335c;
+      --accent: #ffcf24;
+      --accent-soft: rgba(255, 207, 36, 0.18);
+    }
+
+    body[data-theme="sunlit-vault"] {
+      --bg: #365799;
+      --surface: #4368b3;
+      --surface-2: #5078c7;
+      --border: #7ea1e6;
+      --border-sub: #6b8fd6;
+      --text: #ffffff;
+      --muted: #dce7ff;
+      --gear-gold: #ffd42e;
+      --gear-blue: #3b5fa8;
+      --accent: #ffd42e;
+      --accent-soft: rgba(255, 212, 46, 0.22);
     }
 
     * {
@@ -31,6 +61,7 @@
       background: var(--bg);
       color: var(--text);
       font-family: var(--font-ui);
+      transition: background 0.2s ease, color 0.2s ease;
     }
 
     .app-wrap {
@@ -46,13 +77,50 @@
       background: var(--surface);
       border: 1.5px solid var(--border);
       border-radius: 16px;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+      box-shadow: 0 10px 28px rgba(10, 18, 36, 0.38);
     }
 
-    /* Czołówka Krypty: lewa (krypta.jpeg + obecni), środek (FAMILY-SHELTER nad logo z numerem), prawa (avatar + krótkie imię) */
+    .palette-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 10px;
+      border-radius: 10px;
+      background: rgba(15, 25, 48, 0.35);
+      border: 1px solid var(--border-sub);
+      font-size: 11px;
+    }
+
+    .palette-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .palette-btn {
+      padding: 4px 9px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 10px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .palette-btn.is-active {
+      background: var(--accent);
+      color: #16223b;
+      border-color: var(--accent);
+    }
+
+    /* Czołówka: wspólna wysokość w osi dla Krypty, środka (logo + numer) oraz avatara */
     .vault-header {
+      --header-box: 116px;
       display: grid;
-      grid-template-columns: minmax(140px, 190px) 1fr auto;
+      grid-template-columns: var(--header-box) minmax(0, 1fr) auto;
       align-items: center;
       gap: 12px;
       padding: 12px 14px;
@@ -61,47 +129,56 @@
       border-radius: 12px;
     }
 
-    .vault-left {
+    .side-col {
       display: flex;
       flex-direction: column;
+      align-items: center;
       gap: 6px;
       min-width: 0;
     }
 
-    .vault-scene-box {
-      width: 100%;
-      aspect-ratio: 16 / 9;
-      border-radius: 8px;
-      border: 1px solid var(--border);
+    .vault-square-frame {
+      position: relative;
+      width: var(--header-box);
+      height: var(--header-box);
+      border-radius: 12px;
+      border: 2px solid var(--accent);
       overflow: hidden;
       background: var(--bg);
+      flex-shrink: 0;
     }
 
-    .vault-scene-img {
+    .vault-square-frame img {
       width: 100%;
       height: 100%;
       object-fit: cover;
       display: block;
     }
 
-    .present-family-row {
+    .present-overlay {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      padding: 4px;
       display: flex;
       align-items: center;
-      gap: 5px;
-      flex-wrap: wrap;
+      justify-content: center;
+      gap: 3px;
+      background: linear-gradient(180deg, rgba(16, 26, 48, 0.15) 0%, rgba(16, 26, 48, 0.88) 100%);
     }
 
-    .present-mini-avatar {
-      width: 22px;
-      height: 26px;
-      border-radius: 5px;
-      border: 1px solid var(--border-sub);
+    .present-mini-av {
+      width: 18px;
+      height: 18px;
+      border-radius: 4px;
+      border: 1px solid var(--accent);
       overflow: hidden;
       background: #e7e1d3;
       flex-shrink: 0;
     }
 
-    .present-mini-avatar img {
+    .present-mini-av img {
       width: 100%;
       height: 100%;
       object-fit: cover;
@@ -109,85 +186,49 @@
       display: block;
     }
 
-    .present-label {
-      font-size: 9px;
-      color: var(--muted);
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
+    .right-stats-avatar-row {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 6px;
+      height: var(--header-box);
     }
 
-    .vault-center {
+    .pip-stats {
       display: flex;
       flex-direction: column;
-      align-items: center;
       justify-content: center;
-      text-align: center;
-      gap: 4px;
-      min-width: 0;
-    }
-
-    .vault-overtitle {
-      font-family: var(--font-display);
-      font-size: 16px;
-      font-weight: 900;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      color: var(--text);
-      line-height: 1;
-    }
-
-    .vault-emblem-wrap {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      padding: 4px 10px;
-      border-radius: 999px;
-      background: rgba(17, 22, 28, 0.75);
-      border: 1px solid var(--accent);
-    }
-
-    .vault-logo {
-      width: 24px;
-      height: 24px;
-      display: block;
-      flex-shrink: 0;
-    }
-
-    .vault-number-badge {
-      font-family: var(--font-display);
-      font-size: 18px;
-      font-weight: 900;
-      letter-spacing: 0.1em;
+      gap: 2px;
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
       color: var(--accent);
-      line-height: 1;
-    }
-
-    .vault-right {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 4px;
-      width: 68px;
+      text-align: left;
+      line-height: 1.2;
       flex-shrink: 0;
     }
 
-    .resident-avatar-btn {
-      width: 58px;
-      height: 68px;
+    .pip-stats span {
+      white-space: nowrap;
+    }
+
+    .avatar-square-btn {
+      width: var(--header-box);
+      height: var(--header-box);
       padding: 0;
-      border-radius: 10px;
+      border-radius: 12px;
       border: 2px solid var(--accent);
       overflow: hidden;
       background: #e7e1d3;
       cursor: pointer;
-      display: block;
+      flex-shrink: 0;
     }
 
-    .resident-avatar-btn:hover {
-      border-color: #fff;
+    .avatar-square-btn:hover {
+      border-color: #ffffff;
     }
 
-    .resident-avatar-btn img {
+    .avatar-square-btn img {
       width: 100%;
       height: 100%;
       object-fit: cover;
@@ -195,16 +236,86 @@
       display: block;
     }
 
-    /* Tylko tyle literek, ile zmieści się pod avatarem, małym drukiem */
-    .resident-short-name {
-      width: 100%;
+    .side-caption {
+      width: var(--header-box);
       font-size: 10px;
-      line-height: 1.15;
+      line-height: 1.2;
       color: var(--muted);
       text-align: center;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: clip;
+    }
+
+    .right-caption-wrap {
+      display: flex;
+      justify-content: flex-end;
+      width: 100%;
+    }
+
+    /* Środek czołówki: nigdy nie wyższy niż --header-box */
+    .vault-center {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: var(--header-box);
+      min-width: 0;
+      width: 100%;
+    }
+
+    .gear-emblem {
+      position: relative;
+      height: var(--header-box);
+      max-width: 100%;
+      aspect-ratio: 1 / 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .gear-emblem.is-winged {
+      aspect-ratio: 220 / 120;
+      width: auto;
+    }
+
+    .gear-graphic {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+
+    .gear-graphic--desktop {
+      display: none;
+    }
+
+    @media (min-width: 761px) {
+      .gear-graphic--mobile {
+        display: none;
+      }
+
+      .gear-graphic--desktop {
+        display: block;
+      }
+
+      .gear-emblem {
+        aspect-ratio: 220 / 120;
+      }
+    }
+
+    .gear-number {
+      position: relative;
+      z-index: 2;
+      font-family: var(--font-display);
+      font-size: 30px;
+      font-weight: 900;
+      font-style: italic;
+      letter-spacing: 0.04em;
+      color: var(--gear-blue);
+      line-height: 1;
+      transform: translateY(1px);
     }
 
     .profile-editor {
@@ -245,7 +356,7 @@
       width: 100%;
       padding: 8px 10px;
       border-radius: 8px;
-      border: 1px solid var(--border-sub);
+      border: 1px solid var(--border);
       background: var(--bg);
       color: var(--text);
       font-family: var(--font-ui);
@@ -263,7 +374,7 @@
       border-radius: 8px;
       border: 1px solid var(--accent);
       background: var(--accent);
-      color: #11161c;
+      color: #16223b;
       font-family: var(--font-display);
       font-size: 12px;
       font-weight: 900;
@@ -275,7 +386,7 @@
     .btn-cancel {
       padding: 7px 12px;
       border-radius: 8px;
-      border: 1px solid var(--border-sub);
+      border: 1px solid var(--border);
       background: var(--bg);
       color: var(--text);
       font-size: 11px;
@@ -316,9 +427,8 @@
       background: linear-gradient(180deg, var(--accent-soft) 0%, var(--surface-2) 100%);
     }
 
-    /* Ostrzegawcze wyróżnienie kafelka opuszczania Krypty */
     .module-tile.is-danger {
-      border-color: rgba(239, 68, 68, 0.75);
+      border-color: rgba(239, 68, 68, 0.85);
       background: linear-gradient(180deg, var(--danger-soft) 0%, var(--surface-2) 100%);
     }
 
@@ -328,7 +438,7 @@
     }
 
     .module-tile.is-danger .module-title {
-      color: #fca5a5;
+      color: #fecaca;
     }
 
     .tile-header {
@@ -354,7 +464,6 @@
       overflow: hidden;
     }
 
-    /* Rygor maksymalnie 2 linijek opisu z rezerwą miejsca na drugą linijkę */
     .module-sub {
       font-size: 10px;
       font-weight: 700;
@@ -384,6 +493,48 @@
       height: 100%;
       object-fit: cover;
       object-position: 50% 45%;
+      display: block;
+    }
+
+    .wip-panel {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 12px;
+      padding: 16px;
+      border-radius: 12px;
+      background: var(--surface-2);
+      border: 1.5px solid var(--accent);
+    }
+
+    .wip-panel.is-open {
+      display: flex;
+    }
+
+    .wip-title {
+      font-family: var(--font-display);
+      font-size: 20px;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+
+    .wip-img-box {
+      width: 100%;
+      max-width: 440px;
+      aspect-ratio: 16 / 10;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      overflow: hidden;
+      background: var(--bg);
+    }
+
+    .wip-img-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
       display: block;
     }
 
@@ -418,27 +569,22 @@
       }
 
       .vault-header {
-        grid-template-columns: 96px 1fr 56px;
-        gap: 8px;
-        padding: 10px;
+        --header-box: 74px;
+        grid-template-columns: var(--header-box) minmax(0, 1fr) auto;
+        gap: 6px;
+        padding: 8px;
       }
 
-      .vault-overtitle {
-        font-size: 12px;
-        letter-spacing: 0.08em;
+      .pip-stats {
+        font-size: 8px;
       }
 
-      .vault-number-badge {
-        font-size: 14px;
+      .side-caption {
+        font-size: 9px;
       }
 
-      .vault-right {
-        width: 56px;
-      }
-
-      .resident-avatar-btn {
-        width: 50px;
-        height: 58px;
+      .gear-number {
+        font-size: 20px;
       }
 
       .profile-editor-grid {
@@ -467,40 +613,65 @@
     }
   </style>
 </head>
-<body>
+<body data-theme="vault-blue">
   <main class="app-wrap">
     <section class="vault-shell" aria-label="Wnętrze Krypty">
+      <div class="palette-bar">
+        <span>Test odcieni Krypty i koła zębatego:</span>
+        <div class="palette-buttons">
+          <button type="button" class="palette-btn is-active" data-set-theme="vault-blue" onclick="setTheme('vault-blue', this)">Błękit Krypty</button>
+          <button type="button" class="palette-btn" data-set-theme="deep-bunker" onclick="setTheme('deep-bunker', this)">Głęboki Granat</button>
+          <button type="button" class="palette-btn" data-set-theme="sunlit-vault" onclick="setTheme('sunlit-vault', this)">Jasny Niebieski</button>
+        </div>
+      </div>
+
       <header class="vault-header">
-        <div class="vault-left">
-          <div class="vault-scene-box">
-            <img class="vault-scene-img" src="assets/krypta.jpeg" alt="Krypta" />
+        <div class="side-col">
+          <div class="vault-square-frame">
+            <img src="assets/krypta.jpeg" alt="Krypta" />
+            <div id="presentOverlay" class="present-overlay"></div>
           </div>
-          <div id="presentFamilyRow" class="present-family-row"></div>
+          <span class="side-caption">krypta</span>
         </div>
 
         <div class="vault-center">
-          <span class="vault-overtitle">FAMILY-SHELTER</span>
-          <div class="vault-emblem-wrap">
+          <div class="gear-emblem" aria-label="Numer Krypty">
             <img
-              class="vault-logo"
-              src="assets/logo_vault_tec_3.svg"
-              alt="Logo Krypty"
-              onerror="this.style.display='none'"
+              class="gear-graphic gear-graphic--mobile"
+              src="assets/logo_vault_tec_4.svg"
+              alt=""
+              aria-hidden="true"
             />
-            <span id="vaultNumberBadge" class="vault-number-badge">061</span>
+            <img
+              class="gear-graphic gear-graphic--desktop"
+              src="assets/logo_vault_tec_5.svg"
+              alt=""
+              aria-hidden="true"
+            />
+            <span id="vaultNumberBadge" class="gear-number">061</span>
           </div>
         </div>
 
-        <div class="vault-right">
-          <button
-            type="button"
-            class="resident-avatar-btn"
-            onclick="toggleProfileEditor()"
-            title="Zmień imię lub hasło"
-          >
-            <img id="vaultHeaderAvatar" src="assets/avatar_1.jpg" alt="Avatar mieszkańca" />
-          </button>
-          <span id="residentShortName" class="resident-short-name">mieszkaniec</span>
+        <div class="side-col">
+          <div class="right-stats-avatar-row">
+            <div class="pip-stats" aria-label="Statystyki mieszkańca">
+              <span>K: 7</span>
+              <span>S: 6</span>
+              <span>Z: 8</span>
+              <span>E: 5</span>
+            </div>
+            <button
+              type="button"
+              class="avatar-square-btn"
+              onclick="toggleProfileEditor()"
+              title="Zmień imię lub hasło"
+            >
+              <img id="vaultHeaderAvatar" src="assets/avatar_1.jpg" alt="Avatar mieszkańca" />
+            </button>
+          </div>
+          <div class="right-caption-wrap">
+            <span id="residentShortName" class="side-caption">mieszkaniec</span>
+          </div>
         </div>
       </header>
 
@@ -524,10 +695,18 @@
         </div>
       </div>
 
+      <div id="wipPanel" class="wip-panel">
+        <div id="wipTitle" class="wip-title">PRACUJEMY NAD TYM POKOJEM</div>
+        <div class="wip-img-box">
+          <img src="assets/prace_techniczne.jpeg" alt="Prace techniczne w Krypcie" />
+        </div>
+        <button type="button" class="btn-cancel" onclick="closeWipPanel()">Wróć do wyboru pokojów</button>
+      </div>
+
       <div id="vaultModulesGrid" class="vault-modules-grid"></div>
 
       <div id="moduleStatusBar" class="module-status-bar">
-        <span id="moduleStatusText">Jesteś wewnątrz Krypty. Wybierz kafelek z siatki 2×3.</span>
+        <span id="moduleStatusText">Jesteś wewnątrz Krypty. Wybierz kafelek z siatki.</span>
         <span class="idle-hint">Auto-wylogowanie po 10 min nieobecności</span>
       </div>
     </section>
@@ -536,6 +715,7 @@
   <script>
     const SESSION_KEY = 'fs_vault_session_v1';
     const DEVICE_KEY = 'fs_remembered_device_v1';
+    const THEME_KEY = 'fs_vault_theme_v1';
     const IDLE_LIMIT_MS = 10 * 60 * 1000;
 
     const VAULT_MODULES_6 = [
@@ -560,7 +740,7 @@
       {
         id: 'notes',
         title: 'UWAGI',
-        sub: 'NOTATKI I KOMUNIKATY RODZINY',
+        sub: 'NOTATKI I KOMUNIKATY',
         img: 'assets/uwagi.jpg'
       },
       {
@@ -580,6 +760,22 @@
 
     let currentSession = null;
     let idleTimer = null;
+
+    function setTheme(themeName, btnEl) {
+      document.body.setAttribute('data-theme', themeName);
+      document.querySelectorAll('.palette-btn').forEach(function (b) {
+        b.classList.remove('is-active');
+      });
+      if (btnEl) {
+        btnEl.classList.add('is-active');
+      } else {
+        const match = document.querySelector('.palette-btn[data-set-theme="' + themeName + '"]');
+        if (match) match.classList.add('is-active');
+      }
+      try {
+        localStorage.setItem(THEME_KEY, themeName);
+      } catch (e) {}
+    }
 
     function loadSession() {
       try {
@@ -621,23 +817,21 @@
       resetIdleTimer();
     }
 
-    function renderPresentFamily(activeLogin, activeAvatarSrc) {
-      const row = document.getElementById('presentFamilyRow');
-      const sampleMembers = [
+    function renderPresentOverlay(activeLogin, activeAvatarSrc) {
+      const overlay = document.getElementById('presentOverlay');
+      const members = [
         { name: activeLogin || 'ty', src: activeAvatarSrc || 'assets/avatar_1.jpg' },
         { name: 'domownik', src: 'assets/avatar_2.jpg' },
         { name: 'domownik', src: 'assets/avatar_4.jpg' }
       ];
 
-      const avatarsHtml = sampleMembers.map(function (m) {
+      overlay.innerHTML = members.map(function (m) {
         return `
-          <span class="present-mini-avatar" title="${m.name}">
+          <span class="present-mini-av" title="${m.name}">
             <img src="${m.src}" alt="${m.name}" />
           </span>
         `;
       }).join('');
-
-      row.innerHTML = avatarsHtml + '<span class="present-label">w krypcie</span>';
     }
 
     function renderHeaderFromSession() {
@@ -649,7 +843,7 @@
       document.getElementById('vaultHeaderAvatar').src = avatarSrc;
       document.getElementById('residentShortName').textContent = login;
       document.getElementById('editResidentName').value = currentSession.login || '';
-      renderPresentFamily(currentSession.login, avatarSrc);
+      renderPresentOverlay(currentSession.login, avatarSrc);
     }
 
     function toggleProfileEditor(forceState) {
@@ -688,15 +882,18 @@
         'Zaktualizowano profil mieszkańca: ' + (currentSession.login || '') + '.';
     }
 
+    function closeWipPanel() {
+      document.getElementById('wipPanel').classList.remove('is-open');
+    }
+
     function renderModules() {
       const grid = document.getElementById('vaultModulesGrid');
-      grid.innerHTML = VAULT_MODULES_6.map(function (mod, idx) {
+      grid.innerHTML = VAULT_MODULES_6.map(function (mod) {
         const dangerClass = mod.danger ? ' is-danger' : '';
-        const selectedClass = idx === 0 && !mod.danger ? ' is-selected' : '';
         return `
           <button
             type="button"
-            class="module-tile${dangerClass}${selectedClass}"
+            class="module-tile${dangerClass}"
             onclick="selectModule('${mod.id}', this)"
           >
             <div class="tile-header">
@@ -724,12 +921,19 @@
 
       const mod = VAULT_MODULES_6.find(function (m) { return m.id === modId; });
       if (mod) {
+        document.getElementById('wipTitle').textContent = 'PRACUJEMY NAD POKOJEM: ' + mod.title;
+        document.getElementById('wipPanel').classList.add('is-open');
         document.getElementById('moduleStatusText').textContent =
-          'Wybrano pokój: ' + mod.title + ' (' + mod.sub.toLowerCase() + '). Podpinamy w kolejnym kroku.';
+          'Trwają prace nad modułem "' + mod.title + '" — docelowa podstrona pojawi się w kolejnym etapie.';
       }
     }
 
     (function initVault() {
+      try {
+        const savedTheme = localStorage.getItem(THEME_KEY);
+        if (savedTheme) setTheme(savedTheme);
+      } catch (e) {}
+
       const session = loadSession();
       if (!session || !session.login) {
         window.location.href = 'index.html';
