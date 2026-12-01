@@ -394,10 +394,11 @@
       border: 1px solid var(--border-sub);
     }
 
+    /* 16 avatarów: na komputerze małe w 2 rzędach po 8; na telefonie w 2 rzędach */
     .avatar-grid-rows {
       display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 8px;
+      grid-template-columns: repeat(8, minmax(0, 1fr));
+      gap: 6px;
     }
 
     .avatar-tile,
@@ -405,14 +406,14 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 4px;
-      padding: 5px;
+      gap: 3px;
+      padding: 4px;
       border-radius: 8px;
       border: 1.5px solid var(--border-sub);
       background: var(--bg);
       color: var(--muted);
       font-family: var(--font-ui);
-      font-size: 10px;
+      font-size: 9px;
       font-weight: 700;
     }
 
@@ -432,7 +433,7 @@
 
     .avatar-thumb-wrap {
       width: 100%;
-      aspect-ratio: 4 / 5;
+      aspect-ratio: 1 / 1;
       border-radius: 6px;
       overflow: hidden;
       background: #e7e1d3;
@@ -473,8 +474,7 @@
     }
 
     .selected-avatar-card {
-      width: calc((100% - 24px) / 4);
-      min-width: 72px;
+      width: 84px;
       border-color: var(--accent);
       color: var(--accent);
       background: var(--accent-soft);
@@ -550,6 +550,11 @@
         grid-template-columns: repeat(4, minmax(0, 1fr));
         gap: 8px;
       }
+
+      .avatar-grid-rows {
+        grid-template-columns: repeat(8, minmax(0, 1fr));
+        gap: 5px;
+      }
     }
 
     @media (max-width: 760px) and (orientation: portrait) {
@@ -594,12 +599,10 @@
         grid-template-columns: 1fr;
       }
 
+      /* Na telefonie 16 avatarów w 2 rzędach po 8 */
       .avatar-grid-rows {
-        gap: 6px;
-      }
-
-      .selected-avatar-card {
-        width: calc((100% - 18px) / 4);
+        grid-template-columns: repeat(8, minmax(0, 1fr));
+        gap: 4px;
       }
 
       .flow-feedback {
@@ -831,19 +834,15 @@
     const DEVICE_KEY = 'fs_remembered_device_v1';
     const KNOWN_LOGINS_KEY = 'fs_known_logins_v1';
     const NEXT_VAULT_KEY = 'fs_next_vault_number_v1';
+    const PRESENCE_KEY = 'fs_vault_presence_v1';
 
-    const AVATARS_8 = [
-      { id: 'AV-01', label: 'AV 01', src: 'assets/avatar_1.jpg' },
-      { id: 'AV-02', label: 'AV 02', src: 'assets/avatar_2.jpg' },
-      { id: 'AV-03', label: 'AV 03', src: 'assets/avatar_3.jpg' },
-      { id: 'AV-04', label: 'AV 04', src: 'assets/avatar_4.jpg' },
-      { id: 'AV-05', label: 'AV 05', src: 'assets/avatar_5.jpg' },
-      { id: 'AV-06', label: 'AV 06', src: 'assets/avatar_6.jpg' },
-      { id: 'AV-07', label: 'AV 07', src: 'assets/avatar_7.jpg' },
-      { id: 'AV-08', label: 'AV 08', src: 'assets/avatar_8.jpg' }
-    ];
+    const AVATARS_16 = Array.from({ length: 16 }, function (_, idx) {
+      const n = idx + 1;
+      const pad = String(n).padStart(2, '0');
+      return { id: 'AV-' + pad, label: 'AV ' + pad, src: 'assets/avatar_' + n + '.jpg' };
+    });
 
-    let selectedAvatar = { ...AVATARS_8[0], isCustom: false };
+    let selectedAvatar = { ...AVATARS_16[0], isCustom: false };
     let currentMode = 'build';
 
     function formatVaultNumber(num) {
@@ -940,7 +939,7 @@
     }
 
     function buildAvatarPickerHTML() {
-      const tiles = AVATARS_8.map(function (av) {
+      const tiles = AVATARS_16.map(function (av) {
         const active = !selectedAvatar.isCustom && selectedAvatar.id === av.id;
         return `
           <button
@@ -981,7 +980,7 @@
     }
 
     function selectPresetAvatar(id) {
-      const found = AVATARS_8.find(function (a) { return a.id === id; });
+      const found = AVATARS_16.find(function (a) { return a.id === id; });
       if (!found) return;
       selectedAvatar = { ...found, isCustom: false };
       renderAllAvatarPickers();
@@ -1061,7 +1060,27 @@
       } catch (e) {}
     }
 
+    function registerVaultArrival(sessionPayload) {
+      try {
+        const raw = localStorage.getItem(PRESENCE_KEY);
+        const map = raw ? JSON.parse(raw) : {};
+        const vKey = String(sessionPayload.vault || '061');
+        const list = Array.isArray(map[vKey]) ? map[vKey] : [];
+        const filtered = list.filter(function (p) {
+          return (p.login || '').toLowerCase() !== (sessionPayload.login || '').toLowerCase();
+        });
+        filtered.unshift({
+          login: sessionPayload.login,
+          avatarSrc: sessionPayload.avatarSrc || 'assets/avatar_1.jpg',
+          enteredAt: Date.now()
+        });
+        map[vKey] = filtered.slice(0, 12);
+        localStorage.setItem(PRESENCE_KEY, JSON.stringify(map));
+      } catch (e) {}
+    }
+
     function goToVault(sessionPayload) {
+      registerVaultArrival(sessionPayload);
       try {
         localStorage.setItem(SESSION_KEY, JSON.stringify(sessionPayload));
       } catch (e) {}
