@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>FAMILY-SHELTER — Planer / Kalendarz prac</title>
+  <title>FAMILY-SHELTER — PRACOPLANER / ŻARŁOPLAN</title>
   <style>
     :root {
       --bg: #111c33;
@@ -18,6 +18,8 @@
       --accent: #f5c418;
       --accent-soft: rgba(245, 196, 24, 0.18);
       --accent-ink: #111c33;
+      --ok-green: #22c55e;
+      --ok-green-soft: rgba(34, 197, 94, 0.22);
       --hour-even: #16233f;
       --hour-odd: #1e3054;
       --c-sprzatanie: rgba(34, 197, 94, 0.28);
@@ -31,9 +33,7 @@
       --font-ui: 'Gill Sans', 'Trebuchet MS', system-ui, -apple-system, sans-serif;
     }
 
-    * {
-      box-sizing: border-box;
-    }
+    * { box-sizing: border-box; }
 
     body {
       margin: 0;
@@ -44,23 +44,41 @@
     }
 
     .app-wrap {
-      max-width: 1120px;
+      max-width: 920px;
       margin: 0 auto;
     }
 
     .planner-shell {
+      position: relative;
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 12px;
       padding: 16px;
       background: var(--surface);
       border: 1.5px solid var(--border);
       border-radius: 16px;
       box-shadow: 0 14px 32px rgba(5, 10, 20, 0.65);
+      overflow: hidden;
+    }
+
+    /* Delikatne tło z ujęcia Krypty pod warstwą roboczą */
+    .planner-shell::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: url('assets/krypta_srodek.jpg') center / cover no-repeat;
+      opacity: 0.08;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .planner-shell > * {
+      position: relative;
+      z-index: 1;
     }
 
     .planner-header {
-      --header-box: 96px;
+      --header-box: 92px;
       display: grid;
       grid-template-columns: var(--header-box) minmax(0, 1fr) var(--header-box);
       align-items: center;
@@ -72,6 +90,13 @@
       box-shadow: var(--tile-shadow);
     }
 
+    .header-slot {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
     .header-box {
       width: var(--header-box);
       height: var(--header-box);
@@ -80,7 +105,10 @@
       overflow: hidden;
       background: var(--tile-bg);
       box-shadow: var(--tile-shadow);
-      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
     }
 
     .header-box img {
@@ -94,28 +122,53 @@
       object-position: 50% 22%;
     }
 
+    .gear-badge-num {
+      position: relative;
+      z-index: 2;
+      font-family: var(--font-display);
+      font-size: 26px;
+      font-weight: 900;
+      font-style: italic;
+      color: #2f4d8a;
+      background: rgba(245, 196, 24, 0.92);
+      padding: 2px 8px;
+      border-radius: 8px;
+    }
+
+    .slot-caption {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+    }
+
     .header-center {
       display: flex;
       flex-direction: column;
       align-items: center;
       text-align: center;
-      gap: 6px;
+      gap: 5px;
       min-width: 0;
     }
 
-    .page-title {
+    .mode-heading {
       font-family: var(--font-display);
-      font-size: 20px;
+      font-size: 22px;
       font-weight: 900;
       letter-spacing: 0.1em;
       text-transform: uppercase;
       color: var(--accent);
-      line-height: 1.1;
+      line-height: 1.05;
     }
 
-    .day-subtitle {
+    .day-label-top {
       font-family: var(--font-display);
-      font-size: 14px;
+      font-size: 13px;
       font-weight: 900;
       letter-spacing: 0.06em;
       text-transform: uppercase;
@@ -131,7 +184,7 @@
     }
 
     .mini-btn {
-      padding: 6px 10px;
+      padding: 5px 9px;
       border-radius: 8px;
       border: 1px solid var(--border);
       background: var(--tile-bg);
@@ -159,99 +212,197 @@
       text-transform: uppercase;
     }
 
-    .cal-strip {
+    /* Przerywnik z członkami Krypty: wyznacza kolejność i kolory kolumn */
+    .members-strip {
       position: relative;
-      height: 82px;
       border-radius: 12px;
-      overflow: hidden;
       border: 1.5px solid var(--border-sub);
+      overflow: hidden;
       box-shadow: var(--tile-shadow);
+      background: var(--panel-bg);
     }
 
-    .cal-strip img {
+    .members-strip-bg {
+      position: absolute;
+      inset: 0;
       width: 100%;
       height: 100%;
       object-fit: cover;
-      object-position: 50% 45%;
-      display: block;
-      filter: brightness(0.5);
+      object-position: 50% 35%;
+      transform: scale(1.12);
+      filter: brightness(0.35) saturate(1.15);
+      pointer-events: none;
     }
 
-    .cal-strip-bar {
-      position: absolute;
-      inset: 0;
-      padding: 10px 14px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      background: linear-gradient(90deg, rgba(17, 28, 51, 0.88) 0%, rgba(17, 28, 51, 0.45) 50%, rgba(17, 28, 51, 0.88) 100%);
-    }
-
-    .cal-strip-text {
-      font-size: 11px;
-      color: var(--muted);
-      line-height: 1.35;
-    }
-
-    /* Arkusz godzinowy jak w Excelu: brak zaokrągleń w rzędach, podział co 1h */
-    .excel-panel {
-      background: var(--panel-bg);
-      border: 1.5px solid var(--border-sub);
-      border-radius: 12px;
-      padding: 14px;
-      box-shadow: var(--tile-shadow);
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .range-toolbar {
+    .members-strip-inner {
+      position: relative;
+      z-index: 1;
+      padding: 8px 10px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      font-size: 11px;
-      color: var(--muted);
+      background: rgba(17, 28, 51, 0.58);
     }
 
-    .excel-grid {
+    .member-cards {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .member-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 8px;
+      border-radius: 8px;
+      background: rgba(17, 28, 51, 0.85);
+      border: 2px solid var(--m-color, var(--border));
+      color: var(--text);
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .member-chip.is-selected {
+      background: var(--m-color, var(--accent));
+      color: #111c33;
+      box-shadow: 0 0 0 2px #ffffff inset;
+    }
+
+    .member-chip img {
+      width: 22px;
+      height: 22px;
+      border-radius: 5px;
+      object-fit: cover;
+      object-position: 50% 22%;
+      display: block;
+    }
+
+    .section-caption-under {
+      font-family: var(--font-display);
+      font-size: 12px;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    /* Panel siatki godzin (PRACOPLANER) */
+    .grid-panel {
+      background: rgba(30, 49, 89, 0.94);
+      border: 1.5px solid var(--border-sub);
+      border-radius: 12px;
+      padding: 12px;
+      box-shadow: var(--tile-shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .excel-table {
       border: 1px solid var(--border);
       border-radius: 0;
       overflow: hidden;
     }
 
-    .hour-row {
+    /* Wiersz godziny: w kolumnie godziny przyciski + i - ponad 08:00 oraz poniżej 22:00 */
+    .hour-edge-row {
       display: grid;
-      grid-template-columns: 74px minmax(0, 1fr) 168px;
-      align-items: stretch;
-      min-height: 38px;
+      grid-template-columns: 82px minmax(0, 1fr);
+      align-items: center;
+      background: rgba(17, 28, 51, 0.72);
       border-bottom: 1px solid var(--border-sub);
       border-radius: 0;
-      cursor: pointer;
     }
 
-    .hour-row:last-child {
+    .hour-edge-row--bottom {
       border-bottom: none;
+      border-top: 1px solid var(--border-sub);
     }
 
-    .hour-row--even { background: var(--hour-even); }
-    .hour-row--odd  { background: var(--hour-odd); }
+    .pm-pair {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      border-right: 1px solid var(--border-sub);
+      height: 26px;
+    }
 
-    .hour-row.act-sprzatanie { background: var(--c-sprzatanie); }
-    .hour-row.act-zmywarka   { background: var(--c-zmywarka); }
-    .hour-row.act-okna       { background: var(--c-okna); }
-    .hour-row.act-smieci     { background: var(--c-smieci); }
-    .hour-row.act-impreza    { background: var(--c-impreza); }
-    .hour-row.act-praca      { background: var(--c-praca); }
+    .pm-btn {
+      border: none;
+      background: rgba(59, 95, 158, 0.55);
+      color: var(--accent);
+      font-family: var(--font-display);
+      font-size: 13px;
+      font-weight: 900;
+      cursor: pointer;
+      padding: 0;
+      border-radius: 0;
+    }
 
-    .hour-cell {
+    .pm-btn:first-child {
+      border-right: 1px solid var(--border-sub);
+    }
+
+    .pm-btn:hover {
+      background: var(--accent);
+      color: var(--accent-ink);
+    }
+
+    .edge-hint-cell {
+      padding: 0 8px;
+      font-size: 10px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .matrix-head-row {
+      display: grid;
+      border-bottom: 1px solid var(--border);
+      background: rgba(10, 18, 36, 0.55);
+      border-radius: 0;
+    }
+
+    .matrix-head-cell {
+      padding: 5px 4px;
+      font-family: var(--font-display);
+      font-size: 11px;
+      font-weight: 900;
+      text-transform: uppercase;
+      text-align: center;
+      border-right: 1px solid var(--border-sub);
+      border-bottom: 3px solid var(--m-color, var(--border));
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      border-radius: 0;
+    }
+
+    .matrix-head-cell:last-child { border-right: none; }
+
+    .matrix-hour-row {
+      display: grid;
+      border-bottom: 1px solid var(--border-sub);
+      min-height: 36px;
+      border-radius: 0;
+    }
+
+    .matrix-hour-row:last-child { border-bottom: none; }
+    .matrix-hour-row--even { background: var(--hour-even); }
+    .matrix-hour-row--odd  { background: var(--hour-odd); }
+
+    .matrix-time-cell {
       display: flex;
       align-items: center;
       justify-content: center;
       font-family: var(--font-display);
-      font-size: 13px;
+      font-size: 12px;
       font-weight: 900;
       color: var(--accent);
       border-right: 1px solid var(--border-sub);
@@ -259,274 +410,281 @@
       border-radius: 0;
     }
 
-    .activity-cell {
-      padding: 4px 10px;
+    .matrix-slot-cell {
       display: flex;
       align-items: center;
-      gap: 8px;
-      font-size: 12px;
-      min-width: 0;
+      justify-content: center;
+      border-right: 1px solid var(--border-sub);
+      border-left: 2px solid transparent;
+      cursor: pointer;
+      padding: 2px;
       border-radius: 0;
+      min-height: 36px;
     }
 
-    .activity-thumb {
-      width: 26px;
-      height: 26px;
+    .matrix-slot-cell:last-child { border-right: none; }
+
+    .matrix-slot-cell.act-sprzatanie { background: var(--c-sprzatanie); }
+    .matrix-slot-cell.act-zmywarka   { background: var(--c-zmywarka); }
+    .matrix-slot-cell.act-okna       { background: var(--c-okna); }
+    .matrix-slot-cell.act-smieci     { background: var(--c-smieci); }
+    .matrix-slot-cell.act-impreza    { background: var(--c-impreza); }
+    .matrix-slot-cell.act-praca      { background: var(--c-praca); }
+
+    /* W komórkach siatki same ikony lub małe obrazki — bez żadnych opisów */
+    .slot-icon-only {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      font-size: 15px;
+      line-height: 1;
+    }
+
+    .slot-mini-img {
+      width: 24px;
+      height: 24px;
       object-fit: cover;
-      border: 1px solid rgba(255, 255, 255, 0.35);
-      flex-shrink: 0;
+      border: 1px solid rgba(255, 255, 255, 0.45);
       border-radius: 0;
+      display: block;
     }
 
-    .activity-label {
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .time-markers-cell {
-      padding: 4px 8px;
-      border-left: 1px solid var(--border-sub);
-      display: flex;
-      align-items: center;
-      justify-content: flex-end;
-      gap: 4px;
-      font-size: 10px;
-      border-radius: 0;
-      white-space: nowrap;
-    }
-
-    .marker-tag {
-      padding: 2px 6px;
-      font-weight: 700;
-      background: rgba(17, 28, 51, 0.78);
-      color: var(--accent);
-      border: 1px solid rgba(245, 196, 24, 0.45);
-      border-radius: 0;
-    }
-
-    .menu-panel {
+    /* Panel ŻARŁOPLANU */
+    .zarlo-panel {
       display: none;
       flex-direction: column;
       gap: 8px;
-      padding: 14px;
+      padding: 12px;
       border-radius: 12px;
-      background: var(--panel-bg);
+      background: rgba(30, 49, 89, 0.94);
       border: 1.5px solid var(--border-sub);
       box-shadow: var(--tile-shadow);
     }
 
-    .menu-panel.is-open {
-      display: flex;
+    .zarlo-panel.is-open { display: flex; }
+
+    .zarlo-table {
+      border: 1px solid var(--border);
+      border-radius: 0;
+      overflow: hidden;
     }
 
-    .menu-row {
+    .zarlo-row {
+      display: grid;
+      border-bottom: 1px solid var(--border-sub);
+      border-radius: 0;
+      min-height: 40px;
+    }
+
+    .zarlo-row:last-child { border-bottom: none; }
+    .zarlo-row--even { background: var(--hour-even); }
+    .zarlo-row--odd  { background: var(--hour-odd); }
+
+    .zarlo-role-cell {
+      display: flex;
+      align-items: center;
+      padding: 5px 8px;
+      font-family: var(--font-display);
+      font-size: 11px;
+      font-weight: 900;
+      text-transform: uppercase;
+      color: var(--accent);
+      border-right: 1px solid var(--border-sub);
+      border-radius: 0;
+    }
+
+    .zarlo-dish-cell {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      padding: 9px 12px;
-      background: var(--tile-bg);
-      border: 1px solid var(--border-sub);
-      border-radius: 8px;
+      gap: 6px;
+      padding: 5px 8px;
       font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      border-right: 1px solid var(--border-sub);
+      border-radius: 0;
     }
 
-    .days-bar {
+    .zarlo-dish-cell:hover {
+      background: rgba(245, 196, 24, 0.14);
+    }
+
+    .zarlo-vote-cell {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 4px;
+      border-right: 1px solid var(--border-sub);
+      cursor: pointer;
+      border-radius: 0;
+      font-size: 15px;
+    }
+
+    .zarlo-vote-cell:last-child { border-right: none; }
+
+    /* Pasek dni tygodnia: zawsze na szerokość */
+    .days-row-bar {
       display: grid;
       grid-template-columns: repeat(7, minmax(0, 1fr));
-      gap: 8px;
+      gap: 6px;
     }
 
-    .day-btn {
-      padding: 8px 6px;
-      border-radius: 10px;
-      border: 1.5px solid var(--border);
+    .day-pill {
+      padding: 7px 2px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
       background: var(--tile-bg);
       color: var(--text);
       font-family: var(--font-display);
-      font-size: 13px;
+      font-size: 12px;
       font-weight: 900;
-      letter-spacing: 0.05em;
       text-transform: uppercase;
       cursor: pointer;
       box-shadow: var(--tile-shadow);
     }
 
-    .day-btn.is-active {
+    .day-pill.is-active {
       background: var(--accent);
       color: var(--accent-ink);
       border-color: var(--accent);
     }
 
-    /* 4 kafelki na dole w proporcjach z reszty projektu */
-    .bottom-tiles-grid {
+    /* Kafelki na dole: zielony kafelek cofnięcia/wyjścia + PRACOPLANER + ŻARŁOPLAN */
+    .bottom-nav-grid {
       display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 12px;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
     }
 
-    .nav-tile,
-    .dead-tile {
+    .nav-card {
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: space-between;
       text-align: center;
-      gap: 10px;
-      padding: 11px;
-      background: var(--tile-bg);
-      border: 1.5px solid var(--border);
+      gap: 8px;
+      padding: 10px;
       border-radius: 12px;
+      border: 1.5px solid var(--border);
+      background: var(--tile-bg);
       color: var(--text);
-      font-family: var(--font-ui);
-      box-shadow: var(--tile-shadow);
-      height: 100%;
-    }
-
-    .nav-tile {
       cursor: pointer;
-      transition: border-color 0.15s ease, transform 0.15s ease, background 0.15s ease;
+      box-shadow: var(--tile-shadow);
     }
 
-    .nav-tile:hover,
-    .nav-tile.is-active {
-      background: var(--tile-bg-hover);
+    .nav-card:hover,
+    .nav-card.is-active {
       border-color: var(--accent);
-      transform: translateY(-2px);
+      background: var(--tile-bg-hover);
+      transform: translateY(-1px);
     }
 
-    .dead-tile {
-      background: #283c63;
-      border-style: dashed;
-      border-color: #466196;
-      opacity: 0.72;
-      cursor: default;
+    .nav-card--green {
+      background: linear-gradient(180deg, var(--ok-green-soft) 0%, #24473d 100%);
+      border-color: var(--ok-green);
     }
 
-    .dead-tile .tile-img {
-      filter: grayscale(0.45) brightness(0.76) saturate(0.75);
+    .nav-card--green .nav-card-title {
+      color: #86efac;
     }
 
-    .tile-title {
+    .nav-card-title {
       font-family: var(--font-display);
       font-size: 14px;
       font-weight: 900;
       letter-spacing: 0.06em;
       text-transform: uppercase;
       color: var(--accent);
-      line-height: 1.1;
     }
 
-    .tile-sub {
-      font-size: 9px;
-      font-weight: 700;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
-      color: var(--muted);
-      line-height: 1.25;
-    }
-
-    .tile-media {
+    .nav-card-media {
       width: 100%;
       aspect-ratio: 16 / 10;
-      border-radius: 10px;
-      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 8px;
       overflow: hidden;
       background: var(--bg);
     }
 
-    .tile-img {
+    .nav-card-media img {
       width: 100%;
       height: 100%;
       object-fit: cover;
-      object-position: 50% 45%;
       display: block;
     }
 
+    /* Modal edycji / podglądu */
     .modal-backdrop {
       display: none;
       position: fixed;
       inset: 0;
       background: rgba(6, 11, 22, 0.78);
       z-index: 60;
-      padding: 16px;
+      padding: 14px;
       align-items: center;
       justify-content: center;
     }
 
-    .modal-backdrop.is-open {
-      display: flex;
-    }
+    .modal-backdrop.is-open { display: flex; }
 
-    .modal-card {
+    .modal-box {
       width: 100%;
-      max-width: 440px;
+      max-width: 430px;
       background: var(--surface);
       border: 1.5px solid var(--accent);
       border-radius: 14px;
-      padding: 16px;
+      padding: 14px;
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 9px;
     }
 
-    .dropdown-tiles {
-      display: none;
+    .choices-list {
+      display: flex;
       flex-direction: column;
-      gap: 5px;
-      max-height: 210px;
+      gap: 4px;
+      max-height: 185px;
       overflow-y: auto;
-      padding: 6px;
+      padding: 4px;
       background: var(--bg);
       border: 1px solid var(--border);
-      border-radius: 8px;
     }
 
-    .dropdown-tiles.is-open {
-      display: flex;
-    }
-
-    .choice-tile {
+    .choice-btn {
       display: flex;
       align-items: center;
       gap: 8px;
-      padding: 6px 8px;
+      padding: 5px 7px;
       background: var(--tile-bg);
       border: 1px solid var(--border-sub);
-      border-radius: 6px;
       color: var(--text);
-      font-size: 12px;
+      font-size: 11px;
       font-weight: 700;
       text-align: left;
       cursor: pointer;
     }
 
-    .choice-tile.is-picked,
-    .choice-tile:hover {
+    .choice-btn.is-picked, .choice-btn:hover {
       border-color: var(--accent);
-      background: var(--tile-bg-hover);
       color: var(--accent);
     }
 
-    .choice-tile img {
-      width: 30px;
-      height: 30px;
+    .choice-btn img {
+      width: 28px;
+      height: 28px;
       object-fit: cover;
-      border-radius: 4px;
-      border: 1px solid var(--accent);
       flex-shrink: 0;
     }
 
-    .field-input,
-    .field-select {
+    .field-input, .field-select {
       width: 100%;
-      padding: 8px 10px;
-      border-radius: 8px;
+      padding: 7px 9px;
+      border-radius: 7px;
       border: 1px solid var(--border-sub);
       background: var(--bg);
       color: var(--text);
-      font-family: var(--font-ui);
       font-size: 12px;
     }
 
@@ -534,7 +692,6 @@
       margin-top: 12px;
       text-align: center;
       font-size: 10px;
-      letter-spacing: 0.05em;
       color: rgba(200, 216, 248, 0.52);
     }
 
@@ -542,159 +699,147 @@
       body { padding: 10px; }
       .planner-shell { padding: 12px; gap: 10px; }
       .planner-header {
-        --header-box: 74px;
+        --header-box: 72px;
         grid-template-columns: var(--header-box) minmax(0, 1fr) var(--header-box);
         gap: 8px;
         padding: 10px;
       }
-      .page-title { font-size: 16px; }
-      .hour-row { grid-template-columns: 58px minmax(0, 1fr) 108px; }
-      .days-bar { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
-      .bottom-tiles-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+      .mode-heading { font-size: 17px; }
+      .hour-edge-row { grid-template-columns: 68px minmax(0, 1fr); }
+      .pm-pair { height: 24px; }
+      .days-row-bar { gap: 3px; }
+      .day-pill { font-size: 11px; padding: 6px 1px; }
+      .bottom-nav-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+      .nav-card { padding: 7px; }
+      .nav-card-title { font-size: 11px; }
     }
   </style>
 </head>
 <body>
   <main class="app-wrap">
-    <section class="planner-shell" aria-label="Planer i kalendarz prac">
+    <section class="planner-shell" aria-label="PRACOPLANER i ŻARŁOPLAN">
       <header class="planner-header">
-        <div class="header-box">
-          <img src="assets/kalendarzyk.jpg" alt="Kalendarz Krypty" />
+        <div class="header-slot">
+          <div class="header-box">
+            <img src="assets/logo_vault_tec_4.svg" alt="" onerror="this.style.display='none'" />
+            <span id="vaultNumBadge" class="gear-badge-num">061</span>
+          </div>
+          <span class="slot-caption">KRYPTA</span>
         </div>
 
         <div class="header-center">
-          <div class="page-title">KALENDARZ PRAC</div>
-          <div id="dayHeading" class="day-subtitle">PONIEDZIAŁEK • 08:00–22:00</div>
+          <div id="topModeTitle" class="mode-heading">PRACOPLANER</div>
+          <div id="topDayTitle" class="day-label-top">PONIEDZIAŁEK</div>
           <div class="mini-pills-row">
             <button id="roleAdminBtn" type="button" class="mini-btn is-active" onclick="setRole('admin')">Gospodarz</button>
             <button id="roleMemberBtn" type="button" class="mini-btn" onclick="setRole('member')">Domownik</button>
           </div>
         </div>
 
-        <div class="header-box header-box--avatar">
-          <img id="planerAvatarImg" src="assets/avatar_1.jpg" alt="Avatar mieszkańca" />
+        <div class="header-slot">
+          <div class="header-box header-box--avatar">
+            <img id="residentAvatarImg" src="assets/avatar_1.jpg" alt="Avatar" />
+          </div>
+          <span id="residentNameCaption" class="slot-caption">MIESZKANIEC</span>
         </div>
       </header>
 
-      <div class="cal-strip">
-        <img src="assets/kalendarzyk.jpg" alt="Planowanie dnia" />
-        <div class="cal-strip-bar">
-          <span class="cal-strip-text">Kliknij godzinę, wpisz np. <strong>12</strong> (dopisze <strong>12:00</strong>) lub <strong>09:45</strong>–<strong>12:15</strong> i wybierz kafelek czynności.</span>
-          <div style="display:flex;gap:6px;">
+      <section class="members-strip" aria-label="Wybór członka Krypty">
+        <img class="members-strip-bg" src="assets/pracoplaner.jpg" alt="" />
+        <div class="members-strip-inner">
+          <div id="memberCardsBox" class="member-cards"></div>
+          <div style="display:flex;gap:4px;">
             <button type="button" class="mini-btn" onclick="stepDay(-1)">←</button>
             <button type="button" class="mini-btn" onclick="stepDay(1)">→</button>
           </div>
         </div>
-      </div>
-
-      <section id="calendarPanel" class="excel-panel">
-        <div class="range-toolbar">
-          <span id="rangeInfo">Godziny: 08:00–22:00</span>
-          <div style="display:flex;gap:6px;flex-wrap:wrap;">
-            <button type="button" class="mini-btn" onclick="expandStart()">↑ + Wcześniej</button>
-            <button type="button" class="mini-btn" onclick="shrinkStart()">↓ Cofnij górę</button>
-            <button type="button" class="mini-btn" onclick="expandEnd()">↓ + Później</button>
-            <button type="button" class="mini-btn" onclick="shrinkEnd()">↑ Cofnij dół</button>
-          </div>
-        </div>
-
-        <div id="excelGrid" class="excel-grid"></div>
       </section>
 
-      <section id="menuPanel" class="menu-panel">
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
-          <strong style="color:var(--accent);font-family:var(--font-display);letter-spacing:0.06em;">MENU / POSIŁKI DNIA</strong>
-          <button type="button" class="mini-btn" onclick="switchView('calendar')">Wróć do kalendarza prac</button>
-        </div>
-        <div class="menu-row"><span>1. Śniadanie</span><span>Owsianka</span></div>
-        <div class="menu-row"><span>2. II śniadanie</span><span>Kanapka</span></div>
-        <div class="menu-row"><span>3. Zupa</span><span>Zupa dnia</span></div>
-        <div class="menu-row"><span>4. Obiad</span><span>Danie główne (chłodzenie dzień wcześniej)</span></div>
-        <div class="menu-row"><span>5. Podwieczorek</span><span>Owoc / przekąska</span></div>
-        <div class="menu-row"><span>6. Kolacja</span><span>Kolacja</span></div>
+      <div id="sectionUnderCaption" class="section-caption-under">KALENDARZ</div>
+
+      <section id="pracoplanerPanel" class="grid-panel">
+        <div id="excelMatrix" class="excel-table"></div>
       </section>
 
-      <div id="daysBar" class="days-bar"></div>
+      <section id="zarloplanPanel" class="zarlo-panel">
+        <div id="zarloTable" class="zarlo-table"></div>
+      </section>
 
-      <nav class="bottom-tiles-grid" aria-label="Nawigacja planera">
-        <button type="button" class="nav-tile" onclick="window.location.href='krypta.html'">
-          <div class="tile-title">WYJŚCIE DO KRYPTY</div>
-          <div class="tile-sub">POWRÓT DO GŁÓWNEGO HOLU</div>
-          <div class="tile-media">
-            <img class="tile-img" src="assets/krypta.jpeg" alt="Wyjście do Krypty" />
-          </div>
+      <div id="daysRowBar" class="days-row-bar"></div>
+
+      <nav class="bottom-nav-grid" aria-label="Przełączanie widoków i powrót">
+        <button type="button" class="nav-card nav-card--green" onclick="window.location.href='krypta.html'">
+          <span class="nav-card-title">POWRÓT DO KRYPTY</span>
+          <span class="nav-card-media">
+            <img src="assets/krypta_srodek.jpg" alt="Powrót do Krypty" />
+          </span>
         </button>
 
-        <button id="btnViewMenu" type="button" class="nav-tile" onclick="switchView('menu')">
-          <div class="tile-title">MENU</div>
-          <div class="tile-sub">PRZEŁĄCZ NA WIDOK MENU</div>
-          <div class="tile-media">
-            <img class="tile-img" src="assets/gotuje.jpg" alt="Menu" />
-          </div>
+        <button id="tilePracoplaner" type="button" class="nav-card is-active" onclick="switchMode('pracoplaner')">
+          <span class="nav-card-title">PRACOPLANER</span>
+          <span class="nav-card-media">
+            <img src="assets/pracoplaner_2.jpg" alt="PRACOPLANER" />
+          </span>
         </button>
 
-        <button id="btnViewCalendar" type="button" class="nav-tile is-active" onclick="switchView('calendar')">
-          <div class="tile-title">KALENDARZ PRAC</div>
-          <div class="tile-sub">ZADANIA I GODZINY DNIA</div>
-          <div class="tile-media">
-            <img class="tile-img" src="assets/planer.jpg" alt="Kalendarz prac" />
-          </div>
+        <button id="tileZarloplan" type="button" class="nav-card" onclick="switchMode('zarloplan')">
+          <span class="nav-card-title">ŻARŁOPLAN</span>
+          <span class="nav-card-media">
+            <img src="assets/zarloplan_2.jpg" alt="ŻARŁOPLAN" />
+          </span>
         </button>
-
-        <div class="dead-tile" aria-hidden="true">
-          <div class="tile-title">ŚLEPA ULICZKA</div>
-          <div class="tile-sub">BRAK PRZEJŚCIA</div>
-          <div class="tile-media">
-            <img class="tile-img" src="assets/slepa_uliczka_2.jpg" alt="" />
-          </div>
-        </div>
       </nav>
     </section>
 
     <footer class="app-credit">aplikację wykonał DESIGNER PROJEKTOWANIE i WYKONAWSTWO</footer>
   </main>
 
-  <div id="blockModal" class="modal-backdrop" onclick="if(event.target===this)closeModal()">
-    <div class="modal-card">
-      <div id="modalTitle" class="page-title" style="font-size:17px;">USTAW ZAKRES CZASU</div>
+  <div id="workModal" class="modal-backdrop" onclick="if(event.target===this)closeWorkModal()">
+    <div class="modal-box">
+      <div id="workModalTitle" class="mode-heading" style="font-size:17px;">PRZYPISZ CZYNNOŚĆ</div>
 
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
         <div>
           <label style="font-size:10px;color:var(--muted);">Od (np. 12 lub 09:45)</label>
-          <input id="startTimeInp" class="field-input" type="text" placeholder="09:45" onblur="autoColonHour(this)" />
+          <input id="wStart" class="field-input" type="text" placeholder="12:00" onblur="fillColonHour(this)" />
         </div>
         <div>
           <label style="font-size:10px;color:var(--muted);">Do (np. 14 lub 12:15)</label>
-          <input id="endTimeInp" class="field-input" type="text" placeholder="12:15" onblur="autoColonHour(this)" />
+          <input id="wEnd" class="field-input" type="text" placeholder="13:00" onblur="fillColonHour(this)" />
         </div>
       </div>
 
-      <button type="button" class="mini-btn" style="display:flex;justify-content:space-between;width:100%;" onclick="toggleChoices()">
-        <span id="pickedChoiceText">🧹 Sprzątanie / odkurzanie</span>
-        <span>▼ Czynności</span>
-      </button>
+      <select id="wMember" class="field-select"></select>
 
-      <div id="choicesBox" class="dropdown-tiles is-open"></div>
-
-      <select id="personSel" class="field-select">
-        <option value="Córka">Córka</option>
-        <option value="Syn">Syn</option>
-        <option value="Żona">Żona</option>
-      </select>
-
-      <input id="noteInp" class="field-input" type="text" placeholder="Opcjonalny dopisek (np. urodziny Poli)" />
+      <div id="wChoices" class="choices-list"></div>
 
       <div style="display:flex;gap:6px;flex-wrap:wrap;">
-        <button type="button" class="mini-btn mini-btn--accent" onclick="saveBlock()">Zapisz</button>
-        <button type="button" class="mini-btn" onclick="markDone()">✓ Wykonano</button>
-        <button type="button" class="mini-btn" onclick="deleteBlock()">Usuń</button>
-        <button type="button" class="mini-btn" onclick="closeModal()">Zamknij</button>
+        <button type="button" class="mini-btn mini-btn--accent" onclick="saveWorkSlot()">Zapisz</button>
+        <button type="button" class="mini-btn" onclick="toggleWorkDone()">✓ Wykonano</button>
+        <button type="button" class="mini-btn" onclick="deleteWorkSlot()">Usuń</button>
+        <button type="button" class="mini-btn" onclick="closeWorkModal()">Zamknij</button>
       </div>
+    </div>
+  </div>
+
+  <div id="infoModal" class="modal-backdrop" onclick="if(event.target===this)closeInfoModal()">
+    <div class="modal-box">
+      <div id="infoModalTitle" class="mode-heading" style="font-size:17px;">SZCZEGÓŁY</div>
+      <div id="infoModalBody" style="font-size:12px;line-height:1.45;color:var(--text);"></div>
+      <div id="infoModalVisual" style="display:flex;align-items:center;gap:8px;"></div>
+      <button type="button" class="mini-btn mini-btn--accent" onclick="closeInfoModal()">Zamknij</button>
     </div>
   </div>
 
   <script>
     const SESSION_KEY = 'fs_vault_session_v1';
+
+    const MEMBERS = [
+      { id: 'corka', name: 'Córka', color: '#f472b6', avatar: 'assets/avatar_2.jpg' },
+      { id: 'syn',   name: 'Syn',   color: '#38bdf8', avatar: 'assets/avatar_3.jpg' },
+      { id: 'zona',  name: 'Żona',  color: '#facc15', avatar: 'assets/avatar_1.jpg' }
+    ];
+
     const DAYS = [
       { key: 'pon', short: 'Pon', full: 'Poniedziałek' },
       { key: 'wt',  short: 'Wt',  full: 'Wtorek' },
@@ -705,55 +850,58 @@
       { key: 'nd',  short: 'Nd',  full: 'Niedziela' }
     ];
 
-    const ADMIN_CHOICES = [
+    const WORK_TYPES = [
       { id: 'sprzatanie', icon: '🧹', label: 'Sprzątanie / odkurzanie', img: 'assets/odkurzanie.jpg', cls: 'act-sprzatanie' },
-      { id: 'zmywarka',   icon: '🍽️', label: 'Zmywarka', img: 'assets/zmywarka.jpg', cls: 'act-zmywarka' },
+      { id: 'zmywarka',   icon: '🍽️', label: 'Zmywarka', img: 'assets/zmywarka_3.jpg', cls: 'act-zmywarka' },
       { id: 'okna',       icon: '🪟', label: 'Mycie okien', img: 'assets/mycie_okien_2.jpg', cls: 'act-okna' },
       { id: 'smieci',     icon: '🗑️', label: 'Śmieci', img: 'assets/smieci.jpg', cls: 'act-smieci' },
-      { id: 'impreza',    icon: '🎉', label: 'Wydarzenie / impreza', img: 'assets/impreza.jpg', cls: 'act-impreza' }
+      { id: 'impreza',    icon: '🎉', label: 'Wydarzenie / impreza', img: 'assets/impreza_3.jpg', cls: 'act-impreza' },
+      { id: 'praca',      icon: '💼', label: 'Praca / zajęte', img: 'assets/kalendarzyk_3.jpg', cls: 'act-praca' }
     ];
 
-    const MEMBER_CHOICES = [
-      { id: 'praca',   icon: '💼', label: 'Praca / zajęte', img: 'assets/kalendarzyk.jpg', cls: 'act-praca' },
-      { id: 'impreza', icon: '🎉', label: 'Wydarzenie / impreza', img: 'assets/impreza.jpg', cls: 'act-impreza' }
+    const MEAL_COURSES = [
+      { key: 'sniadanie',   role: 'Śniadanie',   dish: 'Owsianka z owocami', desc: 'Szybkie ciepłe śniadanie na start dnia.' },
+      { key: 'ii_sniadanie',role: 'II śniadanie',dish: 'Kanapki / twarożek', desc: 'Drugi posiłek w ciągu dnia.' },
+      { key: 'zupa',        role: 'Zupa',        dish: 'Krem warzywny', desc: 'Ciepła zupa przygotowana w Krypcie.' },
+      { key: 'obiad',       role: 'Obiad',       dish: 'Danie główne', desc: 'Główny posiłek dnia (opcja chłodzenia dzień wcześniej).' },
+      { key: 'podwieczorek',role: 'Podwieczorek',dish: 'Jogurt / przekąska', desc: 'Lekka przekąska po południu.' },
+      { key: 'kolacja',     role: 'Kolacja',     dish: 'Kolacja na ciepło/zimno', desc: 'Wieczorny posiłek.' }
     ];
 
+    const REACTIONS = ['🍽️', '👍', '👎'];
+
+    let activeMode = 'pracoplaner';
+    let role = 'admin';
+    let dayIdx = 0;
     let startHour = 8;
     let endHour = 22;
-    let dayIdx = 0;
-    let role = 'admin';
-    let selectedChoice = ADMIN_CHOICES[0];
-    let editingId = null;
+    let selectedMemberId = MEMBERS[0].id;
+    let pickedWork = WORK_TYPES[0];
+    let editingSlot = null;
 
-    let dayBlocks = {
+    let slotsByDay = {
       pon: [
-        {
-          id: 'b_init',
-          start: '09:45',
-          end: '12:15',
-          icon: '🧹',
-          img: 'assets/odkurzanie.jpg',
-          cls: 'act-sprzatanie',
-          label: 'Córka • Sprzątanie / odkurzanie',
-          person: 'Córka',
-          doneAt: ''
-        }
+        { id: 's1', memberId: 'corka', start: '09:45', end: '12:15', workId: 'sprzatanie', doneAt: '' },
+        { id: 's2', memberId: 'syn',   start: '16:00', end: '17:00', workId: 'zmywarka',   doneAt: '' }
       ],
       wt: [], sr: [], czw: [], pt: [], sob: [], nd: []
     };
 
-    function autoColonHour(inp) {
+    let mealVotesByDay = {
+      pon: { sniadanie: { corka: 0, syn: 1, zona: 0 }, obiad: { corka: 0, syn: 0, zona: 1 } },
+      wt: {}, sr: {}, czw: {}, pt: {}, sob: {}, nd: {}
+    };
+
+    function fillColonHour(inp) {
       const v = (inp.value || '').trim();
       if (/^\d{1,2}$/.test(v)) {
         const h = parseInt(v, 10);
-        if (h >= 0 && h <= 24) {
-          inp.value = String(h).padStart(2, '0') + ':00';
-        }
+        if (h >= 0 && h <= 24) inp.value = String(h).padStart(2, '0') + ':00';
       }
     }
 
-    function parseMinutes(val) {
-      const m = /^(\d{1,2}):(\d{2})$/.exec((val || '').trim());
+    function parseHm(v) {
+      const m = /^(\d{1,2}):(\d{2})$/.exec((v || '').trim());
       if (!m) return null;
       const h = parseInt(m[1], 10);
       const min = parseInt(m[2], 10);
@@ -772,201 +920,304 @@
       renderAll();
     }
 
-    function expandStart() { if (startHour > 0) { startHour--; renderAll(); } }
-    function shrinkStart() { if (startHour < 8) { startHour++; renderAll(); } }
-    function expandEnd()   { if (endHour < 24) { endHour++; renderAll(); } }
-    function shrinkEnd()   { if (endHour > 22) { endHour--; renderAll(); } }
+    function plusTop()   { if (startHour > 0)  { startHour--; renderAll(); } }
+    function minusTop()  { if (startHour < 8)  { startHour++; renderAll(); } }
+    function plusBot()   { if (endHour < 24)   { endHour++;   renderAll(); } }
+    function minusBot()  { if (endHour > 22)   { endHour--;   renderAll(); } }
 
-    function switchView(mode) {
-      const isMenu = mode === 'menu';
-      document.getElementById('calendarPanel').style.display = isMenu ? 'none' : 'flex';
-      document.getElementById('menuPanel').classList.toggle('is-open', isMenu);
-      document.getElementById('btnViewMenu').classList.toggle('is-active', isMenu);
-      document.getElementById('btnViewCalendar').classList.toggle('is-active', !isMenu);
+    function switchMode(mode) {
+      activeMode = mode;
+      const isZarlo = mode === 'zarloplan';
+      document.getElementById('topModeTitle').textContent = isZarlo ? 'ŻARŁOPLAN' : 'PRACOPLANER';
+      document.getElementById('sectionUnderCaption').textContent = isZarlo ? 'ŻARŁOPLAN' : 'KALENDARZ';
+      document.getElementById('pracoplanerPanel').style.display = isZarlo ? 'none' : 'flex';
+      document.getElementById('zarloplanPanel').classList.toggle('is-open', isZarlo);
+      document.getElementById('tilePracoplaner').classList.toggle('is-active', !isZarlo);
+      document.getElementById('tileZarloplan').classList.toggle('is-active', isZarlo);
+      renderAll();
     }
 
-    function toggleChoices() {
-      document.getElementById('choicesBox').classList.toggle('is-open');
+    function renderMembersStrip() {
+      const box = document.getElementById('memberCardsBox');
+      box.innerHTML = MEMBERS.map(function (m) {
+        const sel = m.id === selectedMemberId ? ' is-selected' : '';
+        return (
+          '<button type="button" class="member-chip' + sel + '" style="--m-color:' + m.color + '" onclick="selectedMemberId=\'' + m.id + '\';renderAll();">' +
+            '<img src="' + m.avatar + '" alt="' + m.name + '" />' +
+            '<span>' + m.name + '</span>' +
+          '</button>'
+        );
+      }).join('');
     }
 
-    function openModal(hourNum, existing) {
-      editingId = existing ? existing.id : null;
+    function renderDaysBar() {
+      document.getElementById('daysRowBar').innerHTML = DAYS.map(function (d, i) {
+        return '<button type="button" class="day-pill ' + (i === dayIdx ? 'is-active' : '') + '" onclick="dayIdx=' + i + ';renderAll();">' + d.short + '</button>';
+      }).join('');
+    }
+
+    function renderPracoplanerMatrix() {
+      const d = DAYS[dayIdx];
+      document.getElementById('topDayTitle').textContent = d.full.toUpperCase();
+
+      const colTemplate = '76px repeat(' + MEMBERS.length + ', minmax(0, 1fr))';
+      const daySlots = (slotsByDay[d.key] || []).map(function (s) {
+        return {
+          ...s,
+          sMin: parseHm(s.start),
+          eMin: parseHm(s.end)
+        };
+      });
+
+      const topBar =
+        '<div class="hour-edge-row">' +
+          '<div class="pm-pair">' +
+            '<button type="button" class="pm-btn" onclick="plusTop()" title="Dodaj godzinę w górę">+</button>' +
+            '<button type="button" class="pm-btn" onclick="minusTop()" title="Cofnij godzinę z góry">-</button>' +
+          '</div>' +
+          '<div class="edge-hint-cell">Zakres: ' + String(startHour).padStart(2, '0') + ':00 – ' + String(endHour).padStart(2, '0') + ':00</div>' +
+        '</div>';
+
+      const headCells =
+        '<div class="matrix-head-row" style="grid-template-columns:' + colTemplate + '">' +
+          '<div class="matrix-head-cell" style="--m-color:var(--accent);">GODZ.</div>' +
+          MEMBERS.map(function (m) {
+            return '<div class="matrix-head-cell" style="--m-color:' + m.color + ';color:' + m.color + ';">' + m.name + '</div>';
+          }).join('') +
+        '</div>';
+
+      const rows = [];
+      for (let h = startHour; h <= endHour; h++) {
+        const rStart = h * 60;
+        const rEnd = (h + 1) * 60;
+        const parity = (h % 2 === 0) ? 'matrix-hour-row--even' : 'matrix-hour-row--odd';
+        const hStr = String(h).padStart(2, '0') + ':00';
+
+        const memberCells = MEMBERS.map(function (m) {
+          const hit = daySlots.find(function (s) {
+            return s.memberId === m.id && s.sMin !== null && s.eMin !== null && s.sMin < rEnd && s.eMin > rStart;
+          });
+
+          if (!hit) {
+            return (
+              '<div class="matrix-slot-cell" style="border-left-color:' + m.color + ';" onclick="openWorkModal(' + h + ', \'' + m.id + '\', null)"></div>'
+            );
+          }
+
+          const wt = WORK_TYPES.find(function (w) { return w.id === hit.workId; }) || WORK_TYPES[0];
+          const safeSlot = JSON.stringify({ ...hit, hourClicked: hStr }).replace(/"/g, '&quot;');
+
+          return (
+            '<div class="matrix-slot-cell ' + wt.cls + '" style="border-left-color:' + m.color + ';" onclick="openWorkModal(' + h + ', \'' + m.id + '\', ' + safeSlot + ')">' +
+              '<span class="slot-icon-only">' +
+                '<img class="slot-mini-img" src="' + wt.img + '" alt="" />' +
+                '<span>' + wt.icon + (hit.doneAt ? '✓' : '') + '</span>' +
+              '</span>' +
+            '</div>'
+          );
+        }).join('');
+
+        rows.push(
+          '<div class="matrix-hour-row ' + parity + '" style="grid-template-columns:' + colTemplate + '">' +
+            '<div class="matrix-time-cell">' + hStr + '</div>' +
+            memberCells +
+          '</div>'
+        );
+      }
+
+      const botBar =
+        '<div class="hour-edge-row hour-edge-row--bottom">' +
+          '<div class="pm-pair">' +
+            '<button type="button" class="pm-btn" onclick="plusBot()" title="Dodaj godzinę w dół">+</button>' +
+            '<button type="button" class="pm-btn" onclick="minusBot()" title="Cofnij godzinę z dołu">-</button>' +
+          '</div>' +
+          '<div class="edge-hint-cell">Kliknij kwadracik pod osobą, aby przypisać czynność lub podejrzeć szczegóły</div>' +
+        '</div>';
+
+      document.getElementById('excelMatrix').innerHTML = topBar + headCells + rows.join('') + botBar;
+    }
+
+    function renderZarloplan() {
+      const d = DAYS[dayIdx];
+      document.getElementById('topDayTitle').textContent = d.full.toUpperCase();
+      if (!mealVotesByDay[d.key]) mealVotesByDay[d.key] = {};
+
+      const colTemplate = '112px minmax(0, 1.3fr) repeat(' + MEMBERS.length + ', minmax(0, 0.8fr))';
+      const head =
+        '<div class="matrix-head-row" style="grid-template-columns:' + colTemplate + '">' +
+          '<div class="matrix-head-cell" style="--m-color:var(--accent);">POSILEK</div>' +
+          '<div class="matrix-head-cell" style="--m-color:var(--accent);">NAZWA</div>' +
+          MEMBERS.map(function (m) {
+            return '<div class="matrix-head-cell" style="--m-color:' + m.color + ';color:' + m.color + ';">' + m.name + '</div>';
+          }).join('') +
+        '</div>';
+
+      const body = MEAL_COURSES.map(function (c, idx) {
+        const parity = (idx % 2 === 0) ? 'zarlo-row--even' : 'zarlo-row--odd';
+        const courseVotes = mealVotesByDay[d.key][c.key] || {};
+
+        const memberCols = MEMBERS.map(function (m) {
+          const vIdx = typeof courseVotes[m.id] === 'number' ? courseVotes[m.id] : 0;
+          const icon = REACTIONS[vIdx % REACTIONS.length];
+          return (
+            '<div class="zarlo-vote-cell" style="border-left:2px solid ' + m.color + ';" onclick="cycleMealVote(\'' + c.key + '\', \'' + m.id + '\')">' +
+              '<span>' + icon + '</span>' +
+            '</div>'
+          );
+        }).join('');
+
+        return (
+          '<div class="zarlo-row ' + parity + '" style="grid-template-columns:' + colTemplate + '">' +
+            '<div class="zarlo-role-cell">' + c.role + '</div>' +
+            '<div class="zarlo-dish-cell" onclick="showDishInfo(\'' + c.key + '\')">' +
+              '<span>' + c.dish + '</span>' +
+              '<span style="color:var(--accent);font-size:11px;">i</span>' +
+            '</div>' +
+            memberCols +
+          '</div>'
+        );
+      }).join('');
+
+      document.getElementById('zarloTable').innerHTML = head + body;
+    }
+
+    function cycleMealVote(courseKey, memberId) {
+      const dKey = DAYS[dayIdx].key;
+      if (!mealVotesByDay[dKey]) mealVotesByDay[dKey] = {};
+      if (!mealVotesByDay[dKey][courseKey]) mealVotesByDay[dKey][courseKey] = {};
+      const cur = typeof mealVotesByDay[dKey][courseKey][memberId] === 'number' ? mealVotesByDay[dKey][courseKey][memberId] : 0;
+      mealVotesByDay[dKey][courseKey][memberId] = (cur + 1) % REACTIONS.length;
+      renderZarloplan();
+    }
+
+    function showDishInfo(courseKey) {
+      const c = MEAL_COURSES.find(function (x) { return x.key === courseKey; });
+      if (!c) return;
+      document.getElementById('infoModalTitle').textContent = c.role.toUpperCase() + ' • ' + c.dish.toUpperCase();
+      document.getElementById('infoModalBody').textContent = c.desc;
+      document.getElementById('infoModalVisual').innerHTML =
+        '<img src="assets/zarloplan.jpg" alt="" style="width:74px;height:74px;object-fit:cover;border-radius:8px;border:1px solid var(--accent);" />' +
+        '<span style="font-size:11px;color:var(--muted);">Kliknij kafelek osoby obok, aby przełączyć: 🍽️ / 👍 / 👎</span>';
+      document.getElementById('infoModal').classList.add('is-open');
+    }
+
+    function closeInfoModal() {
+      document.getElementById('infoModal').classList.remove('is-open');
+    }
+
+    function openWorkModal(hourNum, memberId, existing) {
+      editingSlot = existing ? existing.id : null;
       const hPad = String(hourNum).padStart(2, '0');
       const nextPad = String(Math.min(24, hourNum + 1)).padStart(2, '0');
 
-      document.getElementById('modalTitle').textContent = DAYS[dayIdx].full.toUpperCase() + ' • ZAKRES';
-      document.getElementById('startTimeInp').value = existing ? existing.start : (hPad + ':00');
-      document.getElementById('endTimeInp').value = existing ? existing.end : (nextPad + ':00');
-      document.getElementById('personSel').value = existing ? existing.person : 'Córka';
-      document.getElementById('noteInp').value = '';
+      document.getElementById('workModalTitle').textContent = DAYS[dayIdx].full.toUpperCase() + ' • ' + hPad + ':00';
+      document.getElementById('wStart').value = existing ? existing.start : (hPad + ':00');
+      document.getElementById('wEnd').value = existing ? existing.end : (nextPad + ':00');
 
-      const pool = role === 'admin' ? ADMIN_CHOICES : MEMBER_CHOICES;
-      selectedChoice = pool[0];
-      document.getElementById('pickedChoiceText').textContent = selectedChoice.icon + ' ' + selectedChoice.label;
+      const sel = document.getElementById('wMember');
+      sel.innerHTML = MEMBERS.map(function (m) {
+        return '<option value="' + m.id + '">' + m.name + '</option>';
+      }).join('');
+      sel.value = existing ? existing.memberId : (memberId || selectedMemberId);
 
-      document.getElementById('choicesBox').innerHTML = pool.map(function (c, i) {
+      pickedWork = existing
+        ? (WORK_TYPES.find(function (w) { return w.id === existing.workId; }) || WORK_TYPES[0])
+        : WORK_TYPES[0];
+
+      document.getElementById('wChoices').innerHTML = WORK_TYPES.map(function (w) {
+        const act = w.id === pickedWork.id ? ' is-picked' : '';
         return (
-          '<button type="button" class="choice-tile ' + (i === 0 ? 'is-picked' : '') + '" onclick="pickChoice(\'' + c.id + '\', this)">' +
-            '<img src="' + c.img + '" alt="' + c.label + '" />' +
-            '<span>' + c.icon + ' ' + c.label + '</span>' +
+          '<button type="button" class="choice-btn' + act + '" onclick="pickWorkType(\'' + w.id + '\', this)">' +
+            '<img src="' + w.img + '" alt="" />' +
+            '<span>' + w.icon + ' ' + w.label + '</span>' +
           '</button>'
         );
       }).join('');
 
-      document.getElementById('blockModal').classList.add('is-open');
+      document.getElementById('workModal').classList.add('is-open');
     }
 
-    function pickChoice(id, el) {
-      const pool = role === 'admin' ? ADMIN_CHOICES : MEMBER_CHOICES;
-      const found = pool.find(function (x) { return x.id === id; });
+    function pickWorkType(id, el) {
+      const found = WORK_TYPES.find(function (w) { return w.id === id; });
       if (!found) return;
-      selectedChoice = found;
-      document.getElementById('pickedChoiceText').textContent = found.icon + ' ' + found.label;
-      document.querySelectorAll('.choice-tile').forEach(function (b) { b.classList.remove('is-picked'); });
+      pickedWork = found;
+      document.querySelectorAll('.choice-btn').forEach(function (b) { b.classList.remove('is-picked'); });
       if (el) el.classList.add('is-picked');
     }
 
-    function closeModal() {
-      editingId = null;
-      document.getElementById('blockModal').classList.remove('is-open');
+    function closeWorkModal() {
+      editingSlot = null;
+      document.getElementById('workModal').classList.remove('is-open');
     }
 
-    function saveBlock() {
-      autoColonHour(document.getElementById('startTimeInp'));
-      autoColonHour(document.getElementById('endTimeInp'));
-      const sStr = document.getElementById('startTimeInp').value.trim();
-      const eStr = document.getElementById('endTimeInp').value.trim();
-      const sMin = parseMinutes(sStr);
-      const eMin = parseMinutes(eStr);
+    function saveWorkSlot() {
+      fillColonHour(document.getElementById('wStart'));
+      fillColonHour(document.getElementById('wEnd'));
+      const sStr = document.getElementById('wStart').value.trim();
+      const eStr = document.getElementById('wEnd').value.trim();
+      const sMin = parseHm(sStr);
+      const eMin = parseHm(eStr);
       if (sMin === null || eMin === null || eMin <= sMin) {
-        alert('Podaj poprawny zakres (np. 09:45 do 12:15 lub 12 do 14).');
+        alert('Podaj poprawny zakres (np. 12 lub 09:45 do 12:15).');
         return;
       }
 
-      const key = DAYS[dayIdx].key;
-      if (!dayBlocks[key]) dayBlocks[key] = [];
-      const person = document.getElementById('personSel').value;
-      const note = document.getElementById('noteInp').value.trim();
+      const dKey = DAYS[dayIdx].key;
+      if (!slotsByDay[dKey]) slotsByDay[dKey] = [];
+      const mId = document.getElementById('wMember').value;
 
       const obj = {
-        id: editingId || ('blk_' + Date.now()),
+        id: editingSlot || ('sl_' + Date.now()),
+        memberId: mId,
         start: sStr,
         end: eStr,
-        sMin: sMin,
-        eMin: eMin,
-        icon: selectedChoice.icon,
-        img: selectedChoice.img,
-        cls: selectedChoice.cls,
-        label: note || (person + ' • ' + selectedChoice.label),
-        person: person,
+        workId: pickedWork.id,
         doneAt: ''
       };
 
-      dayBlocks[key] = dayBlocks[key].filter(function (b) { return b.id !== editingId; });
-      dayBlocks[key].push(obj);
-      closeModal();
+      slotsByDay[dKey] = slotsByDay[dKey].filter(function (x) { return x.id !== editingSlot; });
+      slotsByDay[dKey].push(obj);
+      closeWorkModal();
       renderAll();
     }
 
-    function markDone() {
-      if (!editingId) return;
-      const key = DAYS[dayIdx].key;
-      const item = (dayBlocks[key] || []).find(function (b) { return b.id === editingId; });
+    function toggleWorkDone() {
+      if (!editingSlot) return;
+      const dKey = DAYS[dayIdx].key;
+      const item = (slotsByDay[dKey] || []).find(function (x) { return x.id === editingSlot; });
       if (!item) return;
       const now = new Date();
-      item.doneAt = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
-      closeModal();
+      item.doneAt = item.doneAt ? '' : (String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0'));
+      closeWorkModal();
       renderAll();
     }
 
-    function deleteBlock() {
-      if (!editingId) return;
-      const key = DAYS[dayIdx].key;
-      dayBlocks[key] = (dayBlocks[key] || []).filter(function (b) { return b.id !== editingId; });
-      closeModal();
+    function deleteWorkSlot() {
+      if (!editingSlot) return;
+      const dKey = DAYS[dayIdx].key;
+      slotsByDay[dKey] = (slotsByDay[dKey] || []).filter(function (x) { return x.id !== editingSlot; });
+      closeWorkModal();
       renderAll();
-    }
-
-    function renderDaysBar() {
-      document.getElementById('daysBar').innerHTML = DAYS.map(function (d, idx) {
-        return '<button type="button" class="day-btn ' + (idx === dayIdx ? 'is-active' : '') + '" onclick="dayIdx=' + idx + ';renderAll();">' + d.short + '</button>';
-      }).join('');
-    }
-
-    function renderGrid() {
-      const d = DAYS[dayIdx];
-      const sPad = String(startHour).padStart(2, '0') + ':00';
-      const ePad = String(endHour).padStart(2, '0') + ':00';
-      document.getElementById('dayHeading').textContent = d.full.toUpperCase() + ' • ' + sPad + '–' + ePad;
-      document.getElementById('rangeInfo').textContent = 'Godziny: ' + sPad + '–' + ePad;
-
-      const blocks = (dayBlocks[d.key] || []).map(function (b) {
-        return {
-          ...b,
-          sMin: typeof b.sMin === 'number' ? b.sMin : parseMinutes(b.start),
-          eMin: typeof b.eMin === 'number' ? b.eMin : parseMinutes(b.end)
-        };
-      });
-
-      const hours = [];
-      for (let h = startHour; h <= endHour; h++) hours.push(h);
-
-      document.getElementById('excelGrid').innerHTML = hours.map(function (h) {
-        const rStart = h * 60;
-        const rEnd = (h + 1) * 60;
-        const hit = blocks.find(function (b) {
-          return b.sMin !== null && b.eMin !== null && b.sMin < rEnd && b.eMin > rStart;
-        });
-
-        const parity = (h % 2 === 0) ? 'hour-row--even' : 'hour-row--odd';
-        const labelHour = String(h).padStart(2, '0') + ':00';
-
-        if (!hit) {
-          return (
-            '<div class="hour-row ' + parity + '" onclick="openModal(' + h + ', null)">' +
-              '<div class="hour-cell">' + labelHour + '</div>' +
-              '<div class="activity-cell" style="color:var(--muted);opacity:0.78;"><span class="activity-label">Wolne</span></div>' +
-              '<div class="time-markers-cell"><span>—</span></div>' +
-            '</div>'
-          );
-        }
-
-        const isStart = hit.sMin >= rStart && hit.sMin < rEnd;
-        const isEnd = hit.eMin > rStart && hit.eMin <= rEnd;
-        const tags = [];
-        if (isStart) tags.push('<span class="marker-tag">OD ' + hit.start + '</span>');
-        if (isEnd)   tags.push('<span class="marker-tag">DO ' + hit.end + '</span>');
-        if (!isStart && !isEnd) tags.push('<span style="color:var(--muted);">' + hit.start + '–' + hit.end + '</span>');
-        if (hit.doneAt) tags.push('<span class="marker-tag">✓ ' + hit.doneAt + '</span>');
-
-        const safeItem = JSON.stringify(hit).replace(/"/g, '&quot;');
-
-        return (
-          '<div class="hour-row ' + hit.cls + '" onclick="openModal(' + h + ', ' + safeItem + ')">' +
-            '<div class="hour-cell">' + labelHour + '</div>' +
-            '<div class="activity-cell">' +
-              '<img class="activity-thumb" src="' + hit.img + '" alt="" />' +
-              '<span class="activity-label"><strong>' + hit.icon + ' ' + hit.label + '</strong></span>' +
-            '</div>' +
-            '<div class="time-markers-cell">' + tags.join('') + '</div>' +
-          '</div>'
-        );
-      }).join('');
     }
 
     function renderAll() {
+      renderMembersStrip();
       renderDaysBar();
-      renderGrid();
+      if (activeMode === 'zarloplan') {
+        renderZarloplan();
+      } else {
+        renderPracoplanerMatrix();
+      }
     }
 
-    (function initPlaner() {
+    (function init() {
       try {
         const raw = localStorage.getItem(SESSION_KEY);
         if (raw) {
-          const sess = JSON.parse(raw);
-          if (sess && sess.avatarSrc) {
-            document.getElementById('planerAvatarImg').src = sess.avatarSrc;
-          }
+          const s = JSON.parse(raw);
+          if (s && s.vault) document.getElementById('vaultNumBadge').textContent = s.vault;
+          if (s && s.login) document.getElementById('residentNameCaption').textContent = s.login.toUpperCase();
+          if (s && s.avatarSrc) document.getElementById('residentAvatarImg').src = s.avatarSrc;
         }
       } catch (e) {}
       renderAll();
