@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>FAMILY-SHELTER — Wejście do Krypty</title>
+  <title>FAMILY-SHELTER — Planer / Kalendarz prac</title>
   <style>
     :root {
       --bg: #111c33;
@@ -18,7 +18,14 @@
       --accent: #f5c418;
       --accent-soft: rgba(245, 196, 24, 0.18);
       --accent-ink: #111c33;
-      --ok: #7dd3fc;
+      --hour-even: #16233f;
+      --hour-odd: #1e3054;
+      --c-sprzatanie: rgba(34, 197, 94, 0.28);
+      --c-zmywarka: rgba(56, 189, 248, 0.28);
+      --c-okna: rgba(250, 204, 21, 0.26);
+      --c-smieci: rgba(249, 115, 22, 0.28);
+      --c-impreza: rgba(192, 132, 252, 0.30);
+      --c-praca: rgba(239, 68, 68, 0.28);
       --tile-shadow: 0 8px 18px rgba(6, 11, 22, 0.55);
       --font-display: 'Futura Condensed ExtraBold', 'Futura Condensed', Futura, 'Arial Narrow', Impact, sans-serif;
       --font-ui: 'Gill Sans', 'Trebuchet MS', system-ui, -apple-system, sans-serif;
@@ -41,7 +48,7 @@
       margin: 0 auto;
     }
 
-    .boot-shell {
+    .planner-shell {
       display: flex;
       flex-direction: column;
       gap: 14px;
@@ -52,126 +59,315 @@
       box-shadow: 0 14px 32px rgba(5, 10, 20, 0.65);
     }
 
-    .boot-hero-frame {
-      position: relative;
-      width: 100%;
-      height: 170px;
-      border-radius: 12px;
+    .planner-header {
+      --header-box: 96px;
+      display: grid;
+      grid-template-columns: var(--header-box) minmax(0, 1fr) var(--header-box);
+      align-items: center;
+      gap: 12px;
+      padding: 12px 14px;
+      background: var(--panel-bg);
       border: 1.5px solid var(--border-sub);
-      overflow: hidden;
-      background: var(--tile-bg);
+      border-radius: 12px;
       box-shadow: var(--tile-shadow);
     }
 
-    .boot-hero-img,
-    .tile-img {
+    .header-box {
+      width: var(--header-box);
+      height: var(--header-box);
+      border-radius: 12px;
+      border: 2px solid var(--accent);
+      overflow: hidden;
+      background: var(--tile-bg);
+      box-shadow: var(--tile-shadow);
+      flex-shrink: 0;
+    }
+
+    .header-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .header-box--avatar img {
+      object-position: 50% 22%;
+    }
+
+    .header-center {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .page-title {
+      font-family: var(--font-display);
+      font-size: 20px;
+      font-weight: 900;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--accent);
+      line-height: 1.1;
+    }
+
+    .day-subtitle {
+      font-family: var(--font-display);
+      font-size: 14px;
+      font-weight: 900;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--text);
+    }
+
+    .mini-pills-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .mini-btn {
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--tile-bg);
+      color: var(--text);
+      font-family: var(--font-ui);
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .mini-btn:hover {
+      border-color: var(--accent);
+      background: var(--tile-bg-hover);
+    }
+
+    .mini-btn.is-active,
+    .mini-btn--accent {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-ink);
+      font-family: var(--font-display);
+      font-size: 12px;
+      font-weight: 900;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
+    .cal-strip {
+      position: relative;
+      height: 82px;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1.5px solid var(--border-sub);
+      box-shadow: var(--tile-shadow);
+    }
+
+    .cal-strip img {
       width: 100%;
       height: 100%;
       object-fit: cover;
       object-position: 50% 45%;
       display: block;
+      filter: brightness(0.5);
     }
 
-    .boot-hero-vignette {
+    .cal-strip-bar {
       position: absolute;
       inset: 0;
-      background:
-        linear-gradient(180deg, rgba(17, 28, 51, 0.78) 0%, rgba(17, 28, 51, 0.14) 45%, rgba(17, 28, 51, 0.9) 100%),
-        radial-gradient(circle at center, transparent 48%, rgba(17, 28, 51, 0.68) 100%);
-      pointer-events: none;
-    }
-
-    .boot-hero-top {
-      position: relative;
-      z-index: 2;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding: 10px 12px;
-    }
-
-    .boot-brand-wrap {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .boot-logo {
-      width: 24px;
-      height: 24px;
-      display: block;
-      flex-shrink: 0;
-    }
-
-    .boot-brand {
-      font-family: var(--font-display);
-      font-size: 19px;
-      font-weight: 900;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-      color: var(--accent);
-      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.85);
-      white-space: nowrap;
-    }
-
-    .boot-tag {
-      font-size: 10px;
-      font-weight: 700;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      padding: 3px 8px;
-      border-radius: 999px;
-      background: rgba(17, 28, 51, 0.85);
-      border: 1px solid var(--border-sub);
-      color: var(--ok);
-      white-space: nowrap;
-    }
-
-    .boot-hero-bottom {
-      position: absolute;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      z-index: 2;
-      padding: 10px 12px;
+      padding: 10px 14px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
+      background: linear-gradient(90deg, rgba(17, 28, 51, 0.88) 0%, rgba(17, 28, 51, 0.45) 50%, rgba(17, 28, 51, 0.88) 100%);
     }
 
-    .boot-status-text {
+    .cal-strip-text {
       font-size: 11px;
-      color: var(--text);
-      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
+      color: var(--muted);
+      line-height: 1.35;
     }
 
-    .boot-progress {
-      width: 110px;
-      height: 5px;
-      border-radius: 999px;
-      background: rgba(17, 28, 51, 0.85);
-      border: 1px solid var(--border-sub);
+    /* Arkusz godzinowy jak w Excelu: brak zaokrągleń w rzędach, podział co 1h */
+    .excel-panel {
+      background: var(--panel-bg);
+      border: 1.5px solid var(--border-sub);
+      border-radius: 12px;
+      padding: 14px;
+      box-shadow: var(--tile-shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .range-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .excel-grid {
+      border: 1px solid var(--border);
+      border-radius: 0;
       overflow: hidden;
+    }
+
+    .hour-row {
+      display: grid;
+      grid-template-columns: 74px minmax(0, 1fr) 168px;
+      align-items: stretch;
+      min-height: 38px;
+      border-bottom: 1px solid var(--border-sub);
+      border-radius: 0;
+      cursor: pointer;
+    }
+
+    .hour-row:last-child {
+      border-bottom: none;
+    }
+
+    .hour-row--even { background: var(--hour-even); }
+    .hour-row--odd  { background: var(--hour-odd); }
+
+    .hour-row.act-sprzatanie { background: var(--c-sprzatanie); }
+    .hour-row.act-zmywarka   { background: var(--c-zmywarka); }
+    .hour-row.act-okna       { background: var(--c-okna); }
+    .hour-row.act-smieci     { background: var(--c-smieci); }
+    .hour-row.act-impreza    { background: var(--c-impreza); }
+    .hour-row.act-praca      { background: var(--c-praca); }
+
+    .hour-cell {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-display);
+      font-size: 13px;
+      font-weight: 900;
+      color: var(--accent);
+      border-right: 1px solid var(--border-sub);
+      background: rgba(10, 18, 36, 0.35);
+      border-radius: 0;
+    }
+
+    .activity-cell {
+      padding: 4px 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      min-width: 0;
+      border-radius: 0;
+    }
+
+    .activity-thumb {
+      width: 26px;
+      height: 26px;
+      object-fit: cover;
+      border: 1px solid rgba(255, 255, 255, 0.35);
       flex-shrink: 0;
+      border-radius: 0;
     }
 
-    .boot-progress-fill {
-      width: 72%;
-      height: 100%;
+    .activity-label {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .time-markers-cell {
+      padding: 4px 8px;
+      border-left: 1px solid var(--border-sub);
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 4px;
+      font-size: 10px;
+      border-radius: 0;
+      white-space: nowrap;
+    }
+
+    .marker-tag {
+      padding: 2px 6px;
+      font-weight: 700;
+      background: rgba(17, 28, 51, 0.78);
+      color: var(--accent);
+      border: 1px solid rgba(245, 196, 24, 0.45);
+      border-radius: 0;
+    }
+
+    .menu-panel {
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+      padding: 14px;
+      border-radius: 12px;
+      background: var(--panel-bg);
+      border: 1.5px solid var(--border-sub);
+      box-shadow: var(--tile-shadow);
+    }
+
+    .menu-panel.is-open {
+      display: flex;
+    }
+
+    .menu-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 12px;
+      background: var(--tile-bg);
+      border: 1px solid var(--border-sub);
+      border-radius: 8px;
+      font-size: 12px;
+    }
+
+    .days-bar {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .day-btn {
+      padding: 8px 6px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: var(--tile-bg);
+      color: var(--text);
+      font-family: var(--font-display);
+      font-size: 13px;
+      font-weight: 900;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      cursor: pointer;
+      box-shadow: var(--tile-shadow);
+    }
+
+    .day-btn.is-active {
       background: var(--accent);
-      border-radius: 999px;
+      color: var(--accent-ink);
+      border-color: var(--accent);
     }
 
-    .boot-actions {
+    /* 4 kafelki na dole w proporcjach z reszty projektu */
+    .bottom-tiles-grid {
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: 12px;
     }
 
-    .action-tile,
-    .deadend-tile {
+    .nav-tile,
+    .dead-tile {
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -188,44 +384,28 @@
       height: 100%;
     }
 
-    .action-tile {
+    .nav-tile {
       cursor: pointer;
-      transition: border-color 0.15s ease, transform 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+      transition: border-color 0.15s ease, transform 0.15s ease, background 0.15s ease;
     }
 
-    .action-tile:hover,
-    .action-tile.is-selected {
+    .nav-tile:hover,
+    .nav-tile.is-active {
       background: var(--tile-bg-hover);
       border-color: var(--accent);
       transform: translateY(-2px);
-      box-shadow: 0 12px 22px rgba(5, 10, 20, 0.68);
     }
 
-    .action-tile.is-selected {
-      background: linear-gradient(180deg, rgba(245, 196, 24, 0.18) 0%, var(--tile-bg) 100%);
-    }
-
-    .deadend-tile {
-      display: flex;
+    .dead-tile {
       background: #283c63;
       border-style: dashed;
       border-color: #466196;
       opacity: 0.72;
-      box-shadow: 0 4px 10px rgba(6, 11, 22, 0.35);
       cursor: default;
     }
 
-    .deadend-tile .tile-img {
+    .dead-tile .tile-img {
       filter: grayscale(0.45) brightness(0.76) saturate(0.75);
-    }
-
-    .tile-header {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: flex-start;
-      gap: 4px;
-      width: 100%;
     }
 
     .tile-title {
@@ -236,10 +416,6 @@
       text-transform: uppercase;
       color: var(--accent);
       line-height: 1.1;
-      display: -webkit-box;
-      -webkit-line-clamp: 1;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
     }
 
     .tile-sub {
@@ -249,11 +425,6 @@
       text-transform: uppercase;
       color: var(--muted);
       line-height: 1.25;
-      height: calc(9px * 1.25 * 2);
-      display: -webkit-box;
-      -webkit-line-clamp: 2;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
     }
 
     .tile-media {
@@ -263,278 +434,100 @@
       border: 1px solid rgba(255, 255, 255, 0.16);
       overflow: hidden;
       background: var(--bg);
-      flex-shrink: 0;
     }
 
-    .flow-panel {
-      background: var(--panel-bg);
-      border: 1.5px solid var(--border-sub);
-      border-radius: 12px;
-      padding: 14px;
+    .tile-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: 50% 45%;
+      display: block;
+    }
+
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(6, 11, 22, 0.78);
+      z-index: 60;
+      padding: 16px;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-backdrop.is-open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 440px;
+      background: var(--surface);
+      border: 1.5px solid var(--accent);
+      border-radius: 14px;
+      padding: 16px;
       display: flex;
       flex-direction: column;
-      gap: 12px;
-      box-shadow: var(--tile-shadow);
-    }
-
-    .flow-head {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding-bottom: 8px;
-      border-bottom: 1px solid var(--border-sub);
-    }
-
-    .flow-title {
-      font-family: var(--font-display);
-      font-size: 16px;
-      font-weight: 900;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: var(--accent);
-    }
-
-    .flow-badge {
-      font-size: 10px;
-      font-weight: 700;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      padding: 3px 8px;
-      border-radius: 999px;
-      background: var(--accent-soft);
-      color: var(--accent);
-    }
-
-    .form-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 10px;
     }
 
-    .field-group {
-      display: flex;
+    .dropdown-tiles {
+      display: none;
       flex-direction: column;
       gap: 5px;
+      max-height: 210px;
+      overflow-y: auto;
+      padding: 6px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
     }
 
-    .field-group--full {
-      grid-column: 1 / -1;
+    .dropdown-tiles.is-open {
+      display: flex;
     }
 
-    .field-label {
-      font-size: 10px;
+    .choice-tile {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 8px;
+      background: var(--tile-bg);
+      border: 1px solid var(--border-sub);
+      border-radius: 6px;
+      color: var(--text);
+      font-size: 12px;
       font-weight: 700;
-      letter-spacing: 0.07em;
-      text-transform: uppercase;
-      color: var(--muted);
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .choice-tile.is-picked,
+    .choice-tile:hover {
+      border-color: var(--accent);
+      background: var(--tile-bg-hover);
+      color: var(--accent);
+    }
+
+    .choice-tile img {
+      width: 30px;
+      height: 30px;
+      object-fit: cover;
+      border-radius: 4px;
+      border: 1px solid var(--accent);
+      flex-shrink: 0;
     }
 
     .field-input,
     .field-select {
       width: 100%;
-      padding: 9px 10px;
+      padding: 8px 10px;
       border-radius: 8px;
       border: 1px solid var(--border-sub);
       background: var(--bg);
       color: var(--text);
       font-family: var(--font-ui);
-      font-size: 13px;
-    }
-
-    .field-input:focus,
-    .field-select:focus {
-      outline: none;
-      border-color: var(--accent);
-    }
-
-    .vault-code-box {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 8px 12px;
-      border-radius: 8px;
-      background: var(--bg);
-      border: 1px dashed var(--accent);
       font-size: 12px;
-    }
-
-    .vault-assigned {
-      font-family: var(--font-display);
-      font-size: 18px;
-      font-weight: 900;
-      letter-spacing: 0.1em;
-      color: var(--accent);
-    }
-
-    .photo-mini-btn {
-      padding: 7px 11px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: var(--tile-bg);
-      color: var(--text);
-      font-size: 11px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .photo-mini-btn:hover {
-      border-color: var(--accent);
-    }
-
-    .avatar-picker-stack {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      padding: 10px;
-      border-radius: 10px;
-      background: rgba(17, 28, 51, 0.5);
-      border: 1px solid var(--border-sub);
-    }
-
-    /* 16 avatarów: na komputerze małe w 2 rzędach po 8; na telefonie w 2 rzędach */
-    .avatar-grid-rows {
-      display: grid;
-      grid-template-columns: repeat(8, minmax(0, 1fr));
-      gap: 6px;
-    }
-
-    .avatar-tile,
-    .selected-avatar-card {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 3px;
-      padding: 4px;
-      border-radius: 8px;
-      border: 1.5px solid var(--border-sub);
-      background: var(--bg);
-      color: var(--muted);
-      font-family: var(--font-ui);
-      font-size: 9px;
-      font-weight: 700;
-    }
-
-    .avatar-tile {
-      cursor: pointer;
-    }
-
-    .avatar-tile:hover,
-    .avatar-tile.is-active {
-      border-color: var(--accent);
-      color: var(--accent);
-    }
-
-    .avatar-tile.is-active {
-      background: var(--accent-soft);
-    }
-
-    .avatar-thumb-wrap {
-      width: 100%;
-      aspect-ratio: 1 / 1;
-      border-radius: 6px;
-      overflow: hidden;
-      background: #e7e1d3;
-    }
-
-    .avatar-thumb-img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      object-position: 50% 22%;
-      display: block;
-    }
-
-    .full-upload-btn {
-      width: 100%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 8px 12px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: var(--tile-bg);
-      color: var(--text);
-      font-size: 11px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .full-upload-btn:hover {
-      border-color: var(--accent);
-      color: var(--accent);
-    }
-
-    .selected-avatar-axis {
-      display: flex;
-      justify-content: center;
-      width: 100%;
-    }
-
-    .selected-avatar-card {
-      width: 84px;
-      border-color: var(--accent);
-      color: var(--accent);
-      background: var(--accent-soft);
-    }
-
-    .selected-avatar-label {
-      width: 100%;
-      text-align: center;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .remember-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 8px;
-      font-size: 11px;
-      color: var(--muted);
-    }
-
-    .remember-check {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      cursor: pointer;
-      color: var(--text);
-    }
-
-    .submit-btn {
-      padding: 10px 14px;
-      border-radius: 10px;
-      border: 1px solid var(--accent);
-      background: var(--accent);
-      color: var(--accent-ink);
-      font-family: var(--font-display);
-      font-size: 14px;
-      font-weight: 900;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      cursor: pointer;
-    }
-
-    .flow-feedback {
-      padding: 9px 12px;
-      border-radius: 8px;
-      background: rgba(125, 211, 252, 0.12);
-      border: 1px solid rgba(125, 211, 252, 0.35);
-      color: var(--text);
-      font-size: 11px;
-      line-height: 1.4;
-      text-align: left;
-    }
-
-    .flow-feedback.is-waiting {
-      background: rgba(245, 196, 24, 0.14);
-      border-color: rgba(245, 196, 24, 0.5);
-      color: var(--accent);
     }
 
     .app-credit {
@@ -545,632 +538,438 @@
       color: rgba(200, 216, 248, 0.52);
     }
 
-    @media (max-width: 760px) and (orientation: landscape) {
-      .boot-actions {
-        grid-template-columns: repeat(4, minmax(0, 1fr));
-        gap: 8px;
-      }
-
-      .avatar-grid-rows {
-        grid-template-columns: repeat(8, minmax(0, 1fr));
-        gap: 5px;
-      }
-    }
-
     @media (max-width: 760px) and (orientation: portrait) {
-      body {
+      body { padding: 10px; }
+      .planner-shell { padding: 12px; gap: 10px; }
+      .planner-header {
+        --header-box: 74px;
+        grid-template-columns: var(--header-box) minmax(0, 1fr) var(--header-box);
+        gap: 8px;
         padding: 10px;
       }
-
-      .boot-shell {
-        padding: 12px;
-        gap: 10px;
-      }
-
-      .boot-hero-frame {
-        height: 140px;
-      }
-
-      .boot-brand {
-        font-size: 17px;
-      }
-
-      .boot-actions {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 8px;
-      }
-
-      .action-tile,
-      .deadend-tile {
-        padding: 9px;
-        gap: 8px;
-      }
-
-      .tile-title {
-        font-size: 13px;
-      }
-
-      .tile-sub {
-        font-size: 9px;
-        height: calc(9px * 1.25 * 2);
-      }
-
-      .form-grid {
-        grid-template-columns: 1fr;
-      }
-
-      /* Na telefonie 16 avatarów w 2 rzędach po 8 */
-      .avatar-grid-rows {
-        grid-template-columns: repeat(8, minmax(0, 1fr));
-        gap: 4px;
-      }
-
-      .flow-feedback {
-        text-align: center;
-      }
+      .page-title { font-size: 16px; }
+      .hour-row { grid-template-columns: 58px minmax(0, 1fr) 108px; }
+      .days-bar { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+      .bottom-tiles-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
     }
   </style>
 </head>
 <body>
   <main class="app-wrap">
-    <section class="boot-shell" aria-label="Ekran startowy FAMILY-SHELTER">
-      <div class="boot-hero-frame">
-        <img
-          class="boot-hero-img"
-          src="assets/panorama.jpg"
-          alt="Panorama wejścia do Krypty FAMILY-SHELTER"
-        />
-        <div class="boot-hero-vignette"></div>
-
-        <div class="boot-hero-top">
-          <div class="boot-brand-wrap">
-            <img
-              class="boot-logo"
-              src="assets/logo_vault_tec_3.svg"
-              alt="Logo Krypty"
-              onerror="this.style.display='none'"
-            />
-            <span class="boot-brand">FAMILY-SHELTER</span>
-          </div>
-          <span class="boot-tag">WEJŚCIE / START</span>
+    <section class="planner-shell" aria-label="Planer i kalendarz prac">
+      <header class="planner-header">
+        <div class="header-box">
+          <img src="assets/kalendarzyk.jpg" alt="Kalendarz Krypty" />
         </div>
 
-        <div class="boot-hero-bottom">
-          <span id="bootMsg" class="boot-status-text">Skanowanie sektora pustkowi... wybierz kierunek.</span>
-          <div class="boot-progress" aria-hidden="true">
-            <div class="boot-progress-fill"></div>
+        <div class="header-center">
+          <div class="page-title">KALENDARZ PRAC</div>
+          <div id="dayHeading" class="day-subtitle">PONIEDZIAŁEK • 08:00–22:00</div>
+          <div class="mini-pills-row">
+            <button id="roleAdminBtn" type="button" class="mini-btn is-active" onclick="setRole('admin')">Gospodarz</button>
+            <button id="roleMemberBtn" type="button" class="mini-btn" onclick="setRole('member')">Domownik</button>
           </div>
         </div>
-      </div>
 
-      <datalist id="knownLoginsList"></datalist>
+        <div class="header-box header-box--avatar">
+          <img id="planerAvatarImg" src="assets/avatar_1.jpg" alt="Avatar mieszkańca" />
+        </div>
+      </header>
 
-      <div class="boot-actions">
-        <button
-          type="button"
-          class="action-tile is-selected"
-          data-mode="build"
-          onclick="selectFlow('build', this)"
-        >
-          <div class="tile-header">
-            <span class="tile-title">ZBUDUJ NOWĄ KRYPTĘ</span>
-            <span class="tile-sub">ZBUDUJ KRYPTĘ DLA CZŁONKÓW RODZINY</span>
-          </div>
-          <div class="tile-media">
-            <img class="tile-img" src="assets/budowa.jpg" alt="Budowa nowej Krypty" />
-          </div>
-        </button>
-
-        <button
-          type="button"
-          class="action-tile"
-          data-mode="call"
-          onclick="selectFlow('call', this)"
-        >
-          <div class="tile-header">
-            <span class="tile-title">ZADZWOŃ BY WEJŚĆ</span>
-            <span class="tile-sub">ZADZWOŃ, BY DOŁĄCZYĆ JAKO CZŁONEK TEJ KRYPTY</span>
-          </div>
-          <div class="tile-media">
-            <img class="tile-img" src="assets/domofon.jpg" alt="Domofon wejścia do Krypty" />
-          </div>
-        </button>
-
-        <button
-          type="button"
-          class="action-tile"
-          data-mode="enter"
-          onclick="selectFlow('enter', this)"
-        >
-          <div class="tile-header">
-            <span class="tile-title">WEJDŹ DO KRYPTY</span>
-            <span class="tile-sub">WCHODZISZ DO KRYPTY, KTÓRĄ ZBUDOWAŁEŚ</span>
-          </div>
-          <div class="tile-media">
-            <img class="tile-img" src="assets/wchodze.jpg" alt="Wejście do zbudowanej Krypty" />
-          </div>
-        </button>
-
-        <div class="deadend-tile" aria-hidden="true">
-          <div class="tile-header">
-            <span class="tile-title">ŚLEPA ULICZKA</span>
-            <span class="tile-sub">BRAK DALSZEGO PRZEJŚCIA</span>
-          </div>
-          <div class="tile-media">
-            <img class="tile-img" src="assets/slepa_uliczka.jpeg" alt="" />
+      <div class="cal-strip">
+        <img src="assets/kalendarzyk.jpg" alt="Planowanie dnia" />
+        <div class="cal-strip-bar">
+          <span class="cal-strip-text">Kliknij godzinę, wpisz np. <strong>12</strong> (dopisze <strong>12:00</strong>) lub <strong>09:45</strong>–<strong>12:15</strong> i wybierz kafelek czynności.</span>
+          <div style="display:flex;gap:6px;">
+            <button type="button" class="mini-btn" onclick="stepDay(-1)">←</button>
+            <button type="button" class="mini-btn" onclick="stepDay(1)">→</button>
           </div>
         </div>
       </div>
 
-      <div id="flowPanel" class="flow-panel">
-        <div class="flow-head">
-          <span id="flowTitle" class="flow-title">PRZYDZIAŁ NOWEJ KRYPTY</span>
-          <span id="flowBadge" class="flow-badge">TRYB: BUDOWA</span>
+      <section id="calendarPanel" class="excel-panel">
+        <div class="range-toolbar">
+          <span id="rangeInfo">Godziny: 08:00–22:00</span>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button type="button" class="mini-btn" onclick="expandStart()">↑ + Wcześniej</button>
+            <button type="button" class="mini-btn" onclick="shrinkStart()">↓ Cofnij górę</button>
+            <button type="button" class="mini-btn" onclick="expandEnd()">↓ + Później</button>
+            <button type="button" class="mini-btn" onclick="shrinkEnd()">↑ Cofnij dół</button>
+          </div>
         </div>
 
-        <form id="formBuild" class="form-grid" onsubmit="handleBuildSubmit(event)">
-          <div class="field-group field-group--full">
-            <span class="field-label">Przydział kolejnego numeru Krypty</span>
-            <div class="vault-code-box">
-              <span>Kolejny nadany numer Krypty: <strong id="assignedVaultCode" class="vault-assigned">061</strong></span>
-              <button type="button" class="photo-mini-btn" onclick="nextAssignedVault()">Następny numer</button>
-            </div>
-          </div>
+        <div id="excelGrid" class="excel-grid"></div>
+      </section>
 
-          <div class="field-group">
-            <label class="field-label" for="buildName">Imię (login mieszkańca)</label>
-            <input
-              id="buildName"
-              class="field-input"
-              type="text"
-              list="knownLoginsList"
-              placeholder="Wpisz pierwszą literę..."
-              oninput="syncAvatarCaption()"
-              required
-            />
-          </div>
-
-          <div class="field-group">
-            <label class="field-label" for="buildPass">Hasło</label>
-            <input id="buildPass" class="field-input" type="password" placeholder="Ustaw hasło Krypty" required />
-          </div>
-
-          <div class="field-group field-group--full">
-            <div id="buildAvatarBox" class="avatar-picker-stack"></div>
-          </div>
-
-          <div class="field-group field-group--full remember-row">
-            <label class="remember-check">
-              <input id="buildRemember" type="checkbox" checked />
-              <span>Zapamiętaj to urządzenie dla szybkiego wejścia</span>
-            </label>
-            <button type="submit" class="submit-btn">Zbuduj i wejdź</button>
-          </div>
-        </form>
-
-        <form id="formCall" class="form-grid" style="display: none;" onsubmit="handleCallSubmit(event)">
-          <div class="field-group">
-            <label class="field-label" for="callVault">Wybierz numer Krypty, do której dzwonisz</label>
-            <select id="callVault" class="field-select">
-              <option value="058">Krypta 058</option>
-              <option value="059">Krypta 059</option>
-              <option value="060">Krypta 060</option>
-              <option value="061">Krypta 061</option>
-            </select>
-          </div>
-
-          <div class="field-group">
-            <label class="field-label" for="callName">Podaj imię</label>
-            <input
-              id="callName"
-              class="field-input"
-              type="text"
-              list="knownLoginsList"
-              placeholder="Wpisz pierwszą literę..."
-              oninput="syncAvatarCaption()"
-              required
-            />
-          </div>
-
-          <div class="field-group">
-            <label class="field-label" for="callPass">Hasło</label>
-            <input id="callPass" class="field-input" type="password" placeholder="Hasło dostępu" required />
-          </div>
-
-          <div class="field-group field-group--full">
-            <div id="callAvatarBox" class="avatar-picker-stack"></div>
-          </div>
-
-          <div class="field-group field-group--full remember-row">
-            <span>Po wysłaniu zgłoszenia domofon oczekuje na akceptację rodziny.</span>
-            <button type="submit" class="submit-btn">Zadzwoń do Krypty</button>
-          </div>
-        </form>
-
-        <form id="formEnter" class="form-grid" style="display: none;" onsubmit="handleEnterSubmit(event)">
-          <div class="field-group">
-            <label class="field-label" for="enterVault">Numer Krypty</label>
-            <input id="enterVault" class="field-input" type="text" placeholder="np. 061" value="061" required />
-          </div>
-
-          <div class="field-group">
-            <label class="field-label" for="enterLogin">Login (imię)</label>
-            <input
-              id="enterLogin"
-              class="field-input"
-              type="text"
-              list="knownLoginsList"
-              placeholder="Wpisz pierwszą literę..."
-              oninput="prefillFromKnownLogin(this.value)"
-              required
-            />
-          </div>
-
-          <div class="field-group field-group--full">
-            <label class="field-label" for="enterPass">Hasło</label>
-            <input id="enterPass" class="field-input" type="password" placeholder="Twoje hasło" required />
-          </div>
-
-          <div class="field-group field-group--full remember-row">
-            <label class="remember-check">
-              <input id="enterRemember" type="checkbox" checked />
-              <span>Zapamiętaj to urządzenie — przy kolejnym otwarciu wejdź od razu do Krypty</span>
-            </label>
-            <button type="submit" class="submit-btn">Wejdź do Krypty</button>
-          </div>
-        </form>
-
-        <div id="flowFeedback" class="flow-feedback">
-          Wybierz tryb powyżej lub uzupełnij formularz. Po wejściu otworzy się wnętrze Krypty (krypta.html).
+      <section id="menuPanel" class="menu-panel">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+          <strong style="color:var(--accent);font-family:var(--font-display);letter-spacing:0.06em;">MENU / POSIŁKI DNIA</strong>
+          <button type="button" class="mini-btn" onclick="switchView('calendar')">Wróć do kalendarza prac</button>
         </div>
-      </div>
+        <div class="menu-row"><span>1. Śniadanie</span><span>Owsianka</span></div>
+        <div class="menu-row"><span>2. II śniadanie</span><span>Kanapka</span></div>
+        <div class="menu-row"><span>3. Zupa</span><span>Zupa dnia</span></div>
+        <div class="menu-row"><span>4. Obiad</span><span>Danie główne (chłodzenie dzień wcześniej)</span></div>
+        <div class="menu-row"><span>5. Podwieczorek</span><span>Owoc / przekąska</span></div>
+        <div class="menu-row"><span>6. Kolacja</span><span>Kolacja</span></div>
+      </section>
+
+      <div id="daysBar" class="days-bar"></div>
+
+      <nav class="bottom-tiles-grid" aria-label="Nawigacja planera">
+        <button type="button" class="nav-tile" onclick="window.location.href='krypta.html'">
+          <div class="tile-title">WYJŚCIE DO KRYPTY</div>
+          <div class="tile-sub">POWRÓT DO GŁÓWNEGO HOLU</div>
+          <div class="tile-media">
+            <img class="tile-img" src="assets/krypta.jpeg" alt="Wyjście do Krypty" />
+          </div>
+        </button>
+
+        <button id="btnViewMenu" type="button" class="nav-tile" onclick="switchView('menu')">
+          <div class="tile-title">MENU</div>
+          <div class="tile-sub">PRZEŁĄCZ NA WIDOK MENU</div>
+          <div class="tile-media">
+            <img class="tile-img" src="assets/gotuje.jpg" alt="Menu" />
+          </div>
+        </button>
+
+        <button id="btnViewCalendar" type="button" class="nav-tile is-active" onclick="switchView('calendar')">
+          <div class="tile-title">KALENDARZ PRAC</div>
+          <div class="tile-sub">ZADANIA I GODZINY DNIA</div>
+          <div class="tile-media">
+            <img class="tile-img" src="assets/planer.jpg" alt="Kalendarz prac" />
+          </div>
+        </button>
+
+        <div class="dead-tile" aria-hidden="true">
+          <div class="tile-title">ŚLEPA ULICZKA</div>
+          <div class="tile-sub">BRAK PRZEJŚCIA</div>
+          <div class="tile-media">
+            <img class="tile-img" src="assets/slepa_uliczka_2.jpg" alt="" />
+          </div>
+        </div>
+      </nav>
     </section>
 
     <footer class="app-credit">aplikację wykonał DESIGNER PROJEKTOWANIE i WYKONAWSTWO</footer>
   </main>
 
+  <div id="blockModal" class="modal-backdrop" onclick="if(event.target===this)closeModal()">
+    <div class="modal-card">
+      <div id="modalTitle" class="page-title" style="font-size:17px;">USTAW ZAKRES CZASU</div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <div>
+          <label style="font-size:10px;color:var(--muted);">Od (np. 12 lub 09:45)</label>
+          <input id="startTimeInp" class="field-input" type="text" placeholder="09:45" onblur="autoColonHour(this)" />
+        </div>
+        <div>
+          <label style="font-size:10px;color:var(--muted);">Do (np. 14 lub 12:15)</label>
+          <input id="endTimeInp" class="field-input" type="text" placeholder="12:15" onblur="autoColonHour(this)" />
+        </div>
+      </div>
+
+      <button type="button" class="mini-btn" style="display:flex;justify-content:space-between;width:100%;" onclick="toggleChoices()">
+        <span id="pickedChoiceText">🧹 Sprzątanie / odkurzanie</span>
+        <span>▼ Czynności</span>
+      </button>
+
+      <div id="choicesBox" class="dropdown-tiles is-open"></div>
+
+      <select id="personSel" class="field-select">
+        <option value="Córka">Córka</option>
+        <option value="Syn">Syn</option>
+        <option value="Żona">Żona</option>
+      </select>
+
+      <input id="noteInp" class="field-input" type="text" placeholder="Opcjonalny dopisek (np. urodziny Poli)" />
+
+      <div style="display:flex;gap:6px;flex-wrap:wrap;">
+        <button type="button" class="mini-btn mini-btn--accent" onclick="saveBlock()">Zapisz</button>
+        <button type="button" class="mini-btn" onclick="markDone()">✓ Wykonano</button>
+        <button type="button" class="mini-btn" onclick="deleteBlock()">Usuń</button>
+        <button type="button" class="mini-btn" onclick="closeModal()">Zamknij</button>
+      </div>
+    </div>
+  </div>
+
   <script>
     const SESSION_KEY = 'fs_vault_session_v1';
-    const DEVICE_KEY = 'fs_remembered_device_v1';
-    const KNOWN_LOGINS_KEY = 'fs_known_logins_v1';
-    const NEXT_VAULT_KEY = 'fs_next_vault_number_v1';
-    const PRESENCE_KEY = 'fs_vault_presence_v1';
+    const DAYS = [
+      { key: 'pon', short: 'Pon', full: 'Poniedziałek' },
+      { key: 'wt',  short: 'Wt',  full: 'Wtorek' },
+      { key: 'sr',  short: 'Śr',  full: 'Środa' },
+      { key: 'czw', short: 'Czw', full: 'Czwartek' },
+      { key: 'pt',  short: 'Pt',  full: 'Piątek' },
+      { key: 'sob', short: 'Sob', full: 'Sobota' },
+      { key: 'nd',  short: 'Nd',  full: 'Niedziela' }
+    ];
 
-    const AVATARS_16 = Array.from({ length: 16 }, function (_, idx) {
-      const n = idx + 1;
-      const pad = String(n).padStart(2, '0');
-      return { id: 'AV-' + pad, label: 'AV ' + pad, src: 'assets/avatar_' + n + '.jpg' };
-    });
+    const ADMIN_CHOICES = [
+      { id: 'sprzatanie', icon: '🧹', label: 'Sprzątanie / odkurzanie', img: 'assets/odkurzanie.jpg', cls: 'act-sprzatanie' },
+      { id: 'zmywarka',   icon: '🍽️', label: 'Zmywarka', img: 'assets/zmywarka.jpg', cls: 'act-zmywarka' },
+      { id: 'okna',       icon: '🪟', label: 'Mycie okien', img: 'assets/mycie_okien_2.jpg', cls: 'act-okna' },
+      { id: 'smieci',     icon: '🗑️', label: 'Śmieci', img: 'assets/smieci.jpg', cls: 'act-smieci' },
+      { id: 'impreza',    icon: '🎉', label: 'Wydarzenie / impreza', img: 'assets/impreza.jpg', cls: 'act-impreza' }
+    ];
 
-    let selectedAvatar = { ...AVATARS_16[0], isCustom: false };
-    let currentMode = 'build';
+    const MEMBER_CHOICES = [
+      { id: 'praca',   icon: '💼', label: 'Praca / zajęte', img: 'assets/kalendarzyk.jpg', cls: 'act-praca' },
+      { id: 'impreza', icon: '🎉', label: 'Wydarzenie / impreza', img: 'assets/impreza.jpg', cls: 'act-impreza' }
+    ];
 
-    function formatVaultNumber(num) {
-      return String(num).padStart(3, '0');
-    }
+    let startHour = 8;
+    let endHour = 22;
+    let dayIdx = 0;
+    let role = 'admin';
+    let selectedChoice = ADMIN_CHOICES[0];
+    let editingId = null;
 
-    function getCurrentAssignedVaultNumber() {
-      try {
-        const raw = localStorage.getItem(NEXT_VAULT_KEY);
-        const parsed = raw ? parseInt(raw, 10) : 61;
-        return Number.isFinite(parsed) && parsed >= 1 ? parsed : 61;
-      } catch (e) {
-        return 61;
-      }
-    }
-
-    function setAssignedVaultNumber(num) {
-      try {
-        localStorage.setItem(NEXT_VAULT_KEY, String(num));
-      } catch (e) {}
-      document.getElementById('assignedVaultCode').textContent = formatVaultNumber(num);
-    }
-
-    function nextAssignedVault() {
-      const nextNum = getCurrentAssignedVaultNumber() + 1;
-      setAssignedVaultNumber(nextNum);
-    }
-
-    function loadKnownLogins() {
-      try {
-        const raw = localStorage.getItem(KNOWN_LOGINS_KEY);
-        return raw ? JSON.parse(raw) : [];
-      } catch (e) {
-        return [];
-      }
-    }
-
-    function saveKnownLogin(entry) {
-      const list = loadKnownLogins().filter(function (item) {
-        return item.login.toLowerCase() !== entry.login.toLowerCase();
-      });
-      list.unshift(entry);
-      try {
-        localStorage.setItem(KNOWN_LOGINS_KEY, JSON.stringify(list.slice(0, 20)));
-      } catch (e) {}
-      renderKnownLoginsDatalist();
-    }
-
-    function renderKnownLoginsDatalist() {
-      const dl = document.getElementById('knownLoginsList');
-      const list = loadKnownLogins();
-      dl.innerHTML = list.map(function (item) {
-        return '<option value="' + item.login + '"></option>';
-      }).join('');
-    }
-
-    function getActiveTypedName() {
-      if (currentMode === 'build') return document.getElementById('buildName').value.trim();
-      if (currentMode === 'call') return document.getElementById('callName').value.trim();
-      return document.getElementById('enterLogin').value.trim();
-    }
-
-    function getAvatarCaptionText() {
-      const typed = getActiveTypedName();
-      return typed ? typed : 'AVATAR';
-    }
-
-    function syncAvatarCaption() {
-      const text = getAvatarCaptionText();
-      document.querySelectorAll('.selected-avatar-label').forEach(function (el) {
-        el.textContent = text;
-      });
-    }
-
-    function prefillFromKnownLogin(val) {
-      syncAvatarCaption();
-      const found = loadKnownLogins().find(function (item) {
-        return item.login.toLowerCase() === val.trim().toLowerCase();
-      });
-      if (found) {
-        if (found.vault) {
-          document.getElementById('enterVault').value = found.vault;
+    let dayBlocks = {
+      pon: [
+        {
+          id: 'b_init',
+          start: '09:45',
+          end: '12:15',
+          icon: '🧹',
+          img: 'assets/odkurzanie.jpg',
+          cls: 'act-sprzatanie',
+          label: 'Córka • Sprzątanie / odkurzanie',
+          person: 'Córka',
+          doneAt: ''
         }
-        if (found.avatarSrc) {
-          selectedAvatar = {
-            id: found.avatarId || 'SAVED',
-            label: found.avatar || 'AVATAR',
-            src: found.avatarSrc,
-            isCustom: Boolean(found.isCustom)
-          };
-          renderAllAvatarPickers();
+      ],
+      wt: [], sr: [], czw: [], pt: [], sob: [], nd: []
+    };
+
+    function autoColonHour(inp) {
+      const v = (inp.value || '').trim();
+      if (/^\d{1,2}$/.test(v)) {
+        const h = parseInt(v, 10);
+        if (h >= 0 && h <= 24) {
+          inp.value = String(h).padStart(2, '0') + ':00';
         }
       }
     }
 
-    function buildAvatarPickerHTML() {
-      const tiles = AVATARS_16.map(function (av) {
-        const active = !selectedAvatar.isCustom && selectedAvatar.id === av.id;
-        return `
-          <button
-            type="button"
-            class="avatar-tile ${active ? 'is-active' : ''}"
-            onclick="selectPresetAvatar('${av.id}')"
-            title="${av.label}"
-          >
-            <span class="avatar-thumb-wrap">
-              <img class="avatar-thumb-img" src="${av.src}" alt="${av.label}" />
-            </span>
-          </button>
-        `;
+    function parseMinutes(val) {
+      const m = /^(\d{1,2}):(\d{2})$/.exec((val || '').trim());
+      if (!m) return null;
+      const h = parseInt(m[1], 10);
+      const min = parseInt(m[2], 10);
+      if (h < 0 || h > 24 || min < 0 || min > 59 || (h === 24 && min > 0)) return null;
+      return h * 60 + min;
+    }
+
+    function setRole(r) {
+      role = r;
+      document.getElementById('roleAdminBtn').classList.toggle('is-active', r === 'admin');
+      document.getElementById('roleMemberBtn').classList.toggle('is-active', r === 'member');
+    }
+
+    function stepDay(delta) {
+      dayIdx = (dayIdx + delta + DAYS.length) % DAYS.length;
+      renderAll();
+    }
+
+    function expandStart() { if (startHour > 0) { startHour--; renderAll(); } }
+    function shrinkStart() { if (startHour < 8) { startHour++; renderAll(); } }
+    function expandEnd()   { if (endHour < 24) { endHour++; renderAll(); } }
+    function shrinkEnd()   { if (endHour > 22) { endHour--; renderAll(); } }
+
+    function switchView(mode) {
+      const isMenu = mode === 'menu';
+      document.getElementById('calendarPanel').style.display = isMenu ? 'none' : 'flex';
+      document.getElementById('menuPanel').classList.toggle('is-open', isMenu);
+      document.getElementById('btnViewMenu').classList.toggle('is-active', isMenu);
+      document.getElementById('btnViewCalendar').classList.toggle('is-active', !isMenu);
+    }
+
+    function toggleChoices() {
+      document.getElementById('choicesBox').classList.toggle('is-open');
+    }
+
+    function openModal(hourNum, existing) {
+      editingId = existing ? existing.id : null;
+      const hPad = String(hourNum).padStart(2, '0');
+      const nextPad = String(Math.min(24, hourNum + 1)).padStart(2, '0');
+
+      document.getElementById('modalTitle').textContent = DAYS[dayIdx].full.toUpperCase() + ' • ZAKRES';
+      document.getElementById('startTimeInp').value = existing ? existing.start : (hPad + ':00');
+      document.getElementById('endTimeInp').value = existing ? existing.end : (nextPad + ':00');
+      document.getElementById('personSel').value = existing ? existing.person : 'Córka';
+      document.getElementById('noteInp').value = '';
+
+      const pool = role === 'admin' ? ADMIN_CHOICES : MEMBER_CHOICES;
+      selectedChoice = pool[0];
+      document.getElementById('pickedChoiceText').textContent = selectedChoice.icon + ' ' + selectedChoice.label;
+
+      document.getElementById('choicesBox').innerHTML = pool.map(function (c, i) {
+        return (
+          '<button type="button" class="choice-tile ' + (i === 0 ? 'is-picked' : '') + '" onclick="pickChoice(\'' + c.id + '\', this)">' +
+            '<img src="' + c.img + '" alt="' + c.label + '" />' +
+            '<span>' + c.icon + ' ' + c.label + '</span>' +
+          '</button>'
+        );
       }).join('');
 
-      const caption = getAvatarCaptionText();
-
-      return `
-        <div class="avatar-grid-rows">${tiles}</div>
-        <label class="full-upload-btn">
-          Wgraj własne zdjęcie
-          <input type="file" accept="image/*" style="display:none;" onchange="handleCustomPhoto(this)" />
-        </label>
-        <div class="selected-avatar-axis">
-          <div class="selected-avatar-card">
-            <span class="avatar-thumb-wrap">
-              <img class="avatar-thumb-img" src="${selectedAvatar.src}" alt="${caption}" />
-            </span>
-            <span class="selected-avatar-label">${caption}</span>
-          </div>
-        </div>
-      `;
+      document.getElementById('blockModal').classList.add('is-open');
     }
 
-    function renderAllAvatarPickers() {
-      document.getElementById('buildAvatarBox').innerHTML = buildAvatarPickerHTML();
-      document.getElementById('callAvatarBox').innerHTML = buildAvatarPickerHTML();
-    }
-
-    function selectPresetAvatar(id) {
-      const found = AVATARS_16.find(function (a) { return a.id === id; });
+    function pickChoice(id, el) {
+      const pool = role === 'admin' ? ADMIN_CHOICES : MEMBER_CHOICES;
+      const found = pool.find(function (x) { return x.id === id; });
       if (!found) return;
-      selectedAvatar = { ...found, isCustom: false };
-      renderAllAvatarPickers();
+      selectedChoice = found;
+      document.getElementById('pickedChoiceText').textContent = found.icon + ' ' + found.label;
+      document.querySelectorAll('.choice-tile').forEach(function (b) { b.classList.remove('is-picked'); });
+      if (el) el.classList.add('is-picked');
     }
 
-    function handleCustomPhoto(input) {
-      if (!input.files || !input.files[0]) return;
-      const file = input.files[0];
-      const reader = new FileReader();
-      reader.onload = function (e) {
-        selectedAvatar = {
-          id: 'CUSTOM',
-          label: getActiveTypedName() || 'AVATAR',
-          src: e.target.result,
-          isCustom: true
-        };
-        renderAllAvatarPickers();
-      };
-      reader.readAsDataURL(file);
+    function closeModal() {
+      editingId = null;
+      document.getElementById('blockModal').classList.remove('is-open');
     }
 
-    function selectFlow(mode, tileEl) {
-      currentMode = mode;
-      document.querySelectorAll('.action-tile').forEach(function (el) {
-        el.classList.remove('is-selected');
-      });
-      if (tileEl) tileEl.classList.add('is-selected');
-
-      document.getElementById('formBuild').style.display = mode === 'build' ? 'grid' : 'none';
-      document.getElementById('formCall').style.display = mode === 'call' ? 'grid' : 'none';
-      document.getElementById('formEnter').style.display = mode === 'enter' ? 'grid' : 'none';
-
-      const titleEl = document.getElementById('flowTitle');
-      const badgeEl = document.getElementById('flowBadge');
-      const msgEl = document.getElementById('bootMsg');
-      const fbEl = document.getElementById('flowFeedback');
-      fbEl.classList.remove('is-waiting');
-
-      if (mode === 'build') {
-        titleEl.textContent = 'PRZYDZIAŁ NOWEJ KRYPTY';
-        badgeEl.textContent = 'TRYB: BUDOWA';
-        msgEl.textContent = 'Przydzielanie kolejnego numeru Krypty oraz rejestracja mieszkańca.';
-        fbEl.textContent = 'Wybierz avatar, podaj imię i hasło.';
-      } else if (mode === 'call') {
-        titleEl.textContent = 'DOMOFON — WYWOŁANIE KRYPTY';
-        badgeEl.textContent = 'TRYB: DZWONIENIE';
-        msgEl.textContent = 'Wybierz numer Krypty, podaj imię, zdjęcie i hasło, aby zadzwonić.';
-        fbEl.textContent = 'Po wysłaniu zgłoszenia domofon oczekuje na akceptację rodziny.';
-      } else {
-        titleEl.textContent = 'WEJŚCIE DO KRYPTY';
-        badgeEl.textContent = 'TRYB: WEJŚCIE';
-        msgEl.textContent = 'Wpisz pierwszą literę loginu, aby podpowiedzieć konto.';
-        const saved = getSavedDevice();
-        if (saved) {
-          document.getElementById('enterLogin').value = saved.login || '';
-          document.getElementById('enterVault').value = saved.vault || '061';
-          fbEl.textContent = 'Ostatnie konto na urządzeniu: "' + saved.login + '" (Krypta ' + saved.vault + ').';
-        } else {
-          fbEl.textContent = 'Podaj numer Krypty, login (imię) i hasło.';
-        }
-      }
-      syncAvatarCaption();
-    }
-
-    function getSavedDevice() {
-      try {
-        const raw = localStorage.getItem(DEVICE_KEY);
-        return raw ? JSON.parse(raw) : null;
-      } catch (e) {
-        return null;
-      }
-    }
-
-    function saveDevice(payload) {
-      try {
-        localStorage.setItem(DEVICE_KEY, JSON.stringify(payload));
-      } catch (e) {}
-    }
-
-    function registerVaultArrival(sessionPayload) {
-      try {
-        const raw = localStorage.getItem(PRESENCE_KEY);
-        const map = raw ? JSON.parse(raw) : {};
-        const vKey = String(sessionPayload.vault || '061');
-        const list = Array.isArray(map[vKey]) ? map[vKey] : [];
-        const filtered = list.filter(function (p) {
-          return (p.login || '').toLowerCase() !== (sessionPayload.login || '').toLowerCase();
-        });
-        filtered.unshift({
-          login: sessionPayload.login,
-          avatarSrc: sessionPayload.avatarSrc || 'assets/avatar_1.jpg',
-          enteredAt: Date.now()
-        });
-        map[vKey] = filtered.slice(0, 12);
-        localStorage.setItem(PRESENCE_KEY, JSON.stringify(map));
-      } catch (e) {}
-    }
-
-    function goToVault(sessionPayload) {
-      registerVaultArrival(sessionPayload);
-      try {
-        localStorage.setItem(SESSION_KEY, JSON.stringify(sessionPayload));
-      } catch (e) {}
-      window.location.href = 'krypta.html';
-    }
-
-    function handleBuildSubmit(event) {
-      event.preventDefault();
-      const currentNum = getCurrentAssignedVaultNumber();
-      const vault = formatVaultNumber(currentNum);
-      const login = document.getElementById('buildName').value.trim();
-      const remember = document.getElementById('buildRemember').checked;
-      const record = {
-        login: login,
-        vault: vault,
-        avatarId: selectedAvatar.id,
-        avatar: selectedAvatar.label,
-        avatarSrc: selectedAvatar.src,
-        isCustom: selectedAvatar.isCustom
-      };
-
-      setAssignedVaultNumber(currentNum + 1);
-      saveKnownLogin(record);
-      if (remember) {
-        saveDevice(record);
-      }
-      goToVault({ ...record, remembered: remember });
-    }
-
-    function handleCallSubmit(event) {
-      event.preventDefault();
-      const vault = document.getElementById('callVault').value;
-      const name = document.getElementById('callName').value.trim();
-      saveKnownLogin({
-        login: name,
-        vault: vault,
-        avatarId: selectedAvatar.id,
-        avatar: selectedAvatar.label,
-        avatarSrc: selectedAvatar.src,
-        isCustom: selectedAvatar.isCustom
-      });
-      const fbEl = document.getElementById('flowFeedback');
-      fbEl.classList.add('is-waiting');
-      fbEl.textContent = 'Dzwonisz do Krypty ' + vault + ' jako "' + name + '". Czekaj na potwierdzenie możliwości wejścia.';
-      document.getElementById('bootMsg').textContent = 'Czekaj na potwierdzenie możliwości wejścia do Krypty ' + vault + '...';
-    }
-
-    function handleEnterSubmit(event) {
-      event.preventDefault();
-      const vault = document.getElementById('enterVault').value.trim() || '061';
-      const login = document.getElementById('enterLogin').value.trim();
-      const remember = document.getElementById('enterRemember').checked;
-      const known = loadKnownLogins().find(function (item) {
-        return item.login.toLowerCase() === login.toLowerCase();
-      });
-      const record = {
-        login: login,
-        vault: vault,
-        avatarId: (known && known.avatarId) || selectedAvatar.id,
-        avatar: (known && known.avatar) || selectedAvatar.label,
-        avatarSrc: (known && known.avatarSrc) || selectedAvatar.src,
-        isCustom: Boolean(known && known.isCustom)
-      };
-
-      saveKnownLogin(record);
-      if (remember) {
-        saveDevice(record);
-      }
-      goToVault({ ...record, remembered: remember });
-    }
-
-    setAssignedVaultNumber(getCurrentAssignedVaultNumber());
-    renderKnownLoginsDatalist();
-    renderAllAvatarPickers();
-
-    (function initStartScreen() {
-      const urlParams = new URLSearchParams(window.location.search);
-      const reason = urlParams.get('reason');
-      if (reason === 'idle') {
-        const fbEl = document.getElementById('flowFeedback');
-        fbEl.classList.add('is-waiting');
-        fbEl.textContent = 'Wylogowano automatycznie po 10 minutach nieobecności w Krypcie.';
-        document.getElementById('bootMsg').textContent = 'Sesja wygasła po 10 min bezczynności.';
+    function saveBlock() {
+      autoColonHour(document.getElementById('startTimeInp'));
+      autoColonHour(document.getElementById('endTimeInp'));
+      const sStr = document.getElementById('startTimeInp').value.trim();
+      const eStr = document.getElementById('endTimeInp').value.trim();
+      const sMin = parseMinutes(sStr);
+      const eMin = parseMinutes(eStr);
+      if (sMin === null || eMin === null || eMin <= sMin) {
+        alert('Podaj poprawny zakres (np. 09:45 do 12:15 lub 12 do 14).');
         return;
       }
-      if (urlParams.get('logout') === '1') return;
-      const saved = getSavedDevice();
-      if (saved && saved.login && saved.vault) {
-        goToVault({ ...saved, remembered: true });
-      }
+
+      const key = DAYS[dayIdx].key;
+      if (!dayBlocks[key]) dayBlocks[key] = [];
+      const person = document.getElementById('personSel').value;
+      const note = document.getElementById('noteInp').value.trim();
+
+      const obj = {
+        id: editingId || ('blk_' + Date.now()),
+        start: sStr,
+        end: eStr,
+        sMin: sMin,
+        eMin: eMin,
+        icon: selectedChoice.icon,
+        img: selectedChoice.img,
+        cls: selectedChoice.cls,
+        label: note || (person + ' • ' + selectedChoice.label),
+        person: person,
+        doneAt: ''
+      };
+
+      dayBlocks[key] = dayBlocks[key].filter(function (b) { return b.id !== editingId; });
+      dayBlocks[key].push(obj);
+      closeModal();
+      renderAll();
+    }
+
+    function markDone() {
+      if (!editingId) return;
+      const key = DAYS[dayIdx].key;
+      const item = (dayBlocks[key] || []).find(function (b) { return b.id === editingId; });
+      if (!item) return;
+      const now = new Date();
+      item.doneAt = String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+      closeModal();
+      renderAll();
+    }
+
+    function deleteBlock() {
+      if (!editingId) return;
+      const key = DAYS[dayIdx].key;
+      dayBlocks[key] = (dayBlocks[key] || []).filter(function (b) { return b.id !== editingId; });
+      closeModal();
+      renderAll();
+    }
+
+    function renderDaysBar() {
+      document.getElementById('daysBar').innerHTML = DAYS.map(function (d, idx) {
+        return '<button type="button" class="day-btn ' + (idx === dayIdx ? 'is-active' : '') + '" onclick="dayIdx=' + idx + ';renderAll();">' + d.short + '</button>';
+      }).join('');
+    }
+
+    function renderGrid() {
+      const d = DAYS[dayIdx];
+      const sPad = String(startHour).padStart(2, '0') + ':00';
+      const ePad = String(endHour).padStart(2, '0') + ':00';
+      document.getElementById('dayHeading').textContent = d.full.toUpperCase() + ' • ' + sPad + '–' + ePad;
+      document.getElementById('rangeInfo').textContent = 'Godziny: ' + sPad + '–' + ePad;
+
+      const blocks = (dayBlocks[d.key] || []).map(function (b) {
+        return {
+          ...b,
+          sMin: typeof b.sMin === 'number' ? b.sMin : parseMinutes(b.start),
+          eMin: typeof b.eMin === 'number' ? b.eMin : parseMinutes(b.end)
+        };
+      });
+
+      const hours = [];
+      for (let h = startHour; h <= endHour; h++) hours.push(h);
+
+      document.getElementById('excelGrid').innerHTML = hours.map(function (h) {
+        const rStart = h * 60;
+        const rEnd = (h + 1) * 60;
+        const hit = blocks.find(function (b) {
+          return b.sMin !== null && b.eMin !== null && b.sMin < rEnd && b.eMin > rStart;
+        });
+
+        const parity = (h % 2 === 0) ? 'hour-row--even' : 'hour-row--odd';
+        const labelHour = String(h).padStart(2, '0') + ':00';
+
+        if (!hit) {
+          return (
+            '<div class="hour-row ' + parity + '" onclick="openModal(' + h + ', null)">' +
+              '<div class="hour-cell">' + labelHour + '</div>' +
+              '<div class="activity-cell" style="color:var(--muted);opacity:0.78;"><span class="activity-label">Wolne</span></div>' +
+              '<div class="time-markers-cell"><span>—</span></div>' +
+            '</div>'
+          );
+        }
+
+        const isStart = hit.sMin >= rStart && hit.sMin < rEnd;
+        const isEnd = hit.eMin > rStart && hit.eMin <= rEnd;
+        const tags = [];
+        if (isStart) tags.push('<span class="marker-tag">OD ' + hit.start + '</span>');
+        if (isEnd)   tags.push('<span class="marker-tag">DO ' + hit.end + '</span>');
+        if (!isStart && !isEnd) tags.push('<span style="color:var(--muted);">' + hit.start + '–' + hit.end + '</span>');
+        if (hit.doneAt) tags.push('<span class="marker-tag">✓ ' + hit.doneAt + '</span>');
+
+        const safeItem = JSON.stringify(hit).replace(/"/g, '&quot;');
+
+        return (
+          '<div class="hour-row ' + hit.cls + '" onclick="openModal(' + h + ', ' + safeItem + ')">' +
+            '<div class="hour-cell">' + labelHour + '</div>' +
+            '<div class="activity-cell">' +
+              '<img class="activity-thumb" src="' + hit.img + '" alt="" />' +
+              '<span class="activity-label"><strong>' + hit.icon + ' ' + hit.label + '</strong></span>' +
+            '</div>' +
+            '<div class="time-markers-cell">' + tags.join('') + '</div>' +
+          '</div>'
+        );
+      }).join('');
+    }
+
+    function renderAll() {
+      renderDaysBar();
+      renderGrid();
+    }
+
+    (function initPlaner() {
+      try {
+        const raw = localStorage.getItem(SESSION_KEY);
+        if (raw) {
+          const sess = JSON.parse(raw);
+          if (sess && sess.avatarSrc) {
+            document.getElementById('planerAvatarImg').src = sess.avatarSrc;
+          }
+        }
+      } catch (e) {}
+      renderAll();
     })();
   </script>
 </body>
