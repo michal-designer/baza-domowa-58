@@ -3,52 +3,27 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>KRYPTA — Wnętrze</title>
+  <title>FAMILY-SHELTER — Wnętrze Krypty</title>
   <style>
     :root {
-      --bg: #253a66;
-      --surface: #2f4980;
-      --surface-2: #395796;
-      --border: #5578bf;
-      --border-sub: #4869ab;
-      --text: #f5f8ff;
-      --muted: #c6d6f5;
+      --bg: #111c33;
+      --surface: #182747;
+      --tile-bg: #3b5f9e;
+      --tile-bg-hover: #456db3;
+      --panel-bg: #1e3159;
+      --border: #557bc2;
+      --border-sub: #3c5991;
+      --text: #f4f7ff;
+      --muted: #c8d8f8;
       --gear-gold: #f5c418;
       --gear-blue: #2f4d8a;
       --accent: #f5c418;
       --accent-soft: rgba(245, 196, 24, 0.18);
       --danger: #ef4444;
-      --danger-soft: rgba(239, 68, 68, 0.2);
+      --danger-soft: rgba(239, 68, 68, 0.24);
+      --tile-shadow: 0 8px 18px rgba(6, 11, 22, 0.55);
       --font-display: 'Futura Condensed ExtraBold', 'Futura Condensed', Futura, 'Arial Narrow', Impact, sans-serif;
       --font-ui: 'Gill Sans', 'Trebuchet MS', system-ui, -apple-system, sans-serif;
-    }
-
-    body[data-theme="deep-bunker"] {
-      --bg: #15223d;
-      --surface: #1d2e52;
-      --surface-2: #263c69;
-      --border: #3d5c99;
-      --border-sub: #334e82;
-      --text: #f3f7ff;
-      --muted: #b5c7eb;
-      --gear-gold: #ffcf24;
-      --gear-blue: #1e335c;
-      --accent: #ffcf24;
-      --accent-soft: rgba(255, 207, 36, 0.18);
-    }
-
-    body[data-theme="sunlit-vault"] {
-      --bg: #365799;
-      --surface: #4368b3;
-      --surface-2: #5078c7;
-      --border: #7ea1e6;
-      --border-sub: #6b8fd6;
-      --text: #ffffff;
-      --muted: #dce7ff;
-      --gear-gold: #ffd42e;
-      --gear-blue: #3b5fa8;
-      --accent: #ffd42e;
-      --accent-soft: rgba(255, 212, 46, 0.22);
     }
 
     * {
@@ -61,11 +36,10 @@
       background: var(--bg);
       color: var(--text);
       font-family: var(--font-ui);
-      transition: background 0.2s ease, color 0.2s ease;
     }
 
     .app-wrap {
-      max-width: 1020px;
+      max-width: 1080px;
       margin: 0 auto;
     }
 
@@ -77,64 +51,37 @@
       background: var(--surface);
       border: 1.5px solid var(--border);
       border-radius: 16px;
-      box-shadow: 0 10px 28px rgba(10, 18, 36, 0.38);
+      box-shadow: 0 14px 32px rgba(5, 10, 20, 0.65);
     }
 
-    .palette-bar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding: 6px 10px;
-      border-radius: 10px;
-      background: rgba(15, 25, 48, 0.35);
-      border: 1px solid var(--border-sub);
-      font-size: 11px;
-    }
-
-    .palette-buttons {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-    }
-
-    .palette-btn {
-      padding: 4px 9px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background: var(--surface-2);
-      color: var(--text);
-      font-size: 10px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .palette-btn.is-active {
-      background: var(--accent);
-      color: #16223b;
-      border-color: var(--accent);
-    }
-
-    /* Czołówka: wspólna wysokość w osi dla Krypty, środka (logo + numer) oraz avatara */
+    /* Czołówka: wspólna wysokość w osi dla Krypty, środka (koło zębate) i avatara + wspólna linia podpisów pod spodem */
     .vault-header {
       --header-box: 116px;
       display: grid;
-      grid-template-columns: var(--header-box) minmax(0, 1fr) auto;
-      align-items: center;
+      grid-template-columns: var(--header-box) minmax(0, 1fr) var(--header-box);
+      align-items: start;
       gap: 12px;
       padding: 12px 14px;
-      background: var(--surface-2);
+      background: var(--panel-bg);
       border: 1.5px solid var(--border-sub);
       border-radius: 12px;
+      box-shadow: var(--tile-shadow);
     }
 
-    .side-col {
+    .header-slot {
       display: flex;
       flex-direction: column;
       align-items: center;
       gap: 6px;
       min-width: 0;
+    }
+
+    .header-visual-row {
+      height: var(--header-box);
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
 
     .vault-square-frame {
@@ -144,7 +91,8 @@
       border-radius: 12px;
       border: 2px solid var(--accent);
       overflow: hidden;
-      background: var(--bg);
+      background: var(--tile-bg);
+      box-shadow: var(--tile-shadow);
       flex-shrink: 0;
     }
 
@@ -165,7 +113,7 @@
       align-items: center;
       justify-content: center;
       gap: 3px;
-      background: linear-gradient(180deg, rgba(16, 26, 48, 0.15) 0%, rgba(16, 26, 48, 0.88) 100%);
+      background: linear-gradient(180deg, rgba(17, 28, 51, 0.15) 0%, rgba(17, 28, 51, 0.9) 100%);
     }
 
     .present-mini-av {
@@ -186,83 +134,6 @@
       display: block;
     }
 
-    .right-stats-avatar-row {
-      display: flex;
-      align-items: center;
-      justify-content: flex-end;
-      gap: 6px;
-      height: var(--header-box);
-    }
-
-    .pip-stats {
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      gap: 2px;
-      font-size: 9px;
-      font-weight: 700;
-      letter-spacing: 0.04em;
-      color: var(--accent);
-      text-align: left;
-      line-height: 1.2;
-      flex-shrink: 0;
-    }
-
-    .pip-stats span {
-      white-space: nowrap;
-    }
-
-    .avatar-square-btn {
-      width: var(--header-box);
-      height: var(--header-box);
-      padding: 0;
-      border-radius: 12px;
-      border: 2px solid var(--accent);
-      overflow: hidden;
-      background: #e7e1d3;
-      cursor: pointer;
-      flex-shrink: 0;
-    }
-
-    .avatar-square-btn:hover {
-      border-color: #ffffff;
-    }
-
-    .avatar-square-btn img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      object-position: 50% 22%;
-      display: block;
-    }
-
-    .side-caption {
-      width: var(--header-box);
-      font-size: 10px;
-      line-height: 1.2;
-      color: var(--muted);
-      text-align: center;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: clip;
-    }
-
-    .right-caption-wrap {
-      display: flex;
-      justify-content: flex-end;
-      width: 100%;
-    }
-
-    /* Środek czołówki: nigdy nie wyższy niż --header-box */
-    .vault-center {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      height: var(--header-box);
-      min-width: 0;
-      width: 100%;
-    }
-
     .gear-emblem {
       position: relative;
       height: var(--header-box);
@@ -273,11 +144,6 @@
       justify-content: center;
     }
 
-    .gear-emblem.is-winged {
-      aspect-ratio: 220 / 120;
-      width: auto;
-    }
-
     .gear-graphic {
       position: absolute;
       inset: 0;
@@ -285,6 +151,7 @@
       height: 100%;
       object-fit: contain;
       display: block;
+      filter: drop-shadow(0 4px 10px rgba(6, 11, 22, 0.45));
     }
 
     .gear-graphic--desktop {
@@ -318,14 +185,70 @@
       transform: translateY(1px);
     }
 
+    .avatar-square-btn {
+      width: var(--header-box);
+      height: var(--header-box);
+      padding: 0;
+      border-radius: 12px;
+      border: 2px solid var(--accent);
+      overflow: hidden;
+      background: #e7e1d3;
+      box-shadow: var(--tile-shadow);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .avatar-square-btn:hover {
+      border-color: #ffffff;
+    }
+
+    .avatar-square-btn img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: 50% 22%;
+      display: block;
+    }
+
+    .side-caption {
+      width: var(--header-box);
+      height: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      line-height: 1.2;
+      color: var(--muted);
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: clip;
+    }
+
+    .center-brand-caption {
+      height: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-display);
+      font-size: 14px;
+      font-weight: 900;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--accent);
+      line-height: 1;
+      white-space: nowrap;
+    }
+
     .profile-editor {
-      background: var(--surface-2);
+      background: var(--panel-bg);
       border: 1.5px solid var(--accent);
       border-radius: 12px;
       padding: 12px 14px;
       display: none;
       flex-direction: column;
       gap: 10px;
+      box-shadow: var(--tile-shadow);
     }
 
     .profile-editor.is-open {
@@ -374,7 +297,7 @@
       border-radius: 8px;
       border: 1px solid var(--accent);
       background: var(--accent);
-      color: #16223b;
+      color: #111c33;
       font-family: var(--font-display);
       font-size: 12px;
       font-weight: 900;
@@ -399,7 +322,8 @@
       gap: 12px;
     }
 
-    .module-tile {
+    .module-tile,
+    .filler-tile {
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -407,38 +331,59 @@
       text-align: center;
       gap: 10px;
       padding: 12px;
-      background: var(--surface-2);
-      border: 1.5px solid var(--border-sub);
+      background: var(--tile-bg);
+      border: 1.5px solid var(--border);
       border-radius: 12px;
       color: var(--text);
       font-family: var(--font-ui);
-      cursor: pointer;
+      box-shadow: var(--tile-shadow);
       height: 100%;
-      transition: border-color 0.15s ease, transform 0.15s ease, background 0.15s ease;
+    }
+
+    .module-tile {
+      cursor: pointer;
+      transition: border-color 0.15s ease, transform 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
     }
 
     .module-tile:hover,
     .module-tile.is-selected {
+      background: var(--tile-bg-hover);
       border-color: var(--accent);
-      transform: translateY(-1px);
+      transform: translateY(-2px);
+      box-shadow: 0 12px 22px rgba(5, 10, 20, 0.68);
     }
 
     .module-tile.is-selected {
-      background: linear-gradient(180deg, var(--accent-soft) 0%, var(--surface-2) 100%);
+      background: linear-gradient(180deg, rgba(245, 196, 24, 0.18) 0%, var(--tile-bg) 100%);
     }
 
     .module-tile.is-danger {
-      border-color: rgba(239, 68, 68, 0.85);
-      background: linear-gradient(180deg, var(--danger-soft) 0%, var(--surface-2) 100%);
+      border-color: rgba(239, 68, 68, 0.9);
+      background: linear-gradient(180deg, var(--danger-soft) 0%, #364f82 100%);
     }
 
     .module-tile.is-danger:hover {
       border-color: var(--danger);
-      background: rgba(239, 68, 68, 0.24);
+      background: rgba(239, 68, 68, 0.3);
     }
 
     .module-tile.is-danger .module-title {
       color: #fecaca;
+    }
+
+    /* Bledsze, lekko wyszarzone ślepe uliczki wypełniające niepełny rząd */
+    .filler-tile {
+      display: none;
+      background: #283c63;
+      border-style: dashed;
+      border-color: #466196;
+      opacity: 0.72;
+      box-shadow: 0 4px 10px rgba(6, 11, 22, 0.35);
+      cursor: default;
+    }
+
+    .filler-tile .module-img {
+      filter: grayscale(0.45) brightness(0.76) saturate(0.75);
     }
 
     .tile-header {
@@ -482,7 +427,7 @@
       width: 100%;
       aspect-ratio: 16 / 10;
       border-radius: 10px;
-      border: 1px solid var(--border);
+      border: 1px solid rgba(255, 255, 255, 0.16);
       overflow: hidden;
       background: var(--bg);
       flex-shrink: 0;
@@ -504,8 +449,9 @@
       gap: 12px;
       padding: 16px;
       border-radius: 12px;
-      background: var(--surface-2);
+      background: var(--panel-bg);
       border: 1.5px solid var(--accent);
+      box-shadow: var(--tile-shadow);
     }
 
     .wip-panel.is-open {
@@ -539,7 +485,7 @@
     }
 
     .module-status-bar {
-      background: var(--surface-2);
+      background: var(--panel-bg);
       border: 1.5px solid var(--border-sub);
       border-radius: 12px;
       padding: 12px 14px;
@@ -551,11 +497,23 @@
       justify-content: space-between;
       gap: 10px;
       flex-wrap: wrap;
+      box-shadow: var(--tile-shadow);
     }
 
     .idle-hint {
       font-size: 10px;
       color: var(--muted);
+    }
+
+    /* Ustawienie poziome / szersze ekrany: 4 kafelki w rzędzie + 2 bledsze ślepe uliczki do domknięcia 2. rzędu */
+    @media (min-width: 900px), (max-width: 760px) and (orientation: landscape) {
+      .vault-modules-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+
+      .filler-tile {
+        display: flex;
+      }
     }
 
     @media (max-width: 760px) {
@@ -570,13 +528,14 @@
 
       .vault-header {
         --header-box: 74px;
-        grid-template-columns: var(--header-box) minmax(0, 1fr) auto;
-        gap: 6px;
-        padding: 8px;
+        grid-template-columns: var(--header-box) minmax(0, 1fr) var(--header-box);
+        gap: 8px;
+        padding: 10px;
       }
 
-      .pip-stats {
-        font-size: 8px;
+      .center-brand-caption {
+        font-size: 11px;
+        letter-spacing: 0.08em;
       }
 
       .side-caption {
@@ -596,7 +555,8 @@
         gap: 8px;
       }
 
-      .module-tile {
+      .module-tile,
+      .filler-tile {
         padding: 9px;
         gap: 8px;
       }
@@ -613,53 +573,43 @@
     }
   </style>
 </head>
-<body data-theme="vault-blue">
+<body>
   <main class="app-wrap">
     <section class="vault-shell" aria-label="Wnętrze Krypty">
-      <div class="palette-bar">
-        <span>Test odcieni Krypty i koła zębatego:</span>
-        <div class="palette-buttons">
-          <button type="button" class="palette-btn is-active" data-set-theme="vault-blue" onclick="setTheme('vault-blue', this)">Błękit Krypty</button>
-          <button type="button" class="palette-btn" data-set-theme="deep-bunker" onclick="setTheme('deep-bunker', this)">Głęboki Granat</button>
-          <button type="button" class="palette-btn" data-set-theme="sunlit-vault" onclick="setTheme('sunlit-vault', this)">Jasny Niebieski</button>
-        </div>
-      </div>
-
       <header class="vault-header">
-        <div class="side-col">
-          <div class="vault-square-frame">
-            <img src="assets/krypta.jpeg" alt="Krypta" />
-            <div id="presentOverlay" class="present-overlay"></div>
+        <div class="header-slot">
+          <div class="header-visual-row">
+            <div class="vault-square-frame">
+              <img src="assets/krypta.jpeg" alt="Krypta" />
+              <div id="presentOverlay" class="present-overlay"></div>
+            </div>
           </div>
           <span class="side-caption">krypta</span>
         </div>
 
-        <div class="vault-center">
-          <div class="gear-emblem" aria-label="Numer Krypty">
-            <img
-              class="gear-graphic gear-graphic--mobile"
-              src="assets/logo_vault_tec_4.svg"
-              alt=""
-              aria-hidden="true"
-            />
-            <img
-              class="gear-graphic gear-graphic--desktop"
-              src="assets/logo_vault_tec_5.svg"
-              alt=""
-              aria-hidden="true"
-            />
-            <span id="vaultNumberBadge" class="gear-number">061</span>
+        <div class="header-slot">
+          <div class="header-visual-row">
+            <div class="gear-emblem" aria-label="Numer Krypty">
+              <img
+                class="gear-graphic gear-graphic--mobile"
+                src="assets/logo_vault_tec_4.svg"
+                alt=""
+                aria-hidden="true"
+              />
+              <img
+                class="gear-graphic gear-graphic--desktop"
+                src="assets/logo_vault_tec_5.svg"
+                alt=""
+                aria-hidden="true"
+              />
+              <span id="vaultNumberBadge" class="gear-number">061</span>
+            </div>
           </div>
+          <span class="center-brand-caption">FAMILY-SHELTER</span>
         </div>
 
-        <div class="side-col">
-          <div class="right-stats-avatar-row">
-            <div class="pip-stats" aria-label="Statystyki mieszkańca">
-              <span>K: 7</span>
-              <span>S: 6</span>
-              <span>Z: 8</span>
-              <span>E: 5</span>
-            </div>
+        <div class="header-slot">
+          <div class="header-visual-row">
             <button
               type="button"
               class="avatar-square-btn"
@@ -669,9 +619,7 @@
               <img id="vaultHeaderAvatar" src="assets/avatar_1.jpg" alt="Avatar mieszkańca" />
             </button>
           </div>
-          <div class="right-caption-wrap">
-            <span id="residentShortName" class="side-caption">mieszkaniec</span>
-          </div>
+          <span id="residentShortName" class="side-caption">mieszkaniec</span>
         </div>
       </header>
 
@@ -715,7 +663,6 @@
   <script>
     const SESSION_KEY = 'fs_vault_session_v1';
     const DEVICE_KEY = 'fs_remembered_device_v1';
-    const THEME_KEY = 'fs_vault_theme_v1';
     const IDLE_LIMIT_MS = 10 * 60 * 1000;
 
     const VAULT_MODULES_6 = [
@@ -758,24 +705,21 @@
       }
     ];
 
+    const DEADEND_FILLERS = [
+      {
+        title: 'ŚLEPA ULICZKA',
+        sub: 'BRAK PRZEJŚCIA',
+        img: 'assets/slepa_uliczka_2.jpg'
+      },
+      {
+        title: 'ŚLEPA ULICZKA',
+        sub: 'BRAK PRZEJŚCIA',
+        img: 'assets/slepa_uliczka_3.jpg'
+      }
+    ];
+
     let currentSession = null;
     let idleTimer = null;
-
-    function setTheme(themeName, btnEl) {
-      document.body.setAttribute('data-theme', themeName);
-      document.querySelectorAll('.palette-btn').forEach(function (b) {
-        b.classList.remove('is-active');
-      });
-      if (btnEl) {
-        btnEl.classList.add('is-active');
-      } else {
-        const match = document.querySelector('.palette-btn[data-set-theme="' + themeName + '"]');
-        if (match) match.classList.add('is-active');
-      }
-      try {
-        localStorage.setItem(THEME_KEY, themeName);
-      } catch (e) {}
-    }
 
     function loadSession() {
       try {
@@ -888,7 +832,7 @@
 
     function renderModules() {
       const grid = document.getElementById('vaultModulesGrid');
-      grid.innerHTML = VAULT_MODULES_6.map(function (mod) {
+      const moduleTiles = VAULT_MODULES_6.map(function (mod) {
         const dangerClass = mod.danger ? ' is-danger' : '';
         return `
           <button
@@ -906,6 +850,22 @@
           </button>
         `;
       }).join('');
+
+      const fillerTiles = DEADEND_FILLERS.map(function (f) {
+        return `
+          <div class="filler-tile" aria-hidden="true">
+            <div class="tile-header">
+              <span class="module-title">${f.title}</span>
+              <span class="module-sub">${f.sub}</span>
+            </div>
+            <div class="module-media">
+              <img class="module-img" src="${f.img}" alt="" />
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      grid.innerHTML = moduleTiles + fillerTiles;
     }
 
     function selectModule(modId, btnEl) {
@@ -929,11 +889,6 @@
     }
 
     (function initVault() {
-      try {
-        const savedTheme = localStorage.getItem(THEME_KEY);
-        if (savedTheme) setTheme(savedTheme);
-      } catch (e) {}
-
       const session = loadSession();
       if (!session || !session.login) {
         window.location.href = 'index.html';
