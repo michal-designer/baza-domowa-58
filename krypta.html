@@ -108,11 +108,15 @@
       right: 0;
       bottom: 0;
       padding: 4px;
-      display: flex;
+      display: none;
       align-items: center;
       justify-content: center;
       gap: 3px;
       background: linear-gradient(180deg, rgba(17, 28, 51, 0.15) 0%, rgba(17, 28, 51, 0.9) 100%);
+    }
+
+    .present-overlay.has-residents {
+      display: flex;
     }
 
     .present-mini-av {
@@ -571,7 +575,6 @@
         height: calc(9px * 1.25 * 2);
       }
 
-      /* W pionie oba teksty ustawione czysto w osi układu */
       .module-status-bar {
         flex-direction: column;
         align-items: center;
@@ -621,7 +624,7 @@
               type="button"
               class="avatar-square-btn"
               onclick="toggleProfileEditor()"
-              title="Zmień imię lub hasło"
+              title="Zmień imię, hasło lub skórkę avatara"
             >
               <img id="vaultHeaderAvatar" src="assets/avatar_1.jpg" alt="Avatar mieszkańca" />
             </button>
@@ -632,7 +635,7 @@
 
       <div id="profileEditor" class="profile-editor">
         <div style="font-size:11px;font-weight:700;color:var(--accent);text-transform:uppercase;">
-          Ustawienia mieszkańca (zmiana imienia i hasła)
+          Ustawienia mieszkańca (imię, hasło, skórka avatara)
         </div>
         <div class="profile-editor-grid">
           <div class="field-group">
@@ -643,6 +646,10 @@
             <label class="field-label" for="editResidentPass">Nowe hasło</label>
             <input id="editResidentPass" class="field-input" type="password" placeholder="Pozostaw puste lub wpisz nowe" />
           </div>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+          <span class="field-label">Skórka:</span>
+          <button type="button" class="btn-cancel" onclick="cycleResidentSkin()">Następny avatar (1–16)</button>
         </div>
         <div class="editor-actions">
           <button type="button" class="btn-cancel" onclick="toggleProfileEditor(false)">Anuluj</button>
@@ -673,6 +680,7 @@
     const SESSION_KEY = 'fs_vault_session_v1';
     const DEVICE_KEY = 'fs_remembered_device_v1';
     const KNOWN_LOGINS_KEY = 'fs_known_logins_v1';
+    const PRESENCE_KEY = 'fs_vault_presence_v1';
     const IDLE_LIMIT_MS = 10 * 60 * 1000;
 
     const VAULT_MODULES_6 = [
@@ -680,7 +688,8 @@
         id: 'planner',
         title: 'TERMINARZ / PLANER',
         sub: 'PLAN RODZINY I ZADANIA DNIA',
-        img: 'assets/planer.jpg'
+        img: 'assets/planer.jpg',
+        href: 'planer.html'
       },
       {
         id: 'cooking',
@@ -746,7 +755,25 @@
       } catch (e) {}
     }
 
+    function removeFromPresence(vault, login) {
+      try {
+        const raw = localStorage.getItem(PRESENCE_KEY);
+        if (!raw) return;
+        const map = JSON.parse(raw);
+        const vKey = String(vault || '061');
+        if (Array.isArray(map[vKey])) {
+          map[vKey] = map[vKey].filter(function (p) {
+            return (p.login || '').toLowerCase() !== (login || '').toLowerCase();
+          });
+          localStorage.setItem(PRESENCE_KEY, JSON.stringify(map));
+        }
+      } catch (e) {}
+    }
+
     function exitVault(reason) {
+      if (currentSession) {
+        removeFromPresence(currentSession.vault, currentSession.login);
+      }
       try {
         localStorage.removeItem(SESSION_KEY);
         if (reason === 'idle') {
@@ -771,18 +798,52 @@
       resetIdleTimer();
     }
 
-    function renderPresentOverlay(activeLogin, activeAvatarSrc) {
-      const overlay = document.getElementById('presentOverlay');
-      const members = [
-        { name: activeLogin || 'ty', src: activeAvatarSrc || 'assets/avatar_1.jpg' },
-        { name: 'domownik', src: 'assets/avatar_2.jpg' },
-        { name: 'domownik', src: 'assets/avatar_4.jpg' }
-      ];
+    function getActiveVaultResidents(vaultCode) {
+      const list = [];
+      if (currentSession && currentSession.login) {
+        list.push({
+          login: currentSession.login,
+          avatarSrc: currentSession.avatarSrc || 'assets/avatar_1.jpg'
+        });
+      }
+      try {
+        const raw = localStorage.getItem(PRESENCE_KEY);
+        if (raw) {
+          const map = JSON.parse(raw);
+          const extra = Array.isArray(map[String(vaultCode)]) ? map[String(vaultCode)] : [];
+          extra.forEach(function (item) {
+            if (!item || !item.login) return;
+            const exists = list.some(function (x) {
+              return x.login.toLowerCase() === item.login.toLowerCase();
+            });
+            if (!exists) {
+              list.push({
+                login: item.login,
+                avatarSrc: item.avatarSrc || 'assets/avatar_1.jpg'
+              });
+            }
+          });
+        }
+      } catch (e) {}
+      return list;
+    }
 
-      overlay.innerHTML = members.map(function (m) {
+    function renderPresentOverlay() {
+      const overlay = document.getElementById('presentOverlay');
+      const vaultCode = currentSession ? (currentSession.vault || '061') : '061';
+      const residents = getActiveVaultResidents(vaultCode);
+
+      if (!residents.length) {
+        overlay.classList.remove('has-residents');
+        overlay.innerHTML = '';
+        return;
+      }
+
+      overlay.classList.add('has-residents');
+      overlay.innerHTML = residents.map(function (m) {
         return `
-          <span class="present-mini-av" title="${m.name}">
-            <img src="${m.src}" alt="${m.name}" />
+          <span class="present-mini-av" title="${m.login}">
+            <img src="${m.avatarSrc}" alt="${m.login}" />
           </span>
         `;
       }).join('');
@@ -797,7 +858,16 @@
       document.getElementById('vaultHeaderAvatar').src = avatarSrc;
       document.getElementById('residentShortName').textContent = login;
       document.getElementById('editResidentName').value = currentSession.login || '';
-      renderPresentOverlay(currentSession.login, avatarSrc);
+      renderPresentOverlay();
+    }
+
+    function cycleResidentSkin() {
+      const currentSrc = currentSession.avatarSrc || '';
+      const match = /avatar_(\d+)\.jpg/.exec(currentSrc);
+      const nextNum = match ? ((parseInt(match[1], 10) % 16) + 1) : 1;
+      currentSession.avatarSrc = 'assets/avatar_' + nextNum + '.jpg';
+      currentSession.isCustom = false;
+      document.getElementById('vaultHeaderAvatar').src = currentSession.avatarSrc;
     }
 
     function toggleProfileEditor(forceState) {
@@ -822,21 +892,13 @@
       saveSession(currentSession);
 
       try {
-        const list = JSON.parse(localStorage.getItem(KNOWN_LOGINS_KEY) || '[]');
-        if (newName && Array.isArray(list)) {
-          const updated = [{ ...currentSession, login: newName }, ...list.filter(function (x) {
-            return x.login.toLowerCase() !== newName.toLowerCase();
-          })];
-          localStorage.setItem(KNOWN_LOGINS_KEY, JSON.stringify(updated.slice(0, 20)));
-        }
-      } catch (e) {}
-
-      try {
-        const rawDev = localStorage.getItem(DEVICE_KEY);
-        if (rawDev) {
-          const dev = JSON.parse(rawDev);
-          if (newName) dev.login = newName;
-          localStorage.setItem(DEVICE_KEY, JSON.stringify(dev));
+        const raw = localStorage.getItem(PRESENCE_KEY);
+        const map = raw ? JSON.parse(raw) : {};
+        const vKey = String(currentSession.vault || '061');
+        if (Array.isArray(map[vKey]) && map[vKey].length) {
+          map[vKey][0].login = currentSession.login;
+          map[vKey][0].avatarSrc = currentSession.avatarSrc;
+          localStorage.setItem(PRESENCE_KEY, JSON.stringify(map));
         }
       } catch (e) {}
 
@@ -894,12 +956,17 @@
         return;
       }
 
+      const mod = VAULT_MODULES_6.find(function (m) { return m.id === modId; });
+      if (mod && mod.href) {
+        window.location.href = mod.href;
+        return;
+      }
+
       document.querySelectorAll('.module-tile').forEach(function (el) {
         el.classList.remove('is-selected');
       });
       if (btnEl) btnEl.classList.add('is-selected');
 
-      const mod = VAULT_MODULES_6.find(function (m) { return m.id === modId; });
       if (mod) {
         document.getElementById('wipTitle').textContent = 'PRACUJEMY NAD POKOJEM: ' + mod.title;
         document.getElementById('wipPanel').classList.add('is-open');
@@ -907,6 +974,12 @@
           'Trwają prace nad modułem "' + mod.title + '" — docelowa podstrona pojawi się w kolejnym etapie.';
       }
     }
+
+    window.addEventListener('storage', function (ev) {
+      if (ev.key === PRESENCE_KEY || ev.key === SESSION_KEY) {
+        renderPresentOverlay();
+      }
+    });
 
     (function initVault() {
       const session = loadSession();
