@@ -6,17 +6,20 @@
   <title>FAMILY-SHELTER — Wejście do Krypty</title>
   <style>
     :root {
-      --bg: #11161c;
-      --surface: #182029;
-      --surface-2: #202b37;
-      --border: #2f3e4e;
-      --border-sub: #354659;
-      --text: #eef3f8;
-      --muted: #9fb0c2;
-      --accent: #ffd400;
-      --accent-soft: rgba(255, 212, 0, 0.16);
-      --accent-ink: #11161c;
-      --ok: #38bdf8;
+      --bg: #111c33;
+      --surface: #182747;
+      --tile-bg: #3b5f9e;
+      --tile-bg-hover: #456db3;
+      --panel-bg: #1e3159;
+      --border: #557bc2;
+      --border-sub: #3c5991;
+      --text: #f4f7ff;
+      --muted: #c8d8f8;
+      --accent: #f5c418;
+      --accent-soft: rgba(245, 196, 24, 0.18);
+      --accent-ink: #111c33;
+      --ok: #7dd3fc;
+      --tile-shadow: 0 8px 18px rgba(6, 11, 22, 0.55);
       --font-display: 'Futura Condensed ExtraBold', 'Futura Condensed', Futura, 'Arial Narrow', Impact, sans-serif;
       --font-ui: 'Gill Sans', 'Trebuchet MS', system-ui, -apple-system, sans-serif;
     }
@@ -46,7 +49,7 @@
       background: var(--surface);
       border: 1.5px solid var(--border);
       border-radius: 16px;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+      box-shadow: 0 14px 32px rgba(5, 10, 20, 0.65);
     }
 
     .boot-hero-frame {
@@ -56,7 +59,8 @@
       border-radius: 12px;
       border: 1.5px solid var(--border-sub);
       overflow: hidden;
-      background: var(--surface-2);
+      background: var(--tile-bg);
+      box-shadow: var(--tile-shadow);
     }
 
     .boot-hero-img,
@@ -72,8 +76,8 @@
       position: absolute;
       inset: 0;
       background:
-        linear-gradient(180deg, rgba(17, 22, 28, 0.74) 0%, rgba(17, 22, 28, 0.14) 45%, rgba(17, 22, 28, 0.88) 100%),
-        radial-gradient(circle at center, transparent 48%, rgba(17, 22, 28, 0.65) 100%);
+        linear-gradient(180deg, rgba(17, 28, 51, 0.78) 0%, rgba(17, 28, 51, 0.14) 45%, rgba(17, 28, 51, 0.9) 100%),
+        radial-gradient(circle at center, transparent 48%, rgba(17, 28, 51, 0.68) 100%);
       pointer-events: none;
     }
 
@@ -118,7 +122,7 @@
       text-transform: uppercase;
       padding: 3px 8px;
       border-radius: 999px;
-      background: rgba(17, 22, 28, 0.82);
+      background: rgba(17, 28, 51, 0.85);
       border: 1px solid var(--border-sub);
       color: var(--ok);
       white-space: nowrap;
@@ -147,7 +151,7 @@
       width: 110px;
       height: 5px;
       border-radius: 999px;
-      background: rgba(17, 22, 28, 0.85);
+      background: rgba(17, 28, 51, 0.85);
       border: 1px solid var(--border-sub);
       overflow: hidden;
       flex-shrink: 0;
@@ -175,34 +179,44 @@
       text-align: center;
       gap: 10px;
       padding: 12px;
-      background: var(--surface-2);
-      border: 1.5px solid var(--border-sub);
+      background: var(--tile-bg);
+      border: 1.5px solid var(--border);
       border-radius: 12px;
       color: var(--text);
       font-family: var(--font-ui);
+      box-shadow: var(--tile-shadow);
       height: 100%;
     }
 
     .action-tile {
       cursor: pointer;
-      transition: border-color 0.15s ease, transform 0.15s ease, background 0.15s ease;
+      transition: border-color 0.15s ease, transform 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
     }
 
     .action-tile:hover,
     .action-tile.is-selected {
+      background: var(--tile-bg-hover);
       border-color: var(--accent);
-      transform: translateY(-1px);
+      transform: translateY(-2px);
+      box-shadow: 0 12px 22px rgba(5, 10, 20, 0.68);
     }
 
     .action-tile.is-selected {
-      background: linear-gradient(180deg, rgba(255, 212, 0, 0.12) 0%, var(--surface-2) 100%);
+      background: linear-gradient(180deg, rgba(245, 196, 24, 0.18) 0%, var(--tile-bg) 100%);
     }
 
     .deadend-tile {
       display: none;
-      opacity: 0.72;
+      background: #283c63;
       border-style: dashed;
+      border-color: #466196;
+      opacity: 0.72;
+      box-shadow: 0 4px 10px rgba(6, 11, 22, 0.35);
       cursor: default;
+    }
+
+    .deadend-tile .tile-img {
+      filter: grayscale(0.45) brightness(0.76) saturate(0.75);
     }
 
     .tile-header {
@@ -228,7 +242,6 @@
       overflow: hidden;
     }
 
-    /* Rygor maksymalnie 2 linijek opisu z rezerwą miejsca na drugą linijkę */
     .tile-sub {
       font-size: 10px;
       font-weight: 700;
@@ -247,20 +260,21 @@
       width: 100%;
       aspect-ratio: 16 / 10;
       border-radius: 10px;
-      border: 1px solid var(--border);
+      border: 1px solid rgba(255, 255, 255, 0.16);
       overflow: hidden;
       background: var(--bg);
       flex-shrink: 0;
     }
 
     .flow-panel {
-      background: var(--surface-2);
+      background: var(--panel-bg);
       border: 1.5px solid var(--border-sub);
       border-radius: 12px;
       padding: 14px;
       display: flex;
       flex-direction: column;
       gap: 12px;
+      box-shadow: var(--tile-shadow);
     }
 
     .flow-head {
@@ -270,7 +284,7 @@
       justify-content: space-between;
       gap: 8px;
       padding-bottom: 8px;
-      border-bottom: 1px solid var(--border);
+      border-bottom: 1px solid var(--border-sub);
     }
 
     .flow-title {
@@ -361,8 +375,8 @@
       gap: 10px;
       padding: 10px;
       border-radius: 10px;
-      background: rgba(17, 22, 28, 0.55);
-      border: 1px solid var(--border);
+      background: rgba(17, 28, 51, 0.55);
+      border: 1px solid var(--border-sub);
     }
 
     .avatar-top-bar {
@@ -401,8 +415,8 @@
     .photo-mini-btn {
       padding: 7px 11px;
       border-radius: 8px;
-      border: 1px solid var(--border-sub);
-      background: var(--surface-2);
+      border: 1px solid var(--border);
+      background: var(--tile-bg);
       color: var(--text);
       font-size: 11px;
       font-weight: 700;
@@ -488,16 +502,16 @@
     .flow-feedback {
       padding: 9px 12px;
       border-radius: 8px;
-      background: rgba(56, 189, 248, 0.12);
-      border: 1px solid rgba(56, 189, 248, 0.35);
+      background: rgba(125, 211, 252, 0.12);
+      border: 1px solid rgba(125, 211, 252, 0.35);
       color: var(--text);
       font-size: 11px;
       line-height: 1.4;
     }
 
     .flow-feedback.is-waiting {
-      background: rgba(255, 212, 0, 0.12);
-      border-color: rgba(255, 212, 0, 0.45);
+      background: rgba(245, 196, 24, 0.14);
+      border-color: rgba(245, 196, 24, 0.5);
       color: var(--accent);
     }
 
@@ -635,7 +649,7 @@
         <div class="deadend-tile" aria-hidden="true">
           <div class="tile-header">
             <span class="tile-title">ŚLEPA ULICZKA</span>
-            <span class="tile-sub">BRAK DALSZEGO PRZEJŚCIA W TYM SEKTORZE</span>
+            <span class="tile-sub">BRAK DALSZEGO PRZEJŚCIA</span>
           </div>
           <div class="tile-media">
             <img class="tile-img" src="assets/slepa_uliczka.jpeg" alt="" />
