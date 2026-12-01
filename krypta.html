@@ -237,19 +237,38 @@
     }
 
     @media (max-width: 760px) {
-      body {
-        padding: 10px;
-      }
+  body {
+    padding: 10px;
+  }
 
-      .vault-shell {
-        padding: 12px;
-        gap: 10px;
-      }
+  .vault-shell {
+    padding: 12px;
+    gap: 10px;
+  }
 
-      .vault-modules-grid {
-        grid-template-columns: 1fr;
-        gap: 10px;
-      }
+  .vault-modules-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .module-tile {
+    padding: 9px;
+    gap: 8px;
+  }
+
+  .tile-header {
+    min-height: 42px;
+  }
+
+  .module-title {
+    font-size: 14px;
+    letter-spacing: 0.05em;
+  }
+
+  .module-sub {
+    font-size: 9px;
+  }
+}
 
       .tile-header {
         min-height: 0;
