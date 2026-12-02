@@ -44,7 +44,6 @@
     }
 
     .vault-shell {
-      position: relative;
       display: flex;
       flex-direction: column;
       gap: 14px;
@@ -53,23 +52,6 @@
       border: 1.5px solid var(--border);
       border-radius: 16px;
       box-shadow: 0 14px 32px rgba(5, 10, 20, 0.65);
-      overflow: hidden;
-    }
-
-    /* Delikatny podkład z futurystycznego centrum Krypty */
-    .vault-shell::before {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background: url('assets/futurystyczne_centrum.png') center / cover no-repeat;
-      opacity: 0.12;
-      pointer-events: none;
-      z-index: 0;
-    }
-
-    .vault-shell > * {
-      position: relative;
-      z-index: 1;
     }
 
     .vault-header {
@@ -259,102 +241,6 @@
       color: var(--accent);
       line-height: 1;
       white-space: nowrap;
-    }
-
-    /* Alarmowy dzwonek z przelatującą czerwoną poświatą */
-    @keyframes redBeaconSweep {
-      0% {
-        box-shadow: 0 0 0 2px #ef4444, 0 0 16px rgba(239, 68, 68, 0.55), inset 0 0 16px rgba(239, 68, 68, 0.25);
-        background: rgba(110, 18, 28, 0.92);
-      }
-      50% {
-        box-shadow: 0 0 0 3px #ff9999, 0 0 32px rgba(255, 65, 65, 0.92), inset 0 0 28px rgba(255, 110, 110, 0.42);
-        background: rgba(165, 24, 36, 0.96);
-      }
-      100% {
-        box-shadow: 0 0 0 2px #ef4444, 0 0 16px rgba(239, 68, 68, 0.55), inset 0 0 16px rgba(239, 68, 68, 0.25);
-        background: rgba(110, 18, 28, 0.92);
-      }
-    }
-
-    .bell-alarm-panel {
-      display: none;
-      flex-direction: column;
-      gap: 10px;
-      padding: 12px 14px;
-      border-radius: 12px;
-      border: 2px solid #ff7b7b;
-      animation: redBeaconSweep 1.1s infinite ease-in-out;
-    }
-
-    .bell-alarm-panel.is-open {
-      display: flex;
-    }
-
-    .bell-alarm-row {
-      display: grid;
-      grid-template-columns: 68px minmax(0, 1fr) auto;
-      gap: 12px;
-      align-items: center;
-    }
-
-    .bell-caller-av {
-      width: 68px;
-      height: 68px;
-      border-radius: 10px;
-      border: 2px solid #ffffff;
-      object-fit: cover;
-      object-position: 50% 22%;
-      display: block;
-    }
-
-    .bell-alarm-title {
-      font-family: var(--font-display);
-      font-size: 18px;
-      font-weight: 900;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: #ffffff;
-    }
-
-    .bell-alarm-sub {
-      font-size: 12px;
-      color: #fee2e2;
-      margin-top: 2px;
-    }
-
-    .bell-alarm-btns {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-
-    .btn-allow {
-      padding: 8px 12px;
-      border-radius: 8px;
-      border: 1.5px solid #86efac;
-      background: #15803d;
-      color: #ffffff;
-      font-family: var(--font-display);
-      font-size: 12px;
-      font-weight: 900;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      cursor: pointer;
-    }
-
-    .btn-deny {
-      padding: 8px 12px;
-      border-radius: 8px;
-      border: 1.5px solid #fca5a5;
-      background: #991b1b;
-      color: #ffffff;
-      font-family: var(--font-display);
-      font-size: 12px;
-      font-weight: 900;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      cursor: pointer;
     }
 
     .profile-editor {
@@ -669,14 +555,6 @@
         grid-template-columns: 1fr;
       }
 
-      .bell-alarm-row {
-        grid-template-columns: 56px minmax(0, 1fr);
-      }
-
-      .bell-alarm-btns {
-        grid-column: 1 / -1;
-      }
-
       .vault-modules-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 8px;
@@ -712,7 +590,7 @@
         <div class="header-slot">
           <div class="header-visual-row">
             <div class="vault-square-frame">
-              <img src="assets/krypta_srodek_2.jpg" alt="Krypta" onerror="this.src='assets/krypta.jpeg'" />
+              <img src="assets/krypta.jpeg" alt="Krypta" />
               <div id="presentOverlay" class="present-overlay"></div>
             </div>
           </div>
@@ -754,21 +632,6 @@
           <span id="residentShortName" class="side-caption">mieszkaniec</span>
         </div>
       </header>
-
-      <div id="bellAlarmPanel" class="bell-alarm-panel" aria-live="assertive">
-        <div class="bell-alarm-row">
-          <img id="bellCallerAvatar" class="bell-caller-av" src="assets/avatar_2.jpg" alt="Avatar dzwoniącego" />
-          <div>
-            <div class="bell-alarm-title">ALARM DZWONKA — PROŚBA O WEJŚCIE</div>
-            <div id="bellCallerDesc" class="bell-alarm-sub">Dzwoni osoba do Krypty. Przyznać stały dostęp?</div>
-          </div>
-          <div class="bell-alarm-btns">
-            <button type="button" class="btn-allow" onclick="decideBell(true)">TAK (na stałe)</button>
-            <button type="button" class="btn-deny" onclick="decideBell(false)">NIE</button>
-            <button type="button" class="btn-cancel" onclick="toggleSiren()">Syrena WŁ/WYŁ</button>
-          </div>
-        </div>
-      </div>
 
       <div id="profileEditor" class="profile-editor">
         <div style="font-size:11px;font-weight:700;color:var(--accent);text-transform:uppercase;">
@@ -816,15 +679,14 @@
   <script>
     const SESSION_KEY = 'fs_vault_session_v1';
     const DEVICE_KEY = 'fs_remembered_device_v1';
+    const KNOWN_LOGINS_KEY = 'fs_known_logins_v1';
     const PRESENCE_KEY = 'fs_vault_presence_v1';
-    const BELLS_KEY = 'fs_vault_bells_v1';
-    const ALLOWED_KEY = 'fs_vault_allowed_v1';
     const IDLE_LIMIT_MS = 10 * 60 * 1000;
 
     const VAULT_MODULES_6 = [
       {
         id: 'planner',
-        title: 'PRACOPLANER / ŻARŁOPLAN',
+        title: 'TERMINARZ / PLANER',
         sub: 'PLAN RODZINY I ZADANIA DNIA',
         img: 'assets/planer.jpg',
         href: 'planer.html'
@@ -877,157 +739,38 @@
 
     let currentSession = null;
     let idleTimer = null;
-    let activeBell = null;
-
-    let audioCtx = null;
-    let osc = null;
-    let lfo = null;
-    let gain = null;
-    let sirenActive = false;
-
-    function readJson(key, fallback) {
-      try {
-        const raw = localStorage.getItem(key);
-        return raw ? JSON.parse(raw) : fallback;
-      } catch (e) {
-        return fallback;
-      }
-    }
-
-    function writeJson(key, value) {
-      try {
-        localStorage.setItem(key, JSON.stringify(value));
-      } catch (e) {}
-    }
-
-    function startSiren() {
-      if (sirenActive) return;
-      try {
-        const Ctx = window.AudioContext || window.webkitAudioContext;
-        if (!Ctx) return;
-        audioCtx = new Ctx();
-        if (audioCtx.state === 'suspended') audioCtx.resume();
-
-        osc = audioCtx.createOscillator();
-        lfo = audioCtx.createOscillator();
-        const lfoGain = audioCtx.createGain();
-        gain = audioCtx.createGain();
-
-        osc.type = 'sawtooth';
-        osc.frequency.value = 520;
-        lfo.type = 'sine';
-        lfo.frequency.value = 1.6;
-        lfoGain.gain.value = 170;
-        gain.gain.value = 0.045;
-
-        lfo.connect(lfoGain);
-        lfoGain.connect(osc.frequency);
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-
-        osc.start();
-        lfo.start();
-        sirenActive = true;
-      } catch (e) {}
-    }
-
-    function stopSiren() {
-      sirenActive = false;
-      try { if (osc) osc.stop(); } catch (e) {}
-      try { if (lfo) lfo.stop(); } catch (e) {}
-      try { if (audioCtx) audioCtx.close(); } catch (e) {}
-      osc = null;
-      lfo = null;
-      audioCtx = null;
-    }
-
-    function toggleSiren() {
-      if (sirenActive) stopSiren();
-      else startSiren();
-    }
-
-    function grantPermanentBellAccess(vault, login) {
-      const map = readJson(ALLOWED_KEY, {});
-      const vKey = String(vault || '061');
-      const list = Array.isArray(map[vKey]) ? map[vKey] : [];
-      const norm = (login || '').trim().toLowerCase();
-      if (norm && !list.includes(norm)) {
-        list.push(norm);
-        map[vKey] = list;
-        writeJson(ALLOWED_KEY, map);
-      }
-    }
-
-    function checkBellCalls() {
-      const vaultCode = currentSession ? (currentSession.vault || '061') : '061';
-      const bells = readJson(BELLS_KEY, []);
-      const pending = bells.find(function (b) {
-        return b.status === 'pending' && (!b.vault || String(b.vault) === String(vaultCode));
-      });
-
-      const panel = document.getElementById('bellAlarmPanel');
-      if (!pending) {
-        activeBell = null;
-        panel.classList.remove('is-open');
-        stopSiren();
-        return;
-      }
-
-      activeBell = pending;
-      document.getElementById('bellCallerAvatar').src = pending.avatarSrc || 'assets/avatar_2.jpg';
-      document.getElementById('bellCallerDesc').textContent =
-        'Dzwoni "' + (pending.login || 'Gość') + '" do Krypty ' + (pending.vault || vaultCode) + '. Przyznać stałe pozwolenie?';
-      panel.classList.add('is-open');
-      startSiren();
-    }
-
-    function decideBell(allow) {
-      if (!activeBell) return;
-      const bells = readJson(BELLS_KEY, []);
-      const updated = bells.map(function (b) {
-        if (b.id === activeBell.id) {
-          return { ...b, status: allow ? 'approved' : 'denied', decidedAt: Date.now() };
-        }
-        return b;
-      });
-      writeJson(BELLS_KEY, updated);
-
-      if (allow) {
-        grantPermanentBellAccess(activeBell.vault, activeBell.login);
-        document.getElementById('moduleStatusText').textContent =
-          'Przyznano stały dostęp dla "' + (activeBell.login || '') + '".';
-      } else {
-        document.getElementById('moduleStatusText').textContent =
-          'Odrzucono wezwanie od "' + (activeBell.login || '') + '".';
-      }
-
-      stopSiren();
-      activeBell = null;
-      document.getElementById('bellAlarmPanel').classList.remove('is-open');
-      checkBellCalls();
-    }
 
     function loadSession() {
-      return readJson(SESSION_KEY, null);
+      try {
+        const raw = localStorage.getItem(SESSION_KEY);
+        return raw ? JSON.parse(raw) : null;
+      } catch (e) {
+        return null;
+      }
     }
 
     function saveSession(session) {
-      writeJson(SESSION_KEY, session);
+      try {
+        localStorage.setItem(SESSION_KEY, JSON.stringify(session));
+      } catch (e) {}
     }
 
     function removeFromPresence(vault, login) {
-      const map = readJson(PRESENCE_KEY, {});
-      const vKey = String(vault || '061');
-      if (Array.isArray(map[vKey])) {
-        map[vKey] = map[vKey].filter(function (p) {
-          return (p.login || '').toLowerCase() !== (login || '').toLowerCase();
-        });
-        writeJson(PRESENCE_KEY, map);
-      }
+      try {
+        const raw = localStorage.getItem(PRESENCE_KEY);
+        if (!raw) return;
+        const map = JSON.parse(raw);
+        const vKey = String(vault || '061');
+        if (Array.isArray(map[vKey])) {
+          map[vKey] = map[vKey].filter(function (p) {
+            return (p.login || '').toLowerCase() !== (login || '').toLowerCase();
+          });
+          localStorage.setItem(PRESENCE_KEY, JSON.stringify(map));
+        }
+      } catch (e) {}
     }
 
     function exitVault(reason) {
-      stopSiren();
       if (currentSession) {
         removeFromPresence(currentSession.vault, currentSession.login);
       }
@@ -1063,20 +806,25 @@
           avatarSrc: currentSession.avatarSrc || 'assets/avatar_1.jpg'
         });
       }
-      const map = readJson(PRESENCE_KEY, {});
-      const extra = Array.isArray(map[String(vaultCode)]) ? map[String(vaultCode)] : [];
-      extra.forEach(function (item) {
-        if (!item || !item.login) return;
-        const exists = list.some(function (x) {
-          return x.login.toLowerCase() === item.login.toLowerCase();
-        });
-        if (!exists) {
-          list.push({
-            login: item.login,
-            avatarSrc: item.avatarSrc || 'assets/avatar_1.jpg'
+      try {
+        const raw = localStorage.getItem(PRESENCE_KEY);
+        if (raw) {
+          const map = JSON.parse(raw);
+          const extra = Array.isArray(map[String(vaultCode)]) ? map[String(vaultCode)] : [];
+          extra.forEach(function (item) {
+            if (!item || !item.login) return;
+            const exists = list.some(function (x) {
+              return x.login.toLowerCase() === item.login.toLowerCase();
+            });
+            if (!exists) {
+              list.push({
+                login: item.login,
+                avatarSrc: item.avatarSrc || 'assets/avatar_1.jpg'
+              });
+            }
           });
         }
-      });
+      } catch (e) {}
       return list;
     }
 
@@ -1143,13 +891,16 @@
       }
       saveSession(currentSession);
 
-      const map = readJson(PRESENCE_KEY, {});
-      const vKey = String(currentSession.vault || '061');
-      if (Array.isArray(map[vKey]) && map[vKey].length) {
-        map[vKey][0].login = currentSession.login;
-        map[vKey][0].avatarSrc = currentSession.avatarSrc;
-        writeJson(PRESENCE_KEY, map);
-      }
+      try {
+        const raw = localStorage.getItem(PRESENCE_KEY);
+        const map = raw ? JSON.parse(raw) : {};
+        const vKey = String(currentSession.vault || '061');
+        if (Array.isArray(map[vKey]) && map[vKey].length) {
+          map[vKey][0].login = currentSession.login;
+          map[vKey][0].avatarSrc = currentSession.avatarSrc;
+          localStorage.setItem(PRESENCE_KEY, JSON.stringify(map));
+        }
+      } catch (e) {}
 
       renderHeaderFromSession();
       toggleProfileEditor(false);
@@ -1207,7 +958,6 @@
 
       const mod = VAULT_MODULES_6.find(function (m) { return m.id === modId; });
       if (mod && mod.href) {
-        stopSiren();
         window.location.href = mod.href;
         return;
       }
@@ -1229,14 +979,6 @@
       if (ev.key === PRESENCE_KEY || ev.key === SESSION_KEY) {
         renderPresentOverlay();
       }
-      if (ev.key === BELLS_KEY) {
-        checkBellCalls();
-      }
-    });
-
-    window.addEventListener('focus', checkBellCalls);
-    document.addEventListener('visibilitychange', function () {
-      if (!document.hidden) checkBellCalls();
     });
 
     (function initVault() {
@@ -1249,7 +991,6 @@
       currentSession = session;
       renderHeaderFromSession();
       renderModules();
-      checkBellCalls();
       bindActivityListeners();
     })();
   </script>
