@@ -941,4 +941,382 @@
     const SESSION_KEY = 'fs_vault_session_v1';
     const DEVICE_KEY = 'fs_remembered_device_v1';
     const KNOWN_LOGINS_KEY = 'fs_known_logins_v1';
-    const NEXT_VAULT_KEY = '
+    const NEXT_VAULT_KEY = 'fs_next_vault_number_v1';
+    const PRESENCE_KEY = 'fs_vault_presence_v1';
+    const BELLS_KEY = 'fs_vault_bells_v1';
+
+    const AVATARS_16 = Array.from({ length: 16 }, function (_, idx) {
+      const n = idx + 1;
+      const pad = String(n).padStart(2, '0');
+      return { id: 'AV-' + pad, label: 'AV ' + pad, src: 'assets/avatar_' + n + '.jpg' };
+    });
+
+    let selectedAvatar = { ...AVATARS_16[0], isCustom: false };
+    let currentMode = 'build';
+
+    function formatVaultNumber(num) {
+      return String(num).padStart(3, '0');
+    }
+
+    function syncHeroVault(val) {
+      const clean = (val || '').trim() || formatVaultNumber(getCurrentAssignedVaultNumber());
+      document.getElementById('heroVaultNumber').textContent = clean;
+    }
+
+    function getCurrentAssignedVaultNumber() {
+      try {
+        const raw = localStorage.getItem(NEXT_VAULT_KEY);
+        const parsed = raw ? parseInt(raw, 10) : 61;
+        return Number.isFinite(parsed) && parsed >= 1 ? parsed : 61;
+      } catch (e) {
+        return 61;
+      }
+    }
+
+    function setAssignedVaultNumber(num) {
+      try {
+        localStorage.setItem(NEXT_VAULT_KEY, String(num));
+      } catch (e) {}
+      const formatted = formatVaultNumber(num);
+      document.getElementById('assignedVaultCode').textContent = formatted;
+      if (currentMode === 'build') {
+        syncHeroVault(formatted);
+      }
+    }
+
+    function nextAssignedVault() {
+      const nextNum = getCurrentAssignedVaultNumber() + 1;
+      setAssignedVaultNumber(nextNum);
+    }
+
+    function loadKnownLogins() {
+      try {
+        const raw = localStorage.getItem(KNOWN_LOGINS_KEY);
+        return raw ? JSON.parse(raw) : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveKnownLogin(entry) {
+      const list = loadKnownLogins().filter(function (item) {
+        return item.login.toLowerCase() !== entry.login.toLowerCase();
+      });
+      list.unshift(entry);
+      try {
+        localStorage.setItem(KNOWN_LOGINS_KEY, JSON.stringify(list.slice(0, 20)));
+      } catch (e) {}
+      renderKnownLoginsDatalist();
+    }
+
+    function renderKnownLoginsDatalist() {
+      const dl = document.getElementById('knownLoginsList');
+      const list = loadKnownLogins();
+      dl.innerHTML = list.map(function (item) {
+        return '<option value="' + item.login + '"></option>';
+      }).join('');
+    }
+
+    function enqueueBellCall(payload) {
+      try {
+        const raw = localStorage.getItem(BELLS_KEY);
+        const list = raw ? JSON.parse(raw) : [];
+        const filtered = list.filter(function (b) {
+          return !(String(b.vault) === String(payload.vault) && (b.login || '').toLowerCase() === (payload.login || '').toLowerCase());
+        });
+        filtered.push({
+          id: 'bell_' + Date.now(),
+          vault: String(payload.vault),
+          login: payload.login,
+          avatarSrc: payload.avatarSrc || 'assets/avatar_1.jpg',
+          status: 'pending',
+          createdAt: Date.now()
+        });
+        localStorage.setItem(BELLS_KEY, JSON.stringify(filtered));
+      } catch (e) {}
+    }
+
+    function getActiveTypedName() {
+      if (currentMode === 'build') return document.getElementById('buildName').value.trim();
+      if (currentMode === 'call') return document.getElementById('callName').value.trim();
+      return document.getElementById('enterLogin').value.trim();
+    }
+
+    function getAvatarCaptionText() {
+      const typed = getActiveTypedName();
+      return typed ? typed : 'AVATAR';
+    }
+
+    function syncAvatarCaption() {
+      const text = getAvatarCaptionText();
+      document.querySelectorAll('.selected-avatar-label').forEach(function (el) {
+        el.textContent = text;
+      });
+    }
+
+    function prefillFromKnownLogin(val) {
+      syncAvatarCaption();
+      const found = loadKnownLogins().find(function (item) {
+        return item.login.toLowerCase() === val.trim().toLowerCase();
+      });
+      if (found) {
+        if (found.vault) {
+          document.getElementById('enterVault').value = found.vault;
+          syncHeroVault(found.vault);
+        }
+        if (found.avatarSrc) {
+          selectedAvatar = {
+            id: found.avatarId || 'SAVED',
+            label: found.avatar || 'AVATAR',
+            src: found.avatarSrc,
+            isCustom: Boolean(found.isCustom)
+          };
+          renderAllAvatarPickers();
+        }
+      }
+    }
+
+    function buildAvatarPickerHTML() {
+      const tiles = AVATARS_16.map(function (av) {
+        const active = !selectedAvatar.isCustom && selectedAvatar.id === av.id;
+        return `
+          <button
+            type="button"
+            class="avatar-tile ${active ? 'is-active' : ''}"
+            onclick="selectPresetAvatar('${av.id}')"
+            title="${av.label}"
+          >
+            <span class="avatar-thumb-wrap">
+              <img class="avatar-thumb-img" src="${av.src}" alt="${av.label}" />
+            </span>
+          </button>
+        `;
+      }).join('');
+
+      const caption = getAvatarCaptionText();
+
+      return `
+        <div class="avatar-grid-rows">${tiles}</div>
+        <label class="full-upload-btn">
+          Wgraj własne zdjęcie
+          <input type="file" accept="image/*" style="display:none;" onchange="handleCustomPhoto(this)" />
+        </label>
+        <div class="selected-avatar-axis">
+          <div class="selected-avatar-card">
+            <span class="avatar-thumb-wrap">
+              <img class="avatar-thumb-img" src="${selectedAvatar.src}" alt="${caption}" />
+            </span>
+            <span class="selected-avatar-label">${caption}</span>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderAllAvatarPickers() {
+      document.getElementById('buildAvatarBox').innerHTML = buildAvatarPickerHTML();
+      document.getElementById('callAvatarBox').innerHTML = buildAvatarPickerHTML();
+    }
+
+    function selectPresetAvatar(id) {
+      const found = AVATARS_16.find(function (a) { return a.id === id; });
+      if (!found) return;
+      selectedAvatar = { ...found, isCustom: false };
+      renderAllAvatarPickers();
+    }
+
+    function handleCustomPhoto(input) {
+      if (!input.files || !input.files[0]) return;
+      const file = input.files[0];
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        selectedAvatar = {
+          id: 'CUSTOM',
+          label: getActiveTypedName() || 'AVATAR',
+          src: e.target.result,
+          isCustom: true
+        };
+        renderAllAvatarPickers();
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function selectFlow(mode, tileEl) {
+      currentMode = mode;
+      document.querySelectorAll('.action-tile').forEach(function (el) {
+        el.classList.remove('is-selected');
+      });
+      if (tileEl) tileEl.classList.add('is-selected');
+
+      document.getElementById('formBuild').style.display = mode === 'build' ? 'grid' : 'none';
+      document.getElementById('formCall').style.display = mode === 'call' ? 'grid' : 'none';
+      document.getElementById('formEnter').style.display = mode === 'enter' ? 'grid' : 'none';
+
+      const titleEl = document.getElementById('flowTitle');
+      const badgeEl = document.getElementById('flowBadge');
+      const msgEl = document.getElementById('bootMsg');
+      const fbEl = document.getElementById('flowFeedback');
+      fbEl.classList.remove('is-waiting');
+
+      if (mode === 'build') {
+        titleEl.textContent = 'PRZYDZIAŁ NOWEJ KRYPTY';
+        badgeEl.textContent = 'TRYB: BUDOWA';
+        syncHeroVault(formatVaultNumber(getCurrentAssignedVaultNumber()));
+        msgEl.textContent = 'Przydzielanie kolejnego numeru Krypty oraz rejestracja mieszkańca.';
+        fbEl.textContent = 'Wybierz avatar, podaj imię i hasło.';
+      } else if (mode === 'call') {
+        titleEl.textContent = 'DOMOFON — WYWOŁANIE KRYPTY';
+        badgeEl.textContent = 'TRYB: DZWONIENIE';
+        syncHeroVault(document.getElementById('callVault').value);
+        msgEl.textContent = 'Wybierz numer Krypty, podaj imię, zdjęcie i hasło, aby zadzwonić.';
+        fbEl.textContent = 'Po zadzwonieniu alarm uruchomi się po wejściu osoby w Krypcie.';
+      } else {
+        titleEl.textContent = 'WEJŚCIE DO KRYPTY';
+        badgeEl.textContent = 'TRYB: WEJŚCIE';
+        msgEl.textContent = 'Wpisz pierwszą literę loginu, aby podpowiedzieć konto.';
+        const saved = getSavedDevice();
+        if (saved) {
+          document.getElementById('enterLogin').value = saved.login || '';
+          document.getElementById('enterVault').value = saved.vault || '061';
+          syncHeroVault(saved.vault || '061');
+          fbEl.textContent = 'Ostatnie konto na urządzeniu: "' + saved.login + '" (Krypta ' + saved.vault + ').';
+        } else {
+          syncHeroVault(document.getElementById('enterVault').value || '061');
+          fbEl.textContent = 'Podaj numer Krypty, login (imię) i hasło.';
+        }
+      }
+      syncAvatarCaption();
+    }
+
+    function getSavedDevice() {
+      try {
+        const raw = localStorage.getItem(DEVICE_KEY);
+        return raw ? JSON.parse(raw) : null;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function saveDevice(payload) {
+      try {
+        localStorage.setItem(DEVICE_KEY, JSON.stringify(payload));
+      } catch (e) {}
+    }
+
+    function registerVaultArrival(sessionPayload) {
+      try {
+        const raw = localStorage.getItem(PRESENCE_KEY);
+        const map = raw ? JSON.parse(raw) : {};
+        const vKey = String(sessionPayload.vault || '061');
+        const list = Array.isArray(map[vKey]) ? map[vKey] : [];
+        const filtered = list.filter(function (p) {
+          return (p.login || '').toLowerCase() !== (sessionPayload.login || '').toLowerCase();
+        });
+        filtered.unshift({
+          login: sessionPayload.login,
+          avatarSrc: sessionPayload.avatarSrc || 'assets/avatar_1.jpg',
+          enteredAt: Date.now()
+        });
+        map[vKey] = filtered.slice(0, 12);
+        localStorage.setItem(PRESENCE_KEY, JSON.stringify(map));
+      } catch (e) {}
+    }
+
+    function goToVault(sessionPayload) {
+      registerVaultArrival(sessionPayload);
+      try {
+        localStorage.setItem(SESSION_KEY, JSON.stringify(sessionPayload));
+      } catch (e) {}
+      window.location.href = 'krypta.html';
+    }
+
+    function handleBuildSubmit(event) {
+      event.preventDefault();
+      const currentNum = getCurrentAssignedVaultNumber();
+      const vault = formatVaultNumber(currentNum);
+      const login = document.getElementById('buildName').value.trim();
+      const remember = document.getElementById('buildRemember').checked;
+      const record = {
+        login: login,
+        vault: vault,
+        avatarId: selectedAvatar.id,
+        avatar: selectedAvatar.label,
+        avatarSrc: selectedAvatar.src,
+        isCustom: selectedAvatar.isCustom
+      };
+
+      setAssignedVaultNumber(currentNum + 1);
+      saveKnownLogin(record);
+      if (remember) {
+        saveDevice(record);
+      }
+      goToVault({ ...record, remembered: remember });
+    }
+
+    function handleCallSubmit(event) {
+      event.preventDefault();
+      const vault = document.getElementById('callVault').value;
+      const name = document.getElementById('callName').value.trim();
+      const record = {
+        login: name,
+        vault: vault,
+        avatarId: selectedAvatar.id,
+        avatar: selectedAvatar.label,
+        avatarSrc: selectedAvatar.src,
+        isCustom: selectedAvatar.isCustom
+      };
+      saveKnownLogin(record);
+      enqueueBellCall(record);
+
+      const fbEl = document.getElementById('flowFeedback');
+      fbEl.classList.add('is-waiting');
+      fbEl.textContent = 'Zadzwoniono do Krypty ' + vault + ' jako "' + name + '". Alarm pojawi się po wejściu do Krypty ' + vault + '.';
+      document.getElementById('bootMsg').textContent = 'Wezwanie zapisane dla Krypty ' + vault + ' — czeka na reakcję w Krypcie.';
+    }
+
+    function handleEnterSubmit(event) {
+      event.preventDefault();
+      const vault = document.getElementById('enterVault').value.trim() || '061';
+      const login = document.getElementById('enterLogin').value.trim();
+      const remember = document.getElementById('enterRemember').checked;
+      const known = loadKnownLogins().find(function (item) {
+        return item.login.toLowerCase() === login.toLowerCase();
+      });
+      const record = {
+        login: login,
+        vault: vault,
+        avatarId: (known && known.avatarId) || selectedAvatar.id,
+        avatar: (known && known.avatar) || selectedAvatar.label,
+        avatarSrc: (known && known.avatarSrc) || selectedAvatar.src,
+        isCustom: Boolean(known && known.isCustom)
+      };
+
+      saveKnownLogin(record);
+      if (remember) {
+        saveDevice(record);
+      }
+      goToVault({ ...record, remembered: remember });
+    }
+
+    setAssignedVaultNumber(getCurrentAssignedVaultNumber());
+    renderKnownLoginsDatalist();
+    renderAllAvatarPickers();
+
+    (function initStartScreen() {
+      const urlParams = new URLSearchParams(window.location.search);
+      const reason = urlParams.get('reason');
+      if (reason === 'idle') {
+        const fbEl = document.getElementById('flowFeedback');
+        fbEl.classList.add('is-waiting');
+        fbEl.textContent = 'Wylogowano automatycznie po 10 minutach nieobecności w Krypcie.';
+        document.getElementById('bootMsg').textContent = 'Sesja wygasła po 10 min bezczynności.';
+        return;
+      }
+      if (urlParams.get('logout') === '1') return;
+      const saved = getSavedDevice();
+      if (saved && saved.login && saved.vault) {
+        goToVault({ ...saved, remembered: true });
+      }
+    })();
+  </script>
+</body>
+</html>
