@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>FAMILY-SHELTER — Wnętrze Krypty</title>
+  <title>FAMILYSHELTER — Wnętrze Krypty</title>
   <style>
     :root {
       --bg: #111c33;
@@ -43,7 +43,20 @@
       margin: 0 auto;
     }
 
+    @keyframes vaultCenterSubtleDrift {
+      0% {
+        transform: scale(1.04) translate(-0.8%, 1%);
+      }
+      50% {
+        transform: scale(1.04) translate(0.8%, -1%);
+      }
+      100% {
+        transform: scale(1.04) translate(-0.8%, 1%);
+      }
+    }
+
     .vault-shell {
+      position: relative;
       display: flex;
       flex-direction: column;
       gap: 14px;
@@ -52,6 +65,24 @@
       border: 1.5px solid var(--border);
       border-radius: 16px;
       box-shadow: 0 14px 32px rgba(5, 10, 20, 0.65);
+      overflow: hidden;
+    }
+
+    /* Bardzo delikatny ruch centrum dowodzenia w głównym hallu Krypty */
+    .vault-shell::before {
+      content: "";
+      position: absolute;
+      inset: -5%;
+      background: url('assets/futurystyczne_centrum.png') center / cover no-repeat;
+      opacity: 0.14;
+      pointer-events: none;
+      z-index: 0;
+      animation: vaultCenterSubtleDrift 30s ease-in-out infinite;
+    }
+
+    .vault-shell > * {
+      position: relative;
+      z-index: 1;
     }
 
     .vault-header {
@@ -157,10 +188,12 @@
       filter: drop-shadow(0 4px 10px rgba(6, 11, 22, 0.45));
     }
 
+    /* Telefon: krótsze logo = 5 */
     .gear-graphic--desktop {
       display: none;
     }
 
+    /* Komputer: dłuższe logo = 3 */
     @media (min-width: 761px) {
       .gear-graphic--mobile {
         display: none;
@@ -241,6 +274,102 @@
       color: var(--accent);
       line-height: 1;
       white-space: nowrap;
+    }
+
+    @keyframes bellRedSweep {
+      0% {
+        box-shadow: 0 0 0 2px #ef4444, 0 0 18px rgba(239, 68, 68, 0.55), inset 0 0 14px rgba(239, 68, 68, 0.25);
+        background: rgba(115, 18, 28, 0.94);
+      }
+      50% {
+        box-shadow: 0 0 0 3px #ffb4b4, 0 0 34px rgba(255, 65, 65, 0.92), inset 0 0 28px rgba(255, 120, 120, 0.42);
+        background: rgba(170, 24, 36, 0.98);
+      }
+      100% {
+        box-shadow: 0 0 0 2px #ef4444, 0 0 18px rgba(239, 68, 68, 0.55), inset 0 0 14px rgba(239, 68, 68, 0.25);
+        background: rgba(115, 18, 28, 0.94);
+      }
+    }
+
+    .bell-alarm-box {
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 2px solid #ff8a8a;
+      animation: bellRedSweep 1.1s infinite ease-in-out;
+    }
+
+    .bell-alarm-box.is-open {
+      display: flex;
+    }
+
+    .bell-alarm-main {
+      display: grid;
+      grid-template-columns: 64px minmax(0, 1fr) auto;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .bell-caller-avatar {
+      width: 64px;
+      height: 64px;
+      border-radius: 10px;
+      border: 2px solid #ffffff;
+      object-fit: cover;
+      object-position: 50% 22%;
+      display: block;
+      background: #e7e1d3;
+    }
+
+    .bell-alarm-heading {
+      font-family: var(--font-display);
+      font-size: 17px;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #ffffff;
+    }
+
+    .bell-alarm-caller {
+      font-size: 12px;
+      color: #fee2e2;
+      margin-top: 2px;
+    }
+
+    .bell-alarm-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn-yes {
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 1.5px solid #86efac;
+      background: #15803d;
+      color: #ffffff;
+      font-family: var(--font-display);
+      font-size: 13px;
+      font-weight: 900;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+
+    .btn-no {
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 1.5px solid #fca5a5;
+      background: #991b1b;
+      color: #ffffff;
+      font-family: var(--font-display);
+      font-size: 13px;
+      font-weight: 900;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      cursor: pointer;
     }
 
     .profile-editor {
@@ -555,6 +684,14 @@
         grid-template-columns: 1fr;
       }
 
+      .bell-alarm-main {
+        grid-template-columns: 56px minmax(0, 1fr);
+      }
+
+      .bell-alarm-actions {
+        grid-column: 1 / -1;
+      }
+
       .vault-modules-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 8px;
@@ -602,20 +739,20 @@
             <div class="gear-emblem" aria-label="Numer Krypty">
               <img
                 class="gear-graphic gear-graphic--mobile"
-                src="assets/logo_vault_tec_4.svg"
+                src="assets/logo_vault_tec_5.svg"
                 alt=""
                 aria-hidden="true"
               />
               <img
                 class="gear-graphic gear-graphic--desktop"
-                src="assets/logo_vault_tec_5.svg"
+                src="assets/logo_vault_tec_3.svg"
                 alt=""
                 aria-hidden="true"
               />
               <span id="vaultNumberBadge" class="gear-number">061</span>
             </div>
           </div>
-          <span class="center-brand-caption">FAMILY-SHELTER</span>
+          <span class="center-brand-caption">FAMILYSHELTER</span>
         </div>
 
         <div class="header-slot">
@@ -632,6 +769,20 @@
           <span id="residentShortName" class="side-caption">mieszkaniec</span>
         </div>
       </header>
+
+      <div id="bellAlarmBox" class="bell-alarm-box" aria-live="assertive">
+        <div class="bell-alarm-main">
+          <img id="bellCallerAvatar" class="bell-caller-avatar" src="assets/avatar_2.jpg" alt="Avatar dzwoniącego" />
+          <div>
+            <div class="bell-alarm-heading">DZWONEK DO KRYPTY</div>
+            <div id="bellCallerInfo" class="bell-alarm-caller">Dzwoni osoba — decydujesz czy wpuszczamy.</div>
+          </div>
+          <div class="bell-alarm-actions">
+            <button type="button" class="btn-yes" onclick="answerBell(true)">TAK</button>
+            <button type="button" class="btn-no" onclick="answerBell(false)">NIE</button>
+          </div>
+        </div>
+      </div>
 
       <div id="profileEditor" class="profile-editor">
         <div style="font-size:11px;font-weight:700;color:var(--accent);text-transform:uppercase;">
@@ -679,8 +830,8 @@
   <script>
     const SESSION_KEY = 'fs_vault_session_v1';
     const DEVICE_KEY = 'fs_remembered_device_v1';
-    const KNOWN_LOGINS_KEY = 'fs_known_logins_v1';
     const PRESENCE_KEY = 'fs_vault_presence_v1';
+    const BELLS_KEY = 'fs_vault_bells_v1';
     const IDLE_LIMIT_MS = 10 * 60 * 1000;
 
     const VAULT_MODULES_6 = [
@@ -739,38 +890,144 @@
 
     let currentSession = null;
     let idleTimer = null;
+    let currentBell = null;
 
-    function loadSession() {
+    let sirenCtx = null;
+    let sirenOsc = null;
+    let sirenLfo = null;
+    let sirenGain = null;
+    let sirenPlaying = false;
+
+    function readJson(key, fallback) {
       try {
-        const raw = localStorage.getItem(SESSION_KEY);
-        return raw ? JSON.parse(raw) : null;
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
       } catch (e) {
-        return null;
+        return fallback;
       }
     }
 
-    function saveSession(session) {
+    function writeJson(key, value) {
       try {
-        localStorage.setItem(SESSION_KEY, JSON.stringify(session));
+        localStorage.setItem(key, JSON.stringify(value));
       } catch (e) {}
+    }
+
+    function startBellSiren() {
+      if (sirenPlaying) return;
+      try {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return;
+        sirenCtx = new Ctx();
+        if (sirenCtx.state === 'suspended') sirenCtx.resume();
+
+        sirenOsc = sirenCtx.createOscillator();
+        sirenLfo = sirenCtx.createOscillator();
+        const lfoGain = sirenCtx.createGain();
+        sirenGain = sirenCtx.createGain();
+
+        sirenOsc.type = 'sawtooth';
+        sirenOsc.frequency.value = 540;
+        sirenLfo.type = 'sine';
+        sirenLfo.frequency.value = 1.7;
+        lfoGain.gain.value = 180;
+        sirenGain.gain.value = 0.045;
+
+        sirenLfo.connect(lfoGain);
+        lfoGain.connect(sirenOsc.frequency);
+        sirenOsc.connect(sirenGain);
+        sirenGain.connect(sirenCtx.destination);
+
+        sirenOsc.start();
+        sirenLfo.start();
+        sirenPlaying = true;
+      } catch (e) {}
+    }
+
+    function stopBellSiren() {
+      sirenPlaying = false;
+      try { if (sirenOsc) sirenOsc.stop(); } catch (e) {}
+      try { if (sirenLfo) sirenLfo.stop(); } catch (e) {}
+      try { if (sirenCtx) sirenCtx.close(); } catch (e) {}
+      sirenOsc = null;
+      sirenLfo = null;
+      sirenCtx = null;
+    }
+
+    function refreshBellAlarm() {
+      const vaultCode = currentSession ? String(currentSession.vault || '061') : '061';
+      const bells = readJson(BELLS_KEY, []);
+      const pending = bells.find(function (b) {
+        return b && b.status === 'pending' && String(b.vault) === vaultCode;
+      });
+
+      const box = document.getElementById('bellAlarmBox');
+      if (!pending) {
+        currentBell = null;
+        box.classList.remove('is-open');
+        stopBellSiren();
+        return;
+      }
+
+      currentBell = pending;
+      document.getElementById('bellCallerAvatar').src = pending.avatarSrc || 'assets/avatar_2.jpg';
+      document.getElementById('bellCallerInfo').textContent =
+        'Dzwoni: ' + (pending.login || 'Gość') + ' (Krypta ' + vaultCode + ')';
+      box.classList.add('is-open');
+      startBellSiren();
+    }
+
+    function answerBell(allow) {
+      if (!currentBell) return;
+      const responderName = (currentSession && currentSession.login) || 'mieszkaniec';
+      const callerName = currentBell.login || 'Gość';
+      const bells = readJson(BELLS_KEY, []);
+
+      const nextBells = bells.map(function (b) {
+        if (b.id === currentBell.id) {
+          return {
+            ...b,
+            status: allow ? 'accepted' : 'rejected',
+            decidedBy: responderName,
+            decidedAt: Date.now()
+          };
+        }
+        return b;
+      });
+      writeJson(BELLS_KEY, nextBells);
+
+      stopBellSiren();
+      currentBell = null;
+      document.getElementById('bellAlarmBox').classList.remove('is-open');
+
+      document.getElementById('moduleStatusText').textContent = allow
+        ? 'Wpuszczono "' + callerName + '" — zareagował(a): ' + responderName + '.'
+        : 'Odrzucono "' + callerName + '" — zareagował(a): ' + responderName + '.';
+
+      refreshBellAlarm();
+    }
+
+    function loadSession() {
+      return readJson(SESSION_KEY, null);
+    }
+
+    function saveSession(session) {
+      writeJson(SESSION_KEY, session);
     }
 
     function removeFromPresence(vault, login) {
-      try {
-        const raw = localStorage.getItem(PRESENCE_KEY);
-        if (!raw) return;
-        const map = JSON.parse(raw);
-        const vKey = String(vault || '061');
-        if (Array.isArray(map[vKey])) {
-          map[vKey] = map[vKey].filter(function (p) {
-            return (p.login || '').toLowerCase() !== (login || '').toLowerCase();
-          });
-          localStorage.setItem(PRESENCE_KEY, JSON.stringify(map));
-        }
-      } catch (e) {}
+      const map = readJson(PRESENCE_KEY, {});
+      const vKey = String(vault || '061');
+      if (Array.isArray(map[vKey])) {
+        map[vKey] = map[vKey].filter(function (p) {
+          return (p.login || '').toLowerCase() !== (login || '').toLowerCase();
+        });
+        writeJson(PRESENCE_KEY, map);
+      }
     }
 
     function exitVault(reason) {
+      stopBellSiren();
       if (currentSession) {
         removeFromPresence(currentSession.vault, currentSession.login);
       }
@@ -806,25 +1063,20 @@
           avatarSrc: currentSession.avatarSrc || 'assets/avatar_1.jpg'
         });
       }
-      try {
-        const raw = localStorage.getItem(PRESENCE_KEY);
-        if (raw) {
-          const map = JSON.parse(raw);
-          const extra = Array.isArray(map[String(vaultCode)]) ? map[String(vaultCode)] : [];
-          extra.forEach(function (item) {
-            if (!item || !item.login) return;
-            const exists = list.some(function (x) {
-              return x.login.toLowerCase() === item.login.toLowerCase();
-            });
-            if (!exists) {
-              list.push({
-                login: item.login,
-                avatarSrc: item.avatarSrc || 'assets/avatar_1.jpg'
-              });
-            }
+      const map = readJson(PRESENCE_KEY, {});
+      const extra = Array.isArray(map[String(vaultCode)]) ? map[String(vaultCode)] : [];
+      extra.forEach(function (item) {
+        if (!item || !item.login) return;
+        const exists = list.some(function (x) {
+          return x.login.toLowerCase() === item.login.toLowerCase();
+        });
+        if (!exists) {
+          list.push({
+            login: item.login,
+            avatarSrc: item.avatarSrc || 'assets/avatar_1.jpg'
           });
         }
-      } catch (e) {}
+      });
       return list;
     }
 
@@ -891,16 +1143,13 @@
       }
       saveSession(currentSession);
 
-      try {
-        const raw = localStorage.getItem(PRESENCE_KEY);
-        const map = raw ? JSON.parse(raw) : {};
-        const vKey = String(currentSession.vault || '061');
-        if (Array.isArray(map[vKey]) && map[vKey].length) {
-          map[vKey][0].login = currentSession.login;
-          map[vKey][0].avatarSrc = currentSession.avatarSrc;
-          localStorage.setItem(PRESENCE_KEY, JSON.stringify(map));
-        }
-      } catch (e) {}
+      const map = readJson(PRESENCE_KEY, {});
+      const vKey = String(currentSession.vault || '061');
+      if (Array.isArray(map[vKey]) && map[vKey].length) {
+        map[vKey][0].login = currentSession.login;
+        map[vKey][0].avatarSrc = currentSession.avatarSrc;
+        writeJson(PRESENCE_KEY, map);
+      }
 
       renderHeaderFromSession();
       toggleProfileEditor(false);
@@ -958,6 +1207,7 @@
 
       const mod = VAULT_MODULES_6.find(function (m) { return m.id === modId; });
       if (mod && mod.href) {
+        stopBellSiren();
         window.location.href = mod.href;
         return;
       }
@@ -979,6 +1229,9 @@
       if (ev.key === PRESENCE_KEY || ev.key === SESSION_KEY) {
         renderPresentOverlay();
       }
+      if (ev.key === BELLS_KEY) {
+        refreshBellAlarm();
+      }
     });
 
     (function initVault() {
@@ -991,6 +1244,7 @@
       currentSession = session;
       renderHeaderFromSession();
       renderModules();
+      refreshBellAlarm();
       bindActivityListeners();
     })();
   </script>
