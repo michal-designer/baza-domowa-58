@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>FAMILY-SHELTER — Planer / Kalendarz prac</title>
+  <title>PLANER — Kalendarz prac</title>
   <style>
     :root {
       --bg: #111c33;
@@ -15,6 +15,7 @@
       --border-sub: #3c5991;
       --text: #f4f7ff;
       --muted: #c8d8f8;
+      --gear-blue: #2f4d8a;
       --accent: #f5c418;
       --accent-soft: rgba(245, 196, 24, 0.18);
       --accent-ink: #111c33;
@@ -48,7 +49,20 @@
       margin: 0 auto;
     }
 
+    @keyframes roomVerySubtleDrift {
+      0% {
+        transform: scale(1.03) translateX(-0.8%);
+      }
+      50% {
+        transform: scale(1.03) translateX(0.8%);
+      }
+      100% {
+        transform: scale(1.03) translateX(-0.8%);
+      }
+    }
+
     .planner-shell {
+      position: relative;
       display: flex;
       flex-direction: column;
       gap: 14px;
@@ -57,6 +71,23 @@
       border: 1.5px solid var(--border);
       border-radius: 16px;
       box-shadow: 0 14px 32px rgba(5, 10, 20, 0.65);
+      overflow: hidden;
+    }
+
+    .planner-shell::before {
+      content: "";
+      position: absolute;
+      inset: -4%;
+      background: url('assets/kalendarzyk.jpg') center / cover no-repeat;
+      opacity: 0.12;
+      pointer-events: none;
+      z-index: 0;
+      animation: roomVerySubtleDrift 28s ease-in-out infinite;
+    }
+
+    .planner-shell > * {
+      position: relative;
+      z-index: 1;
     }
 
     .planner-header {
@@ -99,23 +130,68 @@
       flex-direction: column;
       align-items: center;
       text-align: center;
-      gap: 6px;
+      gap: 4px;
       min-width: 0;
+    }
+
+    .gear-emblem {
+      position: relative;
+      height: 46px;
+      aspect-ratio: 220 / 120;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .gear-graphic {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+
+    /* Telefon: krótsze logo = 5 */
+    .gear-graphic--desktop {
+      display: none;
+    }
+
+    /* Komputer: dłuższe logo = 3 */
+    @media (min-width: 761px) {
+      .gear-graphic--mobile {
+        display: none;
+      }
+
+      .gear-graphic--desktop {
+        display: block;
+      }
+    }
+
+    .gear-number {
+      position: relative;
+      z-index: 2;
+      font-family: var(--font-display);
+      font-size: 16px;
+      font-weight: 900;
+      font-style: italic;
+      color: var(--gear-blue);
+      line-height: 1;
     }
 
     .page-title {
       font-family: var(--font-display);
-      font-size: 20px;
+      font-size: 18px;
       font-weight: 900;
       letter-spacing: 0.1em;
       text-transform: uppercase;
       color: var(--accent);
-      line-height: 1.1;
+      line-height: 1.05;
     }
 
     .day-subtitle {
       font-family: var(--font-display);
-      font-size: 14px;
+      font-size: 13px;
       font-weight: 900;
       letter-spacing: 0.06em;
       text-transform: uppercase;
@@ -174,7 +250,8 @@
       object-fit: cover;
       object-position: 50% 45%;
       display: block;
-      filter: brightness(0.5);
+      filter: brightness(0.52);
+      animation: roomVerySubtleDrift 24s ease-in-out infinite;
     }
 
     .cal-strip-bar {
@@ -194,7 +271,6 @@
       line-height: 1.35;
     }
 
-    /* Arkusz godzinowy jak w Excelu: brak zaokrągleń w rzędach, podział co 1h */
     .excel-panel {
       background: var(--panel-bg);
       border: 1.5px solid var(--border-sub);
@@ -359,7 +435,6 @@
       border-color: var(--accent);
     }
 
-    /* 4 kafelki na dole w proporcjach z reszty projektu */
     .bottom-tiles-grid {
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -547,7 +622,9 @@
         gap: 8px;
         padding: 10px;
       }
-      .page-title { font-size: 16px; }
+      .gear-emblem { height: 36px; }
+      .gear-number { font-size: 13px; }
+      .page-title { font-size: 14px; }
       .hour-row { grid-template-columns: 58px minmax(0, 1fr) 108px; }
       .days-bar { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
       .bottom-tiles-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
@@ -563,7 +640,24 @@
         </div>
 
         <div class="header-center">
-          <div class="page-title">KALENDARZ PRAC</div>
+          <div class="gear-emblem" aria-label="Numer Krypty">
+            <img
+              class="gear-graphic gear-graphic--mobile"
+              src="assets/logo_vault_tec_5.svg"
+              alt=""
+              aria-hidden="true"
+              onerror="this.style.display='none'"
+            />
+            <img
+              class="gear-graphic gear-graphic--desktop"
+              src="assets/logo_vault_tec_3.svg"
+              alt=""
+              aria-hidden="true"
+              onerror="this.style.display='none'"
+            />
+            <span id="planerVaultNumber" class="gear-number">061</span>
+          </div>
+          <div class="page-title">PLANER</div>
           <div id="dayHeading" class="day-subtitle">PONIEDZIAŁEK • 08:00–22:00</div>
           <div class="mini-pills-row">
             <button id="roleAdminBtn" type="button" class="mini-btn is-active" onclick="setRole('admin')">Gospodarz</button>
@@ -964,8 +1058,9 @@
         const raw = localStorage.getItem(SESSION_KEY);
         if (raw) {
           const sess = JSON.parse(raw);
-          if (sess && sess.avatarSrc) {
-            document.getElementById('planerAvatarImg').src = sess.avatarSrc;
+          if (sess) {
+            if (sess.avatarSrc) document.getElementById('planerAvatarImg').src = sess.avatarSrc;
+            if (sess.vault) document.getElementById('planerVaultNumber').textContent = sess.vault;
           }
         }
       } catch (e) {}
