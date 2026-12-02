@@ -42,7 +42,6 @@
     }
 
     .boot-shell {
-      position: relative;
       display: flex;
       flex-direction: column;
       gap: 14px;
@@ -51,23 +50,6 @@
       border: 1.5px solid var(--border);
       border-radius: 16px;
       box-shadow: 0 14px 32px rgba(5, 10, 20, 0.65);
-      overflow: hidden;
-    }
-
-    /* Delikatny podkład z komiksowego pustkowia */
-    .boot-shell::before {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background: url('assets/komiksowe_pustkowie.png') center / cover no-repeat;
-      opacity: 0.12;
-      pointer-events: none;
-      z-index: 0;
-    }
-
-    .boot-shell > * {
-      position: relative;
-      z-index: 1;
     }
 
     .boot-hero-frame {
@@ -412,6 +394,7 @@
       border: 1px solid var(--border-sub);
     }
 
+    /* 16 avatarów: na komputerze małe w 2 rzędach po 8; na telefonie w 2 rzędach */
     .avatar-grid-rows {
       display: grid;
       grid-template-columns: repeat(8, minmax(0, 1fr));
@@ -616,10 +599,10 @@
         grid-template-columns: 1fr;
       }
 
-      /* Na telefonie 4 avatary w rzędzie (4 rzędy po 4) */
+      /* Na telefonie 16 avatarów w 2 rzędach po 8 */
       .avatar-grid-rows {
-        grid-template-columns: repeat(4, minmax(0, 1fr));
-        gap: 6px;
+        grid-template-columns: repeat(8, minmax(0, 1fr));
+        gap: 4px;
       }
 
       .flow-feedback {
@@ -772,7 +755,7 @@
               <option value="058">Krypta 058</option>
               <option value="059">Krypta 059</option>
               <option value="060">Krypta 060</option>
-              <option value="061" selected>Krypta 061</option>
+              <option value="061">Krypta 061</option>
             </select>
           </div>
 
@@ -799,7 +782,7 @@
           </div>
 
           <div class="field-group field-group--full remember-row">
-            <span>Po wysłaniu zgłoszenia domofon uruchamia alarm w Krypcie z decyzją TAK / NIE.</span>
+            <span>Po wysłaniu zgłoszenia domofon oczekuje na akceptację rodziny.</span>
             <button type="submit" class="submit-btn">Zadzwoń do Krypty</button>
           </div>
         </form>
@@ -852,8 +835,6 @@
     const KNOWN_LOGINS_KEY = 'fs_known_logins_v1';
     const NEXT_VAULT_KEY = 'fs_next_vault_number_v1';
     const PRESENCE_KEY = 'fs_vault_presence_v1';
-    const BELLS_KEY = 'fs_vault_bells_v1';
-    const ALLOWED_KEY = 'fs_vault_allowed_v1';
 
     const AVATARS_16 = Array.from({ length: 16 }, function (_, idx) {
       const n = idx + 1;
@@ -916,36 +897,6 @@
       dl.innerHTML = list.map(function (item) {
         return '<option value="' + item.login + '"></option>';
       }).join('');
-    }
-
-    function isPermanentlyAllowed(vault, login) {
-      try {
-        const raw = localStorage.getItem(ALLOWED_KEY);
-        const map = raw ? JSON.parse(raw) : {};
-        const list = Array.isArray(map[String(vault)]) ? map[String(vault)] : [];
-        return list.includes((login || '').trim().toLowerCase());
-      } catch (e) {
-        return false;
-      }
-    }
-
-    function pushBellCall(payload) {
-      try {
-        const raw = localStorage.getItem(BELLS_KEY);
-        const list = raw ? JSON.parse(raw) : [];
-        const filtered = list.filter(function (b) {
-          return !(b.vault === payload.vault && (b.login || '').toLowerCase() === (payload.login || '').toLowerCase());
-        });
-        filtered.push({
-          id: 'bell_' + Date.now(),
-          vault: payload.vault,
-          login: payload.login,
-          avatarSrc: payload.avatarSrc || 'assets/avatar_1.jpg',
-          status: 'pending',
-          createdAt: Date.now()
-        });
-        localStorage.setItem(BELLS_KEY, JSON.stringify(filtered));
-      } catch (e) {}
     }
 
     function getActiveTypedName() {
@@ -1077,7 +1028,7 @@
         titleEl.textContent = 'DOMOFON — WYWOŁANIE KRYPTY';
         badgeEl.textContent = 'TRYB: DZWONIENIE';
         msgEl.textContent = 'Wybierz numer Krypty, podaj imię, zdjęcie i hasło, aby zadzwonić.';
-        fbEl.textContent = 'Po wysłaniu zgłoszenia domofon uruchamia alarm w Krypcie z decyzją TAK / NIE.';
+        fbEl.textContent = 'Po wysłaniu zgłoszenia domofon oczekuje na akceptację rodziny.';
       } else {
         titleEl.textContent = 'WEJŚCIE DO KRYPTY';
         badgeEl.textContent = 'TRYB: WEJŚCIE';
@@ -1163,27 +1114,18 @@
       event.preventDefault();
       const vault = document.getElementById('callVault').value;
       const name = document.getElementById('callName').value.trim();
-      const record = {
+      saveKnownLogin({
         login: name,
         vault: vault,
         avatarId: selectedAvatar.id,
         avatar: selectedAvatar.label,
         avatarSrc: selectedAvatar.src,
         isCustom: selectedAvatar.isCustom
-      };
-      saveKnownLogin(record);
-
-      if (isPermanentlyAllowed(vault, name)) {
-        saveDevice(record);
-        goToVault({ ...record, remembered: true });
-        return;
-      }
-
-      pushBellCall(record);
+      });
       const fbEl = document.getElementById('flowFeedback');
       fbEl.classList.add('is-waiting');
-      fbEl.textContent = 'Dzwonisz do Krypty ' + vault + ' jako "' + name + '". W Krypcie uruchomiono alarm — czeka na decyzję TAK / NIE.';
-      document.getElementById('bootMsg').textContent = 'Wywołanie domofonu wysłane do Krypty ' + vault + '...';
+      fbEl.textContent = 'Dzwonisz do Krypty ' + vault + ' jako "' + name + '". Czekaj na potwierdzenie możliwości wejścia.';
+      document.getElementById('bootMsg').textContent = 'Czekaj na potwierdzenie możliwości wejścia do Krypty ' + vault + '...';
     }
 
     function handleEnterSubmit(event) {
