@@ -39,10 +39,16 @@
       margin: 0 auto;
     }
 
-    @keyframes roomVerySubtleDrift {
-      0%   { transform: scale(1.03) translateX(-0.8%); }
-      50%  { transform: scale(1.03) translateX(0.8%); }
-      100% { transform: scale(1.03) translateX(-0.8%); }
+    @keyframes bgPanHorizontal {
+      0%   { background-position: 0% 50%; }
+      50%  { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    @keyframes weekPulse {
+      0%   { opacity: 0.92; }
+      50%  { opacity: 1; }
+      100% { opacity: 0.92; }
     }
 
     .planner-shell {
@@ -58,33 +64,37 @@
       overflow: hidden;
     }
 
-    .planner-shell::before {
-      content: "";
+    .bg-pan-layer {
       position: absolute;
-      inset: -4%;
-      background: url('assets/kalendarzyk.jpg') center / cover no-repeat;
-      opacity: 0.12;
+      inset: 0;
+      background-image: var(--pan-img, url('assets/pracoplan_2.jpg'));
+      background-size: 135% auto;
+      background-repeat: no-repeat;
+      background-position: 0% 50%;
+      opacity: 0.18;
       pointer-events: none;
       z-index: 0;
-      animation: roomVerySubtleDrift 28s ease-in-out infinite;
+      animation: bgPanHorizontal 22s linear infinite;
     }
 
-    .planner-shell > * {
+    .planner-shell > :not(.bg-pan-layer) {
       position: relative;
       z-index: 1;
     }
 
     .planner-header {
       --header-box: 96px;
+      position: relative;
       display: grid;
       grid-template-columns: var(--header-box) minmax(0, 1fr) var(--header-box);
       align-items: center;
       gap: 12px;
       padding: 12px 14px;
-      background: var(--panel-bg);
+      background: rgba(30, 49, 89, 0.92);
       border: 1.5px solid var(--border-sub);
       border-radius: 12px;
       box-shadow: var(--tile-shadow);
+      overflow: hidden;
     }
 
     .header-box {
@@ -155,19 +165,10 @@
       font-family: var(--font-display);
       font-size: 18px;
       font-weight: 900;
-      letter-spacing: 0.1em;
+      letter-spacing: 0.12em;
       text-transform: uppercase;
       color: var(--accent);
       line-height: 1.05;
-    }
-
-    .day-subtitle {
-      font-family: var(--font-display);
-      font-size: 12px;
-      font-weight: 900;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      color: var(--text);
     }
 
     .mini-pills-row {
@@ -179,7 +180,7 @@
     }
 
     .mini-btn {
-      padding: 6px 10px;
+      padding: 5px 10px;
       border-radius: 8px;
       border: 1px solid var(--border);
       background: var(--tile-bg);
@@ -188,11 +189,6 @@
       font-size: 11px;
       font-weight: 700;
       cursor: pointer;
-    }
-
-    .mini-btn:hover {
-      border-color: var(--accent);
-      background: var(--tile-bg-hover);
     }
 
     .mini-btn.is-active,
@@ -207,97 +203,82 @@
       text-transform: uppercase;
     }
 
+    .plan-switcher-box {
+      background: rgba(30, 49, 89, 0.92);
+      border: 1.5px solid var(--border-sub);
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: var(--tile-shadow);
+    }
+
     .mode-switch-bar {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 10px;
     }
 
-    .mode-card-btn {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 8px 12px;
-      border-radius: 12px;
-      border: 1.5px solid var(--border-sub);
-      background: var(--panel-bg);
+    .mode-tab-btn {
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: var(--tile-bg);
       color: var(--text);
-      cursor: pointer;
-      text-align: left;
-    }
-
-    .mode-card-btn.is-active {
-      border-color: var(--accent);
-      background: linear-gradient(90deg, rgba(245, 196, 24, 0.22) 0%, var(--panel-bg) 100%);
-    }
-
-    .mode-card-btn img {
-      width: 48px;
-      height: 34px;
-      border-radius: 8px;
-      object-fit: cover;
-      border: 1px solid var(--border);
-      flex-shrink: 0;
-    }
-
-    .mode-card-title {
       font-family: var(--font-display);
       font-size: 15px;
       font-weight: 900;
-      letter-spacing: 0.07em;
-      text-transform: uppercase;
-      color: var(--accent);
-    }
-
-    .avatars-strip {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 8px;
-      padding: 10px 12px;
-      border-radius: 12px;
-      background: var(--panel-bg);
-      border: 1.5px solid var(--border-sub);
-      box-shadow: var(--tile-shadow);
-    }
-
-    .person-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      padding: 5px 10px 5px 6px;
-      border-radius: 10px;
-      border: 2px solid var(--col-color, #60a5fa);
-      background: rgba(17, 28, 51, 0.78);
-      color: var(--text);
-      font-family: var(--font-display);
-      font-size: 13px;
-      font-weight: 900;
-      letter-spacing: 0.04em;
+      letter-spacing: 0.08em;
       text-transform: uppercase;
       cursor: pointer;
-      transition: transform 0.12s ease, box-shadow 0.12s ease, background 0.12s ease;
     }
 
-    .person-pill img {
-      width: 28px;
-      height: 28px;
-      border-radius: 6px;
-      object-fit: cover;
-      object-position: 50% 22%;
-      border: 1px solid var(--col-color, #60a5fa);
+    .mode-tab-btn.is-active {
+      background: var(--accent);
+      color: var(--accent-ink);
+      border-color: var(--accent);
     }
 
-    .person-pill.is-focused {
-      border-color: #facc15;
-      background: rgba(250, 204, 21, 0.24);
-      color: #fef08a;
-      transform: translateY(-2px);
-      box-shadow: 0 0 0 2px rgba(250, 204, 21, 0.55);
+    .mode-backdrop-stage {
+      position: relative;
+      width: 100%;
+      height: 118px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      overflow: hidden;
+      background: var(--bg);
+    }
+
+    .mode-backdrop-pan {
+      position: absolute;
+      inset: 0;
+      background-image: var(--mode-bg, url('assets/pracoplan_2.jpg'));
+      background-size: 130% auto;
+      background-repeat: no-repeat;
+      background-position: 0% 50%;
+      animation: bgPanHorizontal 20s linear infinite;
+    }
+
+    .mode-backdrop-label {
+      position: relative;
+      z-index: 2;
+      height: 100%;
+      display: flex;
+      align-items: flex-end;
+      padding: 8px 12px;
+      background: linear-gradient(180deg, rgba(17, 28, 51, 0.08) 0%, rgba(17, 28, 51, 0.78) 100%);
+      font-family: var(--font-display);
+      font-size: 14px;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+      text-transform: uppercase;
     }
 
     .excel-panel {
-      background: var(--panel-bg);
+      position: relative;
+      background: rgba(30, 49, 89, 0.94);
       border: 1.5px solid var(--border-sub);
       border-radius: 12px;
       padding: 14px;
@@ -305,6 +286,47 @@
       display: flex;
       flex-direction: column;
       gap: 8px;
+      overflow: hidden;
+    }
+
+    /* Jedna wstęga dni tygodnia wewnątrz ramki kalendarza: kliknięty dzień = 70% */
+    .week-ribbon {
+      display: flex;
+      width: 100%;
+      border-radius: 999px;
+      border: 1.5px solid var(--border);
+      background: #101b32;
+      overflow: hidden;
+      box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.5);
+    }
+
+    .week-seg {
+      flex: var(--seg-flex, 1 1 0%);
+      padding: 8px 4px;
+      border: none;
+      border-right: 1px solid var(--border-sub);
+      background: var(--tile-bg);
+      color: var(--text);
+      font-family: var(--font-display);
+      font-size: 12px;
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      cursor: pointer;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      transition: flex-basis 0.28s ease, flex-grow 0.28s ease, background 0.2s ease, color 0.2s ease;
+    }
+
+    .week-seg:last-child { border-right: none; }
+
+    .week-seg.is-active {
+      flex: 0 0 70%;
+      background: linear-gradient(90deg, #eab308 0%, #facc15 50%, #eab308 100%);
+      background-size: 200% 100%;
+      color: var(--accent-ink);
+      animation: bgPanHorizontal 6s linear infinite, weekPulse 2.2s ease-in-out infinite;
     }
 
     .hour-step-row {
@@ -440,7 +462,7 @@
       cursor: pointer;
       overflow: hidden;
       border-radius: 0;
-      transition: filter 0.15s ease, background 0.15s ease, opacity 0.15s ease;
+      transition: background 0.15s ease, opacity 0.15s ease;
     }
 
     .bottle-cell:last-child { border-right: none; }
@@ -502,13 +524,10 @@
     }
 
     .tasks-dock {
-      background: var(--panel-bg);
+      background: rgba(30, 49, 89, 0.94);
       border: 1.5px solid var(--border-sub);
       border-radius: 12px;
       padding: 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
       box-shadow: var(--tile-shadow);
     }
 
@@ -577,7 +596,7 @@
       gap: 8px;
       padding: 14px;
       border-radius: 12px;
-      background: var(--panel-bg);
+      background: rgba(30, 49, 89, 0.94);
       border: 1.5px solid var(--border-sub);
       box-shadow: var(--tile-shadow);
     }
@@ -594,33 +613,6 @@
       border: 1px solid var(--border-sub);
       border-radius: 8px;
       font-size: 12px;
-    }
-
-    .days-bar {
-      display: grid;
-      grid-template-columns: repeat(7, minmax(0, 1fr));
-      gap: 8px;
-    }
-
-    .day-btn {
-      padding: 8px 6px;
-      border-radius: 10px;
-      border: 1.5px solid var(--border);
-      background: var(--tile-bg);
-      color: var(--text);
-      font-family: var(--font-display);
-      font-size: 13px;
-      font-weight: 900;
-      letter-spacing: 0.05em;
-      text-transform: uppercase;
-      cursor: pointer;
-      box-shadow: var(--tile-shadow);
-    }
-
-    .day-btn.is-active {
-      background: var(--accent);
-      color: var(--accent-ink);
-      border-color: var(--accent);
     }
 
     .bottom-tiles-grid {
@@ -748,7 +740,6 @@
       .page-title { font-size: 14px; }
       .mode-switch-bar { grid-template-columns: 1fr; }
       .tasks-tiles-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-      .days-bar { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
       .bottom-tiles-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
     }
   </style>
@@ -756,9 +747,13 @@
 <body onclick="handleOutsideBackgroundClick(event)">
   <main class="app-wrap">
     <section id="plannerShell" class="planner-shell" aria-label="Planer i kalendarz prac">
+      <div id="shellPanLayer" class="bg-pan-layer" style="--pan-img:url('assets/pracoplan_2.jpg');"></div>
+
       <header class="planner-header">
+        <div class="bg-pan-layer" style="--pan-img:url('assets/kalendarzyk.jpg');opacity:0.14;"></div>
+
         <div class="header-box">
-          <img id="planerLeftImg" src="assets/pracoplaner_2.jpg" alt="Pracoplan" />
+          <img id="planerLeftImg" src="assets/planer.jpg" alt="Pomieszczenie Planer" />
         </div>
 
         <div class="header-center">
@@ -767,8 +762,7 @@
             <img class="gear-graphic gear-graphic--desktop" src="assets/logo_vault_tec_3.svg" alt="" aria-hidden="true" onerror="this.style.display='none'" />
             <span id="planerVaultNumber" class="gear-number">061</span>
           </div>
-          <div id="planerMainTitle" class="page-title">PRACOPLAN</div>
-          <div id="dayHeading" class="day-subtitle">PONIEDZIAŁEK • 08:00–22:00</div>
+          <div class="page-title">PLANER</div>
           <div class="mini-pills-row">
             <button id="roleAdminBtn" type="button" class="mini-btn is-active" onclick="setRole('admin')">Administrator</button>
             <button id="roleMemberBtn" type="button" class="mini-btn" onclick="setRole('member')">Domownik</button>
@@ -780,21 +774,23 @@
         </div>
       </header>
 
-      <div class="mode-switch-bar">
-        <button id="switchPracoplanBtn" type="button" class="mode-card-btn is-active" onclick="switchPlanMode('pracoplan')">
-          <img src="assets/pracoplaner_2.jpg" alt="Pracoplan" />
-          <span class="mode-card-title">PRACOPLAN</span>
-        </button>
-        <button id="switchZarloplanerBtn" type="button" class="mode-card-btn" onclick="switchPlanMode('zarloplaner')">
-          <img src="assets/zarloplan_2.jpg" alt="Żarłoplaner" />
-          <span class="mode-card-title">ŻARŁOPLANER</span>
-        </button>
+      <div class="plan-switcher-box">
+        <div class="mode-switch-bar">
+          <button id="switchPracoplanBtn" type="button" class="mode-tab-btn is-active" onclick="switchPlanMode('pracoplan')">PRACOPLAN</button>
+          <button id="switchZarloplanerBtn" type="button" class="mode-tab-btn" onclick="switchPlanMode('zarloplaner')">ŻARŁOPLANER</button>
+        </div>
+        <div class="mode-backdrop-stage">
+          <div id="modeBackdropPan" class="mode-backdrop-pan" style="--mode-bg:url('assets/pracoplan_2.jpg');"></div>
+          <div id="modeBackdropLabel" class="mode-backdrop-label">PRACOPLAN</div>
+        </div>
       </div>
 
       <section id="pracoplanSection" style="display:flex;flex-direction:column;gap:12px;">
-        <div id="avatarsStrip" class="avatars-strip"></div>
-
         <div class="excel-panel">
+          <div class="bg-pan-layer" style="--pan-img:url('assets/pracoplan_2.jpg');opacity:0.12;"></div>
+
+          <div id="weekRibbon" class="week-ribbon" role="tablist" aria-label="Dni tygodnia"></div>
+
           <div class="hour-step-row">
             <div class="hour-step-pair">
               <button type="button" class="hour-step-half" title="Dodaj godzinę na górze" onclick="expandStart()">+</button>
@@ -833,8 +829,6 @@
         <div class="menu-row"><span>6. Kolacja</span><span>🥗</span></div>
       </section>
 
-      <div id="daysBar" class="days-bar"></div>
-
       <nav class="bottom-tiles-grid" aria-label="Nawigacja planera">
         <button type="button" class="nav-tile" onclick="window.location.href='krypta.html'">
           <div class="tile-title">WYJŚCIE DO KRYPTY</div>
@@ -848,7 +842,7 @@
 
         <button type="button" class="nav-tile" onclick="switchPlanMode('pracoplan')">
           <div class="tile-title">PRACOPLAN</div>
-          <div class="tile-media"><img class="tile-img" src="assets/pracoplaner_2.jpg" alt="Pracoplan" /></div>
+          <div class="tile-media"><img class="tile-img" src="assets/pracoplan_2.jpg" alt="Pracoplan" /></div>
         </button>
 
         <div class="dead-tile" aria-hidden="true">
@@ -885,6 +879,7 @@
   <script>
     const SESSION_KEY = 'fs_vault_session_v1';
     const PRESENCE_KEY = 'fs_vault_presence_v1';
+    const ADMITTED_KEY = 'fs_admitted_residents_v1';
 
     const DAYS = [
       { key: 'pon', short: 'Pon', full: 'Poniedziałek' },
@@ -904,18 +899,18 @@
     ];
 
     const ADMIN_TILES = [
-      { id: 'zbieranie_butelek', name: 'Butelki',  icon: '🍾', img: 'assets/zbieranie_butelek.jpg', liquid: 'rgba(45, 212, 191, 0.36)' },
-      { id: 'praca',             name: 'Praca',    icon: '💼', img: 'assets/praca.jpg',             liquid: 'rgba(56, 189, 248, 0.36)' },
-      { id: 'szkola',            name: 'Szkoła',   icon: '🎓', img: 'assets/szkola.jpg',            liquid: 'rgba(129, 140, 248, 0.36)' },
-      { id: 'suszenie_ubran',    name: 'Suszenie', icon: '👕', img: 'assets/suszenie_ubran.jpg',    liquid: 'rgba(34, 197, 94, 0.36)' },
-      { id: 'gotowanie',         name: 'Gotowanie',icon: '🍳', img: 'assets/gotowanie_2.jpg',         liquid: 'rgba(251, 146, 60, 0.36)' },
-      { id: 'impreza',           name: 'Impreza',  icon: '🎉', img: 'assets/impreza.jpg',           liquid: 'rgba(192, 132, 252, 0.38)' }
+      { id: 'zbieranie_butelek', name: 'Butelki',       icon: '🍾', img: 'assets/zbieranie_butelek.jpg',    liquid: 'rgba(45, 212, 191, 0.36)' },
+      { id: 'praca',             name: 'Praca',         icon: '💼', img: 'assets/praca.jpg',                  liquid: 'rgba(56, 189, 248, 0.36)' },
+      { id: 'szkola',            name: 'Szkoła',        icon: '🎓', img: 'assets/szkola.jpg',                 liquid: 'rgba(129, 140, 248, 0.36)' },
+      { id: 'suszenie_ubran',    name: 'Suszenie ubrań',icon: '👕', img: 'assets/suszenie_ubran.jpg',         liquid: 'rgba(34, 197, 94, 0.36)' },
+      { id: 'gotowanie',         name: 'Gotowanie',     icon: '🍳', img: 'assets/gotowanie_2.jpg',              liquid: 'rgba(251, 146, 60, 0.36)' },
+      { id: 'prace_konserw',     name: 'Konserwacja',   icon: '🔧', img: 'assets/prace_konserwacyjne.jpg',    liquid: 'rgba(250, 204, 21, 0.34)' }
     ];
 
     const MEMBER_TILES = [
-      { id: 'szkola', name: 'W szkole', icon: '🎓', img: 'assets/szkola.jpg', liquid: 'rgba(99, 102, 241, 0.38)' },
-      { id: 'praca',  name: 'W pracy',  icon: '💼', img: 'assets/praca.jpg',  liquid: 'rgba(239, 68, 68, 0.38)' },
-      { id: 'zajete', name: 'Zajęte',   icon: '⛔', img: 'assets/kalendarzyk.jpg', liquid: 'rgba(245, 158, 11, 0.38)' }
+      { id: 'szkola', name: 'W szkole', icon: '🎓', img: 'assets/szkola.jpg',       liquid: 'rgba(99, 102, 241, 0.38)' },
+      { id: 'praca',  name: 'W pracy',  icon: '💼', img: 'assets/praca.jpg',        liquid: 'rgba(239, 68, 68, 0.38)' },
+      { id: 'zajety', name: 'Zajęte',   icon: '⛔', img: 'assets/zajety.jpg',       liquid: 'rgba(245, 158, 11, 0.38)' }
     ];
 
     let startHour = 8;
@@ -929,11 +924,9 @@
     let pendingSlot = null;
     let editingEntryId = null;
 
-    let residents = [
-      { id: 'p1', name: 'Córka', avatar: 'assets/avatar_3.jpg' },
-      { id: 'p2', name: 'Syn',   avatar: 'assets/avatar_4.jpg' },
-      { id: 'p3', name: 'Żona',  avatar: 'assets/avatar_6.jpg' }
-    ];
+    let currentSession = null;
+    let allAdmittedPeople = [];
+    let visibleColumns = [];
 
     let entriesByDay = {
       pon: [], wt: [], sr: [], czw: [], pt: [], sob: [], nd: []
@@ -946,23 +939,67 @@
       } catch (e) { return fallback; }
     }
 
-    function syncResidentsFromVault() {
+    function writeJson(key, value) {
+      try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) {}
+    }
+
+    function syncPeopleFromVault() {
       const sess = readJson(SESSION_KEY, null);
-      if (sess && sess.vault) {
-        document.getElementById('planerVaultNumber').textContent = sess.vault;
-        if (sess.avatarSrc) document.getElementById('planerAvatarImg').src = sess.avatarSrc;
-      }
+      currentSession = sess;
       const vKey = (sess && sess.vault) || '061';
-      const presence = readJson(PRESENCE_KEY, {});
-      const list = Array.isArray(presence[vKey]) ? presence[vKey] : [];
-      if (list.length) {
-        residents = list.slice(0, 4).map(function (item, idx) {
-          return {
-            id: 'r_' + idx,
-            name: item.login || ('Osoba ' + (idx + 1)),
-            avatar: item.avatarSrc || ('assets/avatar_' + ((idx % 16) + 1) + '.jpg')
-          };
-        });
+      document.getElementById('planerVaultNumber').textContent = vKey;
+      if (sess && sess.avatarSrc) {
+        document.getElementById('planerAvatarImg').src = sess.avatarSrc;
+      }
+
+      const admittedMap = readJson(ADMITTED_KEY, {});
+      const admittedList = Array.isArray(admittedMap[vKey]) ? admittedMap[vKey] : [];
+      const presenceMap = readJson(PRESENCE_KEY, {});
+      const presenceList = Array.isArray(presenceMap[vKey]) ? presenceMap[vKey] : [];
+
+      const combined = [];
+      const pushPerson = function (obj) {
+        if (!obj || !obj.login) return;
+        const exists = combined.some(function (x) { return x.name.toLowerCase() === obj.login.toLowerCase(); });
+        if (!exists) {
+          combined.push({
+            id: 'p_' + combined.length,
+            name: obj.login,
+            avatar: obj.avatarSrc || ('assets/avatar_' + ((combined.length % 16) + 1) + '.jpg')
+          });
+        }
+      };
+
+      admittedList.forEach(pushPerson);
+      presenceList.forEach(pushPerson);
+      if (sess && sess.login) pushPerson(sess);
+
+      if (!combined.length) {
+        combined.push(
+          { id: 'p_0', name: 'Mieszkaniec 1', avatar: 'assets/avatar_1.jpg' },
+          { id: 'p_1', name: 'Mieszkaniec 2', avatar: 'assets/avatar_2.jpg' }
+        );
+      }
+
+      if (admittedList.length) {
+        writeJson(ADMITTED_KEY, admittedMap);
+      } else {
+        admittedMap[vKey] = combined.map(function (c) { return { login: c.name, avatarSrc: c.avatar }; });
+        writeJson(ADMITTED_KEY, admittedMap);
+      }
+
+      allAdmittedPeople = combined;
+      rebuildVisibleColumns();
+    }
+
+    function rebuildVisibleColumns() {
+      if (role === 'admin') {
+        visibleColumns = allAdmittedPeople.slice();
+      } else {
+        const activeName = (currentSession && currentSession.login) || (allAdmittedPeople[0] && allAdmittedPeople[0].name) || 'Ja';
+        const match = allAdmittedPeople.find(function (p) { return p.name.toLowerCase() === activeName.toLowerCase(); });
+        visibleColumns = [match || { id: 'p_self', name: activeName, avatar: (currentSession && currentSession.avatarSrc) || 'assets/avatar_1.jpg' }];
+        focusedPersonId = visibleColumns[0].id;
       }
     }
 
@@ -972,33 +1009,38 @@
 
     function setRole(r) {
       role = r;
+      focusedPersonId = null;
       document.getElementById('roleAdminBtn').classList.toggle('is-active', r === 'admin');
       document.getElementById('roleMemberBtn').classList.toggle('is-active', r === 'member');
+      rebuildVisibleColumns();
       const pool = getActiveTasksPool();
       pickedTaskId = pool[0].id;
-      renderTasksDock();
+      renderAll();
     }
 
     function switchPlanMode(mode) {
       currentPlanMode = mode;
       const isZarlo = mode === 'zarloplaner';
+      const imgUrl = isZarlo ? "url('assets/zarloplan_2.jpg')" : "url('assets/pracoplan_2.jpg')";
       document.getElementById('pracoplanSection').style.display = isZarlo ? 'none' : 'flex';
       document.getElementById('zarloplanerSection').classList.toggle('is-open', isZarlo);
       document.getElementById('switchPracoplanBtn').classList.toggle('is-active', !isZarlo);
       document.getElementById('switchZarloplanerBtn').classList.toggle('is-active', isZarlo);
-      document.getElementById('planerMainTitle').textContent = isZarlo ? 'ŻARŁOPLANER' : 'PRACOPLAN';
-      document.getElementById('planerLeftImg').src = isZarlo ? 'assets/zarloplan_2.jpg' : 'assets/pracoplaner_2.jpg';
+      document.getElementById('modeBackdropPan').style.setProperty('--mode-bg', imgUrl);
+      document.getElementById('shellPanLayer').style.setProperty('--pan-img', imgUrl);
+      document.getElementById('modeBackdropLabel').textContent = isZarlo ? 'ŻARŁOPLANER' : 'PRACOPLAN';
     }
 
     function focusPerson(personId, ev) {
       if (ev) ev.stopPropagation();
+      if (role !== 'admin') return;
       focusedPersonId = (focusedPersonId === personId) ? null : personId;
-      renderAll();
+      renderGrid();
     }
 
     function handleOutsideBackgroundClick(ev) {
+      if (role !== 'admin') return;
       if (
-        ev.target.closest('.person-pill') ||
         ev.target.closest('.head-person-col') ||
         ev.target.closest('.bottle-cell') ||
         ev.target.closest('.task-icon-tile') ||
@@ -1008,14 +1050,14 @@
       }
       if (focusedPersonId !== null) {
         focusedPersonId = null;
-        renderAll();
+        renderGrid();
       }
     }
 
-    function expandStart() { if (startHour > 0) { startHour--; renderAll(); } }
-    function shrinkStart() { if (startHour < 8) { startHour++; renderAll(); } }
-    function expandEnd()   { if (endHour < 24) { endHour++; renderAll(); } }
-    function shrinkEnd()   { if (endHour > 22) { endHour--; renderAll(); } }
+    function expandStart() { if (startHour > 0) { startHour--; renderGrid(); } }
+    function shrinkStart() { if (startHour < 8) { startHour++; renderGrid(); } }
+    function expandEnd()   { if (endHour < 24) { endHour++; renderGrid(); } }
+    function shrinkEnd()   { if (endHour > 22) { endHour--; renderGrid(); } }
 
     function autoColon(inp) {
       const v = (inp.value || '').trim();
@@ -1034,20 +1076,27 @@
       return h * 60 + min;
     }
 
-    function renderAvatarsStrip() {
-      const strip = document.getElementById('avatarsStrip');
-      strip.innerHTML = residents.map(function (p, idx) {
-        const pal = COLUMN_PALETTE[idx % COLUMN_PALETTE.length];
-        const isFocused = focusedPersonId === p.id;
+    function renderWeekRibbon() {
+      const ribbon = document.getElementById('weekRibbon');
+      const inactiveFlex = '0 0 ' + (30 / (DAYS.length - 1)).toFixed(2) + '%';
+
+      ribbon.innerHTML = DAYS.map(function (d, idx) {
+        const active = idx === dayIdx;
         return (
-          '<button type="button" class="person-pill ' + (isFocused ? 'is-focused' : '') + '" ' +
-            'style="--col-color:' + pal.border + ';" ' +
-            'onclick="focusPerson(\'' + p.id + '\', event)">' +
-            '<img src="' + p.avatar + '" alt="' + p.name + '" />' +
-            '<span>' + p.name + '</span>' +
+          '<button type="button" class="week-seg ' + (active ? 'is-active' : '') + '" ' +
+            'style="--seg-flex:' + (active ? '0 0 70%' : inactiveFlex) + ';" ' +
+            'onclick="selectDay(' + idx + ', event)">' +
+            (active ? d.full.toUpperCase() : d.short.toUpperCase()) +
           '</button>'
         );
       }).join('');
+    }
+
+    function selectDay(idx, ev) {
+      if (ev) ev.stopPropagation();
+      dayIdx = idx;
+      renderWeekRibbon();
+      renderGrid();
     }
 
     function renderTasksDock() {
@@ -1073,7 +1122,7 @@
 
     function onBottleCellClick(personId, hourNum, existingId, ev) {
       if (ev) ev.stopPropagation();
-      if (focusedPersonId && focusedPersonId !== personId) return;
+      if (role === 'admin' && focusedPersonId && focusedPersonId !== personId) return;
 
       const hPad = String(hourNum).padStart(2, '0') + ':00';
       const nextPad = String(Math.min(24, hourNum + 1)).padStart(2, '0') + ':00';
@@ -1138,7 +1187,7 @@
       });
 
       closeTimeModal();
-      renderAll();
+      renderGrid();
     }
 
     function deleteSelectedEntry() {
@@ -1149,26 +1198,25 @@
       const key = DAYS[dayIdx].key;
       entriesByDay[key] = (entriesByDay[key] || []).filter(function (x) { return x.id !== editingEntryId; });
       closeTimeModal();
-      renderAll();
+      renderGrid();
     }
 
     function renderGrid() {
-      const colCount = Math.max(1, residents.length);
+      const colCount = Math.max(1, visibleColumns.length);
       document.getElementById('gridColsHead').style.setProperty('--col-count', String(colCount));
       document.getElementById('excelGrid').style.setProperty('--col-count', String(colCount));
 
       const d = DAYS[dayIdx];
       const sPad = String(startHour).padStart(2, '0') + ':00';
       const ePad = String(endHour).padStart(2, '0') + ':00';
-      document.getElementById('dayHeading').textContent = d.full.toUpperCase() + ' • ' + sPad + '–' + ePad;
       document.getElementById('rangeInfo').textContent = sPad + '–' + ePad;
 
       document.getElementById('gridColsHead').innerHTML =
         '<div class="head-hour-spacer"></div>' +
-        residents.map(function (p, idx) {
+        visibleColumns.map(function (p, idx) {
           const pal = COLUMN_PALETTE[idx % COLUMN_PALETTE.length];
-          const isFocused = focusedPersonId === p.id;
-          const isDimmed = Boolean(focusedPersonId && !isFocused);
+          const isFocused = role === 'admin' && focusedPersonId === p.id;
+          const isDimmed = role === 'admin' && Boolean(focusedPersonId && !isFocused);
           return (
             '<div class="head-person-col ' + (isFocused ? 'is-focused' : '') + ' ' + (isDimmed ? 'is-dimmed' : '') + '" ' +
               'style="--col-color:' + pal.border + ';--col-bg:' + pal.bg + ';" ' +
@@ -1188,10 +1236,10 @@
         const rEnd = (h + 1) * 60;
         const labelHour = String(h).padStart(2, '0') + ':00';
 
-        const cellsHtml = residents.map(function (p, idx) {
+        const cellsHtml = visibleColumns.map(function (p, idx) {
           const pal = COLUMN_PALETTE[idx % COLUMN_PALETTE.length];
-          const isFocused = focusedPersonId === p.id;
-          const isDimmed = Boolean(focusedPersonId && !isFocused);
+          const isFocused = role === 'admin' && focusedPersonId === p.id;
+          const isDimmed = role === 'admin' && Boolean(focusedPersonId && !isFocused);
 
           const hit = dayList.find(function (b) {
             return b.personId === p.id && b.sMin < rEnd && b.eMin > rStart;
@@ -1224,20 +1272,13 @@
       }).join('');
     }
 
-    function renderDaysBar() {
-      document.getElementById('daysBar').innerHTML = DAYS.map(function (d, idx) {
-        return '<button type="button" class="day-btn ' + (idx === dayIdx ? 'is-active' : '') + '" onclick="dayIdx=' + idx + ';renderAll();">' + d.short + '</button>';
-      }).join('');
-    }
-
     function renderAll() {
-      renderAvatarsStrip();
+      renderWeekRibbon();
       renderTasksDock();
       renderGrid();
-      renderDaysBar();
     }
 
-    syncResidentsFromVault();
+    syncPeopleFromVault();
     renderAll();
   </script>
 </body>
