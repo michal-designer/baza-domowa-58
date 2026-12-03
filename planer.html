@@ -307,28 +307,6 @@
       gap: 8px;
     }
 
-    .hour-step-col-btn {
-      width: 68px;
-      height: 26px;
-      border-radius: 6px;
-      border: 1px solid var(--border);
-      background: var(--tile-bg);
-      color: var(--accent);
-      font-family: var(--font-display);
-      font-size: 15px;
-      font-weight: 900;
-      line-height: 1;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .hour-step-col-btn:hover {
-      border-color: var(--accent);
-      background: var(--tile-bg-hover);
-    }
-
     .hour-step-row {
       display: grid;
       grid-template-columns: 68px minmax(0, 1fr);
@@ -449,7 +427,6 @@
       border-radius: 0;
     }
 
-    /* Kolumna-butelka: zewnętrzny kolor osoby, wewnętrzny kolor pływu czynności */
     .bottle-cell {
       position: relative;
       display: flex;
@@ -546,7 +523,7 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 5px;
+      gap: 4px;
       padding: 7px;
       border-radius: 10px;
       border: 2px solid var(--border);
@@ -579,6 +556,19 @@
     .task-icon-emoji {
       font-size: 16px;
       line-height: 1;
+    }
+
+    .task-tile-name {
+      font-family: var(--font-display);
+      font-size: 10px;
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--accent);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
     }
 
     .menu-panel {
@@ -768,7 +758,7 @@
     <section id="plannerShell" class="planner-shell" aria-label="Planer i kalendarz prac">
       <header class="planner-header">
         <div class="header-box">
-          <img id="planerLeftImg" src="assets/planer.jpg" alt="Pracoplan" />
+          <img id="planerLeftImg" src="assets/pracoplaner_2.jpg" alt="Pracoplan" />
         </div>
 
         <div class="header-center">
@@ -792,11 +782,11 @@
 
       <div class="mode-switch-bar">
         <button id="switchPracoplanBtn" type="button" class="mode-card-btn is-active" onclick="switchPlanMode('pracoplan')">
-          <img src="assets/planer.jpg" alt="Pracoplan" />
+          <img src="assets/pracoplaner_2.jpg" alt="Pracoplan" />
           <span class="mode-card-title">PRACOPLAN</span>
         </button>
         <button id="switchZarloplanerBtn" type="button" class="mode-card-btn" onclick="switchPlanMode('zarloplaner')">
-          <img src="assets/gotowanie_2.jpg" alt="Żarłoplaner" />
+          <img src="assets/zarloplan_2.jpg" alt="Żarłoplaner" />
           <span class="mode-card-title">ŻARŁOPLANER</span>
         </button>
       </div>
@@ -853,12 +843,12 @@
 
         <button type="button" class="nav-tile" onclick="switchPlanMode('zarloplaner')">
           <div class="tile-title">ŻARŁOPLANER</div>
-          <div class="tile-media"><img class="tile-img" src="assets/gotowanie_2.jpg" alt="Żarłoplaner" /></div>
+          <div class="tile-media"><img class="tile-img" src="assets/zarloplan_2.jpg" alt="Żarłoplaner" /></div>
         </button>
 
         <button type="button" class="nav-tile" onclick="switchPlanMode('pracoplan')">
           <div class="tile-title">PRACOPLAN</div>
-          <div class="tile-media"><img class="tile-img" src="assets/planer.jpg" alt="Pracoplan" /></div>
+          <div class="tile-media"><img class="tile-img" src="assets/pracoplaner_2.jpg" alt="Pracoplan" /></div>
         </button>
 
         <div class="dead-tile" aria-hidden="true">
@@ -914,18 +904,18 @@
     ];
 
     const ADMIN_TILES = [
-      { id: 'sprzatanie', icon: '🧹', img: 'assets/odkurzanie.jpg', liquid: 'rgba(34, 197, 94, 0.36)' },
-      { id: 'zmywarka',   icon: '🍽️', img: 'assets/zmywarka.jpg',   liquid: 'rgba(56, 189, 248, 0.36)' },
-      { id: 'okna',       icon: '🪟', img: 'assets/mycie_okien_2.jpg', liquid: 'rgba(250, 204, 21, 0.34)' },
-      { id: 'smieci',     icon: '🗑️', img: 'assets/smieci.jpg',     liquid: 'rgba(249, 115, 22, 0.36)' },
-      { id: 'butelki',    icon: '🍾', img: 'assets/zbieranie_butelek.jpg', liquid: 'rgba(45, 212, 191, 0.36)' },
-      { id: 'impreza',    icon: '🎉', img: 'assets/impreza.jpg',    liquid: 'rgba(192, 132, 252, 0.38)' }
+      { id: 'zbieranie_butelek', name: 'Butelki',  icon: '🍾', img: 'assets/zbieranie_butelek.jpg', liquid: 'rgba(45, 212, 191, 0.36)' },
+      { id: 'praca',             name: 'Praca',    icon: '💼', img: 'assets/praca.jpg',             liquid: 'rgba(56, 189, 248, 0.36)' },
+      { id: 'szkola',            name: 'Szkoła',   icon: '🎓', img: 'assets/szkola.jpg',            liquid: 'rgba(129, 140, 248, 0.36)' },
+      { id: 'suszenie_ubran',    name: 'Suszenie', icon: '👕', img: 'assets/suszenie_ubran.jpg',    liquid: 'rgba(34, 197, 94, 0.36)' },
+      { id: 'gotowanie',         name: 'Gotowanie',icon: '🍳', img: 'assets/gotowanie_2.jpg',         liquid: 'rgba(251, 146, 60, 0.36)' },
+      { id: 'impreza',           name: 'Impreza',  icon: '🎉', img: 'assets/impreza.jpg',           liquid: 'rgba(192, 132, 252, 0.38)' }
     ];
 
     const MEMBER_TILES = [
-      { id: 'w_szkole', icon: '🎓', img: 'assets/szkola.jpg', liquid: 'rgba(99, 102, 241, 0.38)' },
-      { id: 'w_pracy',  icon: '💼', img: 'assets/praca.jpg',  liquid: 'rgba(239, 68, 68, 0.38)' },
-      { id: 'zajete',   icon: '⛔', img: 'assets/kalendarzyk.jpg', liquid: 'rgba(245, 158, 11, 0.38)' }
+      { id: 'szkola', name: 'W szkole', icon: '🎓', img: 'assets/szkola.jpg', liquid: 'rgba(99, 102, 241, 0.38)' },
+      { id: 'praca',  name: 'W pracy',  icon: '💼', img: 'assets/praca.jpg',  liquid: 'rgba(239, 68, 68, 0.38)' },
+      { id: 'zajete', name: 'Zajęte',   icon: '⛔', img: 'assets/kalendarzyk.jpg', liquid: 'rgba(245, 158, 11, 0.38)' }
     ];
 
     let startHour = 8;
@@ -933,7 +923,7 @@
     let dayIdx = 0;
     let role = 'admin';
     let focusedPersonId = null;
-    let pickedTaskId = 'sprzatanie';
+    let pickedTaskId = 'zbieranie_butelek';
     let currentPlanMode = 'pracoplan';
 
     let pendingSlot = null;
@@ -997,7 +987,7 @@
       document.getElementById('switchPracoplanBtn').classList.toggle('is-active', !isZarlo);
       document.getElementById('switchZarloplanerBtn').classList.toggle('is-active', isZarlo);
       document.getElementById('planerMainTitle').textContent = isZarlo ? 'ŻARŁOPLANER' : 'PRACOPLAN';
-      document.getElementById('planerLeftImg').src = isZarlo ? 'assets/gotowanie_2.jpg' : 'assets/planer.jpg';
+      document.getElementById('planerLeftImg').src = isZarlo ? 'assets/zarloplan_2.jpg' : 'assets/pracoplaner_2.jpg';
     }
 
     function focusPerson(personId, ev) {
@@ -1067,8 +1057,9 @@
         const picked = t.id === pickedTaskId;
         return (
           '<button type="button" class="task-icon-tile ' + (picked ? 'is-picked' : '') + '" onclick="pickTaskTile(\'' + t.id + '\', event)">' +
-            '<img src="' + t.img + '" alt="" />' +
+            '<img src="' + t.img + '" alt="' + t.name + '" />' +
             '<span class="task-icon-emoji">' + t.icon + '</span>' +
+            '<span class="task-tile-name">' + t.name + '</span>' +
           '</button>'
         );
       }).join('');
@@ -1095,7 +1086,6 @@
           pendingSlot = { personId: found.personId, start: found.start, end: found.end, taskId: found.taskId };
           document.getElementById('modalStart').value = found.start;
           document.getElementById('modalEnd').value = found.end;
-          document.getElementById('blockModal') && null;
           document.getElementById('timeModal').classList.add('is-open');
           return;
         }
@@ -1137,6 +1127,7 @@
         id: editingEntryId || ('ent_' + Date.now()),
         personId: pendingSlot.personId,
         taskId: taskObj.id,
+        name: taskObj.name,
         icon: taskObj.icon,
         img: taskObj.img,
         liquid: taskObj.liquid,
