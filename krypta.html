@@ -15,7 +15,6 @@
       --border-sub: #3c5991;
       --text: #f4f7ff;
       --muted: #c8d8f8;
-      --gear-gold: #f5c418;
       --gear-blue: #2f4d8a;
       --accent: #f5c418;
       --accent-soft: rgba(245, 196, 24, 0.18);
@@ -26,9 +25,7 @@
       --font-ui: 'Gill Sans', 'Trebuchet MS', system-ui, -apple-system, sans-serif;
     }
 
-    * {
-      box-sizing: border-box;
-    }
+    * { box-sizing: border-box; }
 
     body {
       margin: 0;
@@ -44,15 +41,9 @@
     }
 
     @keyframes vaultCenterSubtleDrift {
-      0% {
-        transform: scale(1.04) translate(-0.8%, 1%);
-      }
-      50% {
-        transform: scale(1.04) translate(0.8%, -1%);
-      }
-      100% {
-        transform: scale(1.04) translate(-0.8%, 1%);
-      }
+      0%   { transform: scale(1.04) translate(-0.8%, 1%); }
+      50%  { transform: scale(1.04) translate(0.8%, -1%); }
+      100% { transform: scale(1.04) translate(-0.8%, 1%); }
     }
 
     .vault-shell {
@@ -68,13 +59,12 @@
       overflow: hidden;
     }
 
-    /* Bardzo delikatny ruch centrum dowodzenia w głównym hallu Krypty */
     .vault-shell::before {
       content: "";
       position: absolute;
       inset: -5%;
       background: url('assets/futurystyczne_centrum.png') center / cover no-repeat;
-      opacity: 0.14;
+      opacity: 0.16;
       pointer-events: none;
       z-index: 0;
       animation: vaultCenterSubtleDrift 30s ease-in-out infinite;
@@ -126,11 +116,12 @@
       flex-shrink: 0;
     }
 
-    .vault-square-frame img {
+    .vault-square-frame img.vault-inside-thumb {
       width: 100%;
       height: 100%;
       object-fit: cover;
       display: block;
+      animation: vaultCenterSubtleDrift 24s ease-in-out infinite;
     }
 
     .present-overlay {
@@ -143,12 +134,10 @@
       align-items: center;
       justify-content: center;
       gap: 3px;
-      background: linear-gradient(180deg, rgba(17, 28, 51, 0.15) 0%, rgba(17, 28, 51, 0.9) 100%);
+      background: linear-gradient(180deg, rgba(17, 28, 51, 0.15) 0%, rgba(17, 28, 51, 0.92) 100%);
     }
 
-    .present-overlay.has-residents {
-      display: flex;
-    }
+    .present-overlay.has-residents { display: flex; }
 
     .present-mini-av {
       width: 18px;
@@ -188,24 +177,11 @@
       filter: drop-shadow(0 4px 10px rgba(6, 11, 22, 0.45));
     }
 
-    /* Telefon: krótsze logo = 5 */
-    .gear-graphic--desktop {
-      display: none;
-    }
-
-    /* Komputer: dłuższe logo = 3 */
+    .gear-graphic--desktop { display: none; }
     @media (min-width: 761px) {
-      .gear-graphic--mobile {
-        display: none;
-      }
-
-      .gear-graphic--desktop {
-        display: block;
-      }
-
-      .gear-emblem {
-        aspect-ratio: 220 / 120;
-      }
+      .gear-graphic--mobile { display: none; }
+      .gear-graphic--desktop { display: block; }
+      .gear-emblem { aspect-ratio: 220 / 120; }
     }
 
     .gear-number {
@@ -234,10 +210,6 @@
       flex-shrink: 0;
     }
 
-    .avatar-square-btn:hover {
-      border-color: #ffffff;
-    }
-
     .avatar-square-btn img {
       width: 100%;
       height: 100%;
@@ -258,7 +230,6 @@
       text-align: center;
       white-space: nowrap;
       overflow: hidden;
-      text-overflow: clip;
     }
 
     .center-brand-caption {
@@ -274,6 +245,51 @@
       color: var(--accent);
       line-height: 1;
       white-space: nowrap;
+    }
+
+    .residents-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      background: rgba(17, 28, 51, 0.72);
+      border: 1px solid var(--border-sub);
+      font-size: 11px;
+    }
+
+    .residents-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .resident-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 8px 3px 4px;
+      border-radius: 999px;
+      background: var(--tile-bg);
+      border: 1px solid var(--border);
+      font-size: 10px;
+      font-weight: 700;
+    }
+
+    .resident-chip--here {
+      border-color: var(--accent);
+      background: rgba(245, 196, 24, 0.18);
+      color: var(--accent);
+    }
+
+    .resident-chip img {
+      width: 16px;
+      height: 16px;
+      border-radius: 999px;
+      object-fit: cover;
     }
 
     @keyframes bellRedSweep {
@@ -301,9 +317,7 @@
       animation: bellRedSweep 1.1s infinite ease-in-out;
     }
 
-    .bell-alarm-box.is-open {
-      display: flex;
-    }
+    .bell-alarm-box.is-open { display: flex; }
 
     .bell-alarm-main {
       display: grid;
@@ -383,9 +397,7 @@
       box-shadow: var(--tile-shadow);
     }
 
-    .profile-editor.is-open {
-      display: flex;
-    }
+    .profile-editor.is-open { display: flex; }
 
     .profile-editor-grid {
       display: grid;
@@ -393,11 +405,7 @@
       gap: 10px;
     }
 
-    .field-group {
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
+    .field-group { display: flex; flex-direction: column; gap: 4px; }
 
     .field-label {
       font-size: 10px;
@@ -499,12 +507,9 @@
       background: rgba(239, 68, 68, 0.3);
     }
 
-    .module-tile.is-danger .module-title {
-      color: #fecaca;
-    }
+    .module-tile.is-danger .module-title { color: #fecaca; }
 
     .filler-tile {
-      display: flex;
       background: #283c63;
       border-style: dashed;
       border-color: #466196;
@@ -513,15 +518,12 @@
       cursor: default;
     }
 
-    .filler-tile .module-img {
-      filter: grayscale(0.45) brightness(0.76) saturate(0.75);
-    }
+    .filler-tile .module-img { filter: grayscale(0.45) brightness(0.76) saturate(0.75); }
 
     .tile-header {
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: flex-start;
       gap: 4px;
       width: 100%;
     }
@@ -534,10 +536,6 @@
       text-transform: uppercase;
       color: var(--accent);
       line-height: 1.1;
-      display: -webkit-box;
-      -webkit-line-clamp: 1;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
     }
 
     .module-sub {
@@ -547,11 +545,7 @@
       text-transform: uppercase;
       color: var(--muted);
       line-height: 1.25;
-      height: calc(9px * 1.25 * 2);
-      display: -webkit-box;
-      -webkit-line-clamp: 2;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
+      min-height: calc(9px * 1.25 * 2);
     }
 
     .module-media {
@@ -585,9 +579,7 @@
       box-shadow: var(--tile-shadow);
     }
 
-    .wip-panel.is-open {
-      display: flex;
-    }
+    .wip-panel.is-open { display: flex; }
 
     .wip-title {
       font-family: var(--font-display);
@@ -630,10 +622,7 @@
       box-shadow: var(--tile-shadow);
     }
 
-    .idle-hint {
-      font-size: 10px;
-      color: var(--muted);
-    }
+    .idle-hint { font-size: 10px; color: var(--muted); }
 
     .app-credit {
       margin-top: 12px;
@@ -643,80 +632,26 @@
       color: rgba(200, 216, 248, 0.52);
     }
 
-    @media (max-width: 760px) and (orientation: landscape) {
-      .vault-modules-grid {
-        grid-template-columns: repeat(4, minmax(0, 1fr));
-        gap: 8px;
-      }
-    }
-
     @media (max-width: 760px) and (orientation: portrait) {
-      body {
-        padding: 10px;
-      }
-
-      .vault-shell {
-        padding: 12px;
-        gap: 10px;
-      }
-
+      body { padding: 10px; }
+      .vault-shell { padding: 12px; gap: 10px; }
       .vault-header {
         --header-box: 74px;
         grid-template-columns: var(--header-box) minmax(0, 1fr) var(--header-box);
         gap: 8px;
         padding: 10px;
       }
-
-      .center-brand-caption {
-        font-size: 11px;
-        letter-spacing: 0.08em;
-      }
-
-      .side-caption {
-        font-size: 9px;
-      }
-
-      .gear-number {
-        font-size: 20px;
-      }
-
-      .profile-editor-grid {
-        grid-template-columns: 1fr;
-      }
-
-      .bell-alarm-main {
-        grid-template-columns: 56px minmax(0, 1fr);
-      }
-
-      .bell-alarm-actions {
-        grid-column: 1 / -1;
-      }
-
-      .vault-modules-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        gap: 8px;
-      }
-
-      .module-tile,
-      .filler-tile {
-        padding: 9px;
-        gap: 8px;
-      }
-
-      .module-title {
-        font-size: 13px;
-      }
-
-      .module-sub {
-        font-size: 9px;
-        height: calc(9px * 1.25 * 2);
-      }
-
-      .module-status-bar {
-        flex-direction: column;
-        align-items: center;
-        text-align: center;
-      }
+      .center-brand-caption { font-size: 11px; letter-spacing: 0.08em; }
+      .side-caption { font-size: 9px; }
+      .gear-number { font-size: 20px; }
+      .profile-editor-grid { grid-template-columns: 1fr; }
+      .bell-alarm-main { grid-template-columns: 56px minmax(0, 1fr); }
+      .bell-alarm-actions { grid-column: 1 / -1; }
+      .vault-modules-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+      .module-tile, .filler-tile { padding: 9px; gap: 8px; }
+      .module-title { font-size: 13px; }
+      .module-sub { font-size: 9px; }
+      .module-status-bar { flex-direction: column; align-items: center; text-align: center; }
     }
   </style>
 </head>
@@ -727,28 +662,18 @@
         <div class="header-slot">
           <div class="header-visual-row">
             <div class="vault-square-frame">
-              <img src="assets/krypta.jpeg" alt="Krypta" />
+              <img class="vault-inside-thumb" src="assets/krypta_srodek_2.jpg" alt="Wnętrze Krypty" />
               <div id="presentOverlay" class="present-overlay"></div>
             </div>
           </div>
-          <span class="side-caption">krypta</span>
+          <span class="side-caption">wnętrze krypty</span>
         </div>
 
         <div class="header-slot">
           <div class="header-visual-row">
             <div class="gear-emblem" aria-label="Numer Krypty">
-              <img
-                class="gear-graphic gear-graphic--mobile"
-                src="assets/logo_vault_tec_5.svg"
-                alt=""
-                aria-hidden="true"
-              />
-              <img
-                class="gear-graphic gear-graphic--desktop"
-                src="assets/logo_vault_tec_3.svg"
-                alt=""
-                aria-hidden="true"
-              />
+              <img class="gear-graphic gear-graphic--mobile" src="assets/logo_vault_tec_5.svg" alt="" aria-hidden="true" />
+              <img class="gear-graphic gear-graphic--desktop" src="assets/logo_vault_tec_3.svg" alt="" aria-hidden="true" />
               <span id="vaultNumberBadge" class="gear-number">061</span>
             </div>
           </div>
@@ -757,18 +682,18 @@
 
         <div class="header-slot">
           <div class="header-visual-row">
-            <button
-              type="button"
-              class="avatar-square-btn"
-              onclick="toggleProfileEditor()"
-              title="Zmień imię, hasło lub skórkę avatara"
-            >
+            <button type="button" class="avatar-square-btn" onclick="toggleProfileEditor()" title="Zmień imię, hasło lub skórkę avatara">
               <img id="vaultHeaderAvatar" src="assets/avatar_1.jpg" alt="Avatar mieszkańca" />
             </button>
           </div>
           <span id="residentShortName" class="side-caption">mieszkaniec</span>
         </div>
       </header>
+
+      <div class="residents-strip">
+        <span id="residentsSummary" style="color:var(--muted);">Mieszkańcy tej Krypty:</span>
+        <div id="residentsChips" class="residents-chips"></div>
+      </div>
 
       <div id="bellAlarmBox" class="bell-alarm-box" aria-live="assertive">
         <div class="bell-alarm-main">
@@ -835,57 +760,17 @@
     const IDLE_LIMIT_MS = 10 * 60 * 1000;
 
     const VAULT_MODULES_6 = [
-      {
-        id: 'planner',
-        title: 'TERMINARZ / PLANER',
-        sub: 'PLAN RODZINY I ZADANIA DNIA',
-        img: 'assets/planer.jpg',
-        href: 'planer.html'
-      },
-      {
-        id: 'cooking',
-        title: 'GOTOWANIE',
-        sub: 'POSIŁKI I PRZEPISY KRYPTY',
-        img: 'assets/gotuje.jpg'
-      },
-      {
-        id: 'shopping',
-        title: 'ZAKUPY',
-        sub: 'LISTA ZAPASÓW',
-        img: 'assets/zakupy.jpg'
-      },
-      {
-        id: 'notes',
-        title: 'UWAGI',
-        sub: 'NOTATKI I KOMUNIKATY',
-        img: 'assets/uwagi.jpg'
-      },
-      {
-        id: 'thermomix',
-        title: 'THERMOMIX',
-        sub: 'PROGRAMY KUCHENNE',
-        img: 'assets/thermomix.jpg'
-      },
-      {
-        id: 'exit',
-        title: 'OPUSZCZASZ KRYPTĘ',
-        sub: 'POWRÓT DO EKRANU WEJŚCIA',
-        img: 'assets/wychodze_2.jpg',
-        danger: true
-      }
+      { id: 'planner', title: 'TERMINARZ / PLANER', sub: 'PRACOPLAN I ŻARŁOPLANER', img: 'assets/planer.jpg', href: 'planer.html' },
+      { id: 'cooking', title: 'GOTOWANIE', sub: 'POSIŁKI I PRZEPISY KRYPTY', img: 'assets/gotowanie_2.jpg' },
+      { id: 'shopping', title: 'ZAKUPY', sub: 'ZAPASY I BUTELECZKI', img: 'assets/zbieranie_butelek.jpg' },
+      { id: 'notes', title: 'UWAGI', sub: 'NOTATKI I KOMUNIKATY', img: 'assets/uwagi.jpg' },
+      { id: 'thermomix', title: 'THERMOMIX', sub: 'PROGRAMY KUCHENNE', img: 'assets/thermomix.jpg' },
+      { id: 'exit', title: 'OPUSZCZASZ KRYPTĘ', sub: 'POWRÓT DO EKRANU WEJŚCIA', img: 'assets/wychodze_2.jpg', danger: true }
     ];
 
     const DEADEND_FILLERS = [
-      {
-        title: 'ŚLEPA ULICZKA',
-        sub: 'BRAK PRZEJŚCIA',
-        img: 'assets/slepa_uliczka_2.jpg'
-      },
-      {
-        title: 'ŚLEPA ULICZKA',
-        sub: 'BRAK PRZEJŚCIA',
-        img: 'assets/slepa_uliczka_3.jpg'
-      }
+      { title: 'ŚLEPA ULICZKA', sub: 'BRAK PRZEJŚCIA', img: 'assets/slepa_uliczka_2.jpg' },
+      { title: 'ŚLEPA ULICZKA', sub: 'BRAK PRZEJŚCIA', img: 'assets/slepa_uliczka_3.jpg' }
     ];
 
     let currentSession = null;
@@ -908,9 +793,7 @@
     }
 
     function writeJson(key, value) {
-      try {
-        localStorage.setItem(key, JSON.stringify(value));
-      } catch (e) {}
+      try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) {}
     }
 
     function startBellSiren() {
@@ -920,24 +803,20 @@
         if (!Ctx) return;
         sirenCtx = new Ctx();
         if (sirenCtx.state === 'suspended') sirenCtx.resume();
-
         sirenOsc = sirenCtx.createOscillator();
         sirenLfo = sirenCtx.createOscillator();
         const lfoGain = sirenCtx.createGain();
         sirenGain = sirenCtx.createGain();
-
         sirenOsc.type = 'sawtooth';
         sirenOsc.frequency.value = 540;
         sirenLfo.type = 'sine';
         sirenLfo.frequency.value = 1.7;
         lfoGain.gain.value = 180;
         sirenGain.gain.value = 0.045;
-
         sirenLfo.connect(lfoGain);
         lfoGain.connect(sirenOsc.frequency);
         sirenOsc.connect(sirenGain);
         sirenGain.connect(sirenCtx.destination);
-
         sirenOsc.start();
         sirenLfo.start();
         sirenPlaying = true;
@@ -985,25 +864,17 @@
 
       const nextBells = bells.map(function (b) {
         if (b.id === currentBell.id) {
-          return {
-            ...b,
-            status: allow ? 'accepted' : 'rejected',
-            decidedBy: responderName,
-            decidedAt: Date.now()
-          };
+          return { ...b, status: allow ? 'accepted' : 'rejected', decidedBy: responderName, decidedAt: Date.now() };
         }
         return b;
       });
       writeJson(BELLS_KEY, nextBells);
-
       stopBellSiren();
       currentBell = null;
       document.getElementById('bellAlarmBox').classList.remove('is-open');
-
       document.getElementById('moduleStatusText').textContent = allow
         ? 'Wpuszczono "' + callerName + '" — zareagował(a): ' + responderName + '.'
         : 'Odrzucono "' + callerName + '" — zareagował(a): ' + responderName + '.';
-
       refreshBellAlarm();
     }
 
@@ -1015,12 +886,15 @@
       writeJson(SESSION_KEY, session);
     }
 
-    function removeFromPresence(vault, login) {
+    function markExitedInPresence(vault, login) {
       const map = readJson(PRESENCE_KEY, {});
       const vKey = String(vault || '061');
       if (Array.isArray(map[vKey])) {
-        map[vKey] = map[vKey].filter(function (p) {
-          return (p.login || '').toLowerCase() !== (login || '').toLowerCase();
+        map[vKey] = map[vKey].map(function (p) {
+          if ((p.login || '').toLowerCase() === (login || '').toLowerCase()) {
+            return { ...p, activeInVault: false, leftAt: Date.now() };
+          }
+          return p;
         });
         writeJson(PRESENCE_KEY, map);
       }
@@ -1029,23 +903,18 @@
     function exitVault(reason) {
       stopBellSiren();
       if (currentSession) {
-        removeFromPresence(currentSession.vault, currentSession.login);
+        markExitedInPresence(currentSession.vault, currentSession.login);
       }
       try {
         localStorage.removeItem(SESSION_KEY);
-        if (reason === 'idle') {
-          localStorage.removeItem(DEVICE_KEY);
-        }
+        if (reason === 'idle') localStorage.removeItem(DEVICE_KEY);
       } catch (e) {}
-      const target = reason === 'idle' ? 'index.html?reason=idle' : 'index.html?logout=1';
-      window.location.href = target;
+      window.location.href = reason === 'idle' ? 'index.html?reason=idle' : 'index.html?logout=1';
     }
 
     function resetIdleTimer() {
       if (idleTimer) clearTimeout(idleTimer);
-      idleTimer = setTimeout(function () {
-        exitVault('idle');
-      }, IDLE_LIMIT_MS);
+      idleTimer = setTimeout(function () { exitVault('idle'); }, IDLE_LIMIT_MS);
     }
 
     function bindActivityListeners() {
@@ -1055,49 +924,63 @@
       resetIdleTimer();
     }
 
-    function getActiveVaultResidents(vaultCode) {
-      const list = [];
-      if (currentSession && currentSession.login) {
-        list.push({
-          login: currentSession.login,
-          avatarSrc: currentSession.avatarSrc || 'assets/avatar_1.jpg'
+    function getVaultResidents(vaultCode) {
+      const map = readJson(PRESENCE_KEY, {});
+      const list = Array.isArray(map[String(vaultCode)]) ? map[String(vaultCode)] : [];
+      const currentLogin = (currentSession && currentSession.login) || '';
+
+      const merged = [];
+      if (currentLogin) {
+        merged.push({
+          login: currentLogin,
+          avatarSrc: (currentSession && currentSession.avatarSrc) || 'assets/avatar_1.jpg',
+          hereNow: true
         });
       }
-      const map = readJson(PRESENCE_KEY, {});
-      const extra = Array.isArray(map[String(vaultCode)]) ? map[String(vaultCode)] : [];
-      extra.forEach(function (item) {
+
+      list.forEach(function (item) {
         if (!item || !item.login) return;
-        const exists = list.some(function (x) {
-          return x.login.toLowerCase() === item.login.toLowerCase();
-        });
-        if (!exists) {
-          list.push({
+        const isSelf = item.login.toLowerCase() === currentLogin.toLowerCase();
+        if (isSelf) return;
+        const already = merged.some(function (x) { return x.login.toLowerCase() === item.login.toLowerCase(); });
+        if (!already) {
+          merged.push({
             login: item.login,
-            avatarSrc: item.avatarSrc || 'assets/avatar_1.jpg'
+            avatarSrc: item.avatarSrc || 'assets/avatar_1.jpg',
+            hereNow: Boolean(item.activeInVault)
           });
         }
       });
-      return list;
+
+      return merged;
     }
 
-    function renderPresentOverlay() {
-      const overlay = document.getElementById('presentOverlay');
+    function renderPresentOverlayAndChips() {
       const vaultCode = currentSession ? (currentSession.vault || '061') : '061';
-      const residents = getActiveVaultResidents(vaultCode);
+      const residents = getVaultResidents(vaultCode);
+      const overlay = document.getElementById('presentOverlay');
+      const chips = document.getElementById('residentsChips');
 
       if (!residents.length) {
         overlay.classList.remove('has-residents');
         overlay.innerHTML = '';
+        chips.innerHTML = '';
         return;
       }
 
       overlay.classList.add('has-residents');
-      overlay.innerHTML = residents.map(function (m) {
-        return `
-          <span class="present-mini-av" title="${m.login}">
-            <img src="${m.avatarSrc}" alt="${m.login}" />
-          </span>
-        `;
+      overlay.innerHTML = residents.slice(0, 5).map(function (m) {
+        return '<span class="present-mini-av" title="' + m.login + '"><img src="' + m.avatarSrc + '" alt="' + m.login + '" /></span>';
+      }).join('');
+
+      chips.innerHTML = residents.map(function (m) {
+        const tag = m.hereNow ? ' (w Krypcie)' : ' (ostatnio)';
+        return (
+          '<span class="resident-chip ' + (m.hereNow ? 'resident-chip--here' : '') + '">' +
+            '<img src="' + m.avatarSrc + '" alt="' + m.login + '" />' +
+            '<span>' + m.login + tag + '</span>' +
+          '</span>'
+        );
       }).join('');
     }
 
@@ -1110,12 +993,11 @@
       document.getElementById('vaultHeaderAvatar').src = avatarSrc;
       document.getElementById('residentShortName').textContent = login;
       document.getElementById('editResidentName').value = currentSession.login || '';
-      renderPresentOverlay();
+      renderPresentOverlayAndChips();
     }
 
     function cycleResidentSkin() {
-      const currentSrc = currentSession.avatarSrc || '';
-      const match = /avatar_(\d+)\.jpg/.exec(currentSrc);
+      const match = /avatar_(\d+)\.jpg/.exec(currentSession.avatarSrc || '');
       const nextNum = match ? ((parseInt(match[1], 10) % 16) + 1) : 1;
       currentSession.avatarSrc = 'assets/avatar_' + nextNum + '.jpg';
       currentSession.isCustom = false;
@@ -1135,12 +1017,8 @@
     function saveResidentProfile() {
       const newName = document.getElementById('editResidentName').value.trim();
       const newPass = document.getElementById('editResidentPass').value;
-      if (newName) {
-        currentSession.login = newName;
-      }
-      if (newPass) {
-        currentSession.passUpdatedAt = Date.now();
-      }
+      if (newName) currentSession.login = newName;
+      if (newPass) currentSession.passUpdatedAt = Date.now();
       saveSession(currentSession);
 
       const map = readJson(PRESENCE_KEY, {});
@@ -1148,6 +1026,7 @@
       if (Array.isArray(map[vKey]) && map[vKey].length) {
         map[vKey][0].login = currentSession.login;
         map[vKey][0].avatarSrc = currentSession.avatarSrc;
+        map[vKey][0].activeInVault = true;
         writeJson(PRESENCE_KEY, map);
       }
 
@@ -1166,11 +1045,7 @@
       const moduleTiles = VAULT_MODULES_6.map(function (mod) {
         const dangerClass = mod.danger ? ' is-danger' : '';
         return `
-          <button
-            type="button"
-            class="module-tile${dangerClass}"
-            onclick="selectModule('${mod.id}', this)"
-          >
+          <button type="button" class="module-tile${dangerClass}" onclick="selectModule('${mod.id}', this)">
             <div class="tile-header">
               <span class="module-title">${mod.title}</span>
               <span class="module-sub">${mod.sub}</span>
@@ -1212,9 +1087,7 @@
         return;
       }
 
-      document.querySelectorAll('.module-tile').forEach(function (el) {
-        el.classList.remove('is-selected');
-      });
+      document.querySelectorAll('.module-tile').forEach(function (el) { el.classList.remove('is-selected'); });
       if (btnEl) btnEl.classList.add('is-selected');
 
       if (mod) {
@@ -1226,12 +1099,8 @@
     }
 
     window.addEventListener('storage', function (ev) {
-      if (ev.key === PRESENCE_KEY || ev.key === SESSION_KEY) {
-        renderPresentOverlay();
-      }
-      if (ev.key === BELLS_KEY) {
-        refreshBellAlarm();
-      }
+      if (ev.key === PRESENCE_KEY || ev.key === SESSION_KEY) renderPresentOverlayAndChips();
+      if (ev.key === BELLS_KEY) refreshBellAlarm();
     });
 
     (function initVault() {
@@ -1240,7 +1109,6 @@
         window.location.href = 'index.html';
         return;
       }
-
       currentSession = session;
       renderHeaderFromSession();
       renderModules();
