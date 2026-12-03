@@ -39,16 +39,16 @@
       margin: 0 auto;
     }
 
-    @keyframes bgPanHorizontal {
+    @keyframes topPanelDrift {
       0%   { background-position: 0% 50%; }
       50%  { background-position: 100% 50%; }
       100% { background-position: 0% 50%; }
     }
 
-    @keyframes weekPulse {
-      0%   { opacity: 0.92; }
-      50%  { opacity: 1; }
-      100% { opacity: 0.92; }
+    @keyframes activeDayFlow {
+      0%   { background-position: 0% 50%; }
+      50%  { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
     }
 
     .planner-shell {
@@ -64,24 +64,6 @@
       overflow: hidden;
     }
 
-    .bg-pan-layer {
-      position: absolute;
-      inset: 0;
-      background-image: var(--pan-img, url('assets/pracoplan_2.jpg'));
-      background-size: 135% auto;
-      background-repeat: no-repeat;
-      background-position: 0% 50%;
-      opacity: 0.18;
-      pointer-events: none;
-      z-index: 0;
-      animation: bgPanHorizontal 22s linear infinite;
-    }
-
-    .planner-shell > :not(.bg-pan-layer) {
-      position: relative;
-      z-index: 1;
-    }
-
     .planner-header {
       --header-box: 96px;
       position: relative;
@@ -90,11 +72,30 @@
       align-items: center;
       gap: 12px;
       padding: 12px 14px;
-      background: rgba(30, 49, 89, 0.92);
+      background: var(--panel-bg);
       border: 1.5px solid var(--border-sub);
       border-radius: 12px;
       box-shadow: var(--tile-shadow);
       overflow: hidden;
+    }
+
+    .planner-header::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image: var(--header-bg-img, url('assets/planer.jpg'));
+      background-size: 140% auto;
+      background-repeat: no-repeat;
+      background-position: 0% 50%;
+      opacity: 0.16;
+      pointer-events: none;
+      z-index: 0;
+      animation: topPanelDrift 26s linear infinite;
+    }
+
+    .planner-header > * {
+      position: relative;
+      z-index: 1;
     }
 
     .header-box {
@@ -163,7 +164,7 @@
 
     .page-title {
       font-family: var(--font-display);
-      font-size: 18px;
+      font-size: 19px;
       font-weight: 900;
       letter-spacing: 0.12em;
       text-transform: uppercase;
@@ -191,6 +192,11 @@
       cursor: pointer;
     }
 
+    .mini-btn:hover {
+      border-color: var(--accent);
+      background: var(--tile-bg-hover);
+    }
+
     .mini-btn.is-active,
     .mini-btn--accent {
       background: var(--accent);
@@ -203,93 +209,57 @@
       text-transform: uppercase;
     }
 
-    .plan-switcher-box {
-      background: rgba(30, 49, 89, 0.92);
-      border: 1.5px solid var(--border-sub);
-      border-radius: 12px;
-      padding: 10px 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      box-shadow: var(--tile-shadow);
-    }
-
-    .mode-switch-bar {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 10px;
-    }
-
-    .mode-tab-btn {
-      padding: 9px 12px;
-      border-radius: 10px;
-      border: 1.5px solid var(--border);
-      background: var(--tile-bg);
-      color: var(--text);
-      font-family: var(--font-display);
-      font-size: 15px;
-      font-weight: 900;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      cursor: pointer;
-    }
-
-    .mode-tab-btn.is-active {
-      background: var(--accent);
-      color: var(--accent-ink);
-      border-color: var(--accent);
-    }
-
-    .mode-backdrop-stage {
+    .selected-mode-banner {
       position: relative;
-      width: 100%;
-      height: 118px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 54px;
+      padding: 10px 16px;
+      border-radius: 12px;
+      border: 1.5px solid var(--accent);
+      background: rgba(17, 28, 51, 0.88);
+      box-shadow: var(--tile-shadow);
       overflow: hidden;
-      background: var(--bg);
     }
 
-    .mode-backdrop-pan {
-      position: absolute;
-      inset: 0;
-      background-image: var(--mode-bg, url('assets/pracoplan_2.jpg'));
-      background-size: 130% auto;
-      background-repeat: no-repeat;
-      background-position: 0% 50%;
-      animation: bgPanHorizontal 20s linear infinite;
-    }
-
-    .mode-backdrop-label {
+    .selected-mode-title {
       position: relative;
       z-index: 2;
-      height: 100%;
-      display: flex;
-      align-items: flex-end;
-      padding: 8px 12px;
-      background: linear-gradient(180deg, rgba(17, 28, 51, 0.08) 0%, rgba(17, 28, 51, 0.78) 100%);
       font-family: var(--font-display);
-      font-size: 14px;
+      font-size: 24px;
       font-weight: 900;
-      letter-spacing: 0.08em;
-      color: var(--accent);
+      letter-spacing: 0.14em;
       text-transform: uppercase;
+      color: var(--accent);
+      text-align: center;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.85);
     }
 
-    .excel-panel {
+    .continuous-section-wrap {
       position: relative;
-      background: rgba(30, 49, 89, 0.94);
-      border: 1.5px solid var(--border-sub);
-      border-radius: 12px;
-      padding: 14px;
-      box-shadow: var(--tile-shadow);
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 12px;
+      padding: 14px;
+      border-radius: 14px;
+      border: 1.5px solid var(--border);
+      background-color: #162544;
+      background-image:
+        linear-gradient(180deg, rgba(17, 28, 51, 0.82) 0%, rgba(24, 39, 71, 0.78) 50%, rgba(17, 28, 51, 0.86) 100%),
+        var(--section-bg-img, url('assets/pracoplaner_2.jpg'));
+      background-size: 100% 100%, cover;
+      background-position: center, center;
+      background-repeat: no-repeat;
+      box-shadow: var(--tile-shadow);
       overflow: hidden;
     }
 
-    /* Jedna wstęga dni tygodnia wewnątrz ramki kalendarza: kliknięty dzień = 70% */
+    .continuous-section-wrap > * {
+      position: relative;
+      z-index: 1;
+    }
+
     .week-ribbon {
       display: flex;
       width: 100%;
@@ -297,7 +267,7 @@
       border: 1.5px solid var(--border);
       background: #101b32;
       overflow: hidden;
-      box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.5);
+      box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.55);
     }
 
     .week-seg {
@@ -305,7 +275,7 @@
       padding: 8px 4px;
       border: none;
       border-right: 1px solid var(--border-sub);
-      background: var(--tile-bg);
+      background: rgba(59, 95, 158, 0.88);
       color: var(--text);
       font-family: var(--font-display);
       font-size: 12px;
@@ -316,17 +286,20 @@
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-      transition: flex-basis 0.28s ease, flex-grow 0.28s ease, background 0.2s ease, color 0.2s ease;
+      transition: flex-basis 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+                  flex-grow 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+                  background 0.25s ease,
+                  color 0.25s ease;
     }
 
     .week-seg:last-child { border-right: none; }
 
     .week-seg.is-active {
       flex: 0 0 70%;
-      background: linear-gradient(90deg, #eab308 0%, #facc15 50%, #eab308 100%);
-      background-size: 200% 100%;
+      background: linear-gradient(90deg, #eab308 0%, #fde047 50%, #eab308 100%);
+      background-size: 220% 100%;
       color: var(--accent-ink);
-      animation: bgPanHorizontal 6s linear infinite, weekPulse 2.2s ease-in-out infinite;
+      animation: activeDayFlow 4.5s ease-in-out infinite;
     }
 
     .hour-step-row {
@@ -347,7 +320,7 @@
       height: 26px;
       border-radius: 6px;
       border: 1px solid var(--border);
-      background: var(--tile-bg);
+      background: rgba(59, 95, 158, 0.9);
       color: var(--accent);
       font-family: var(--font-display);
       font-size: 15px;
@@ -368,7 +341,7 @@
       display: grid;
       grid-template-columns: 68px repeat(var(--col-count, 3), minmax(0, 1fr));
       border: 1px solid var(--border);
-      background: #101b32;
+      background: rgba(16, 27, 50, 0.88);
     }
 
     .head-hour-spacer {
@@ -376,16 +349,17 @@
     }
 
     .head-person-col {
-      padding: 6px 6px;
+      padding: 8px 6px;
       display: flex;
+      flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 6px;
+      gap: 5px;
       border-right: 1px solid var(--border-sub);
       border-top: 4px solid var(--col-color, #60a5fa);
-      background: var(--col-bg, rgba(96, 165, 250, 0.14));
+      background: var(--col-bg, rgba(96, 165, 250, 0.16));
       cursor: pointer;
-      transition: background 0.15s ease, box-shadow 0.15s ease;
+      transition: background 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease;
     }
 
     .head-person-col:last-child { border-right: none; }
@@ -400,23 +374,25 @@
     }
 
     .head-person-col img {
-      width: 24px;
-      height: 24px;
-      border-radius: 5px;
+      width: 48px;
+      height: 48px;
+      border-radius: 8px;
       object-fit: cover;
       object-position: 50% 22%;
-      border: 1px solid var(--col-color, #60a5fa);
+      border: 2px solid var(--col-color, #60a5fa);
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.45);
     }
 
     .head-person-name {
       font-family: var(--font-display);
-      font-size: 12px;
+      font-size: 13px;
       font-weight: 900;
       letter-spacing: 0.04em;
       text-transform: uppercase;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
+      max-width: 100%;
     }
 
     .excel-grid {
@@ -424,6 +400,7 @@
       border-top: none;
       border-radius: 0;
       overflow: hidden;
+      background: rgba(17, 28, 51, 0.52);
     }
 
     .hour-row {
@@ -445,7 +422,7 @@
       font-weight: 900;
       color: var(--accent);
       border-right: 1px solid var(--border-sub);
-      background: rgba(10, 18, 36, 0.48);
+      background: rgba(10, 18, 36, 0.65);
       border-radius: 0;
     }
 
@@ -458,7 +435,7 @@
       padding: 4px 7px;
       border-right: 1px solid var(--border-sub);
       border-left: 3px solid var(--col-color, #60a5fa);
-      background: var(--col-bg, rgba(96, 165, 250, 0.13));
+      background: var(--col-bg, rgba(96, 165, 250, 0.14));
       cursor: pointer;
       overflow: hidden;
       border-radius: 0;
@@ -481,7 +458,7 @@
       position: absolute;
       inset: 0;
       background: var(--liquid-color, transparent);
-      opacity: 0.72;
+      opacity: 0.78;
       pointer-events: none;
       z-index: 0;
     }
@@ -499,15 +476,29 @@
       width: 28px;
       height: 28px;
       object-fit: cover;
-      border: 1px solid rgba(255, 255, 255, 0.45);
+      border: 1px solid rgba(255, 255, 255, 0.5);
       border-radius: 4px;
       flex-shrink: 0;
+      background: rgba(17, 28, 51, 0.75);
     }
 
     .bottle-icon {
       font-size: 16px;
       line-height: 1;
       flex-shrink: 0;
+    }
+
+    .bottle-label {
+      font-family: var(--font-display);
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      color: #ffffff;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .bottle-time {
@@ -524,7 +515,7 @@
     }
 
     .tasks-dock {
-      background: rgba(30, 49, 89, 0.94);
+      background: rgba(30, 49, 89, 0.92);
       border: 1.5px solid var(--border-sub);
       border-radius: 12px;
       padding: 12px;
@@ -570,6 +561,7 @@
       object-fit: cover;
       border-radius: 6px;
       border: 1px solid rgba(255, 255, 255, 0.25);
+      display: block;
     }
 
     .task-icon-emoji {
@@ -595,9 +587,14 @@
       flex-direction: column;
       gap: 8px;
       padding: 14px;
-      border-radius: 12px;
-      background: rgba(30, 49, 89, 0.94);
-      border: 1.5px solid var(--border-sub);
+      border-radius: 14px;
+      border: 1.5px solid var(--border);
+      background-color: #162544;
+      background-image:
+        linear-gradient(180deg, rgba(17, 28, 51, 0.84) 0%, rgba(24, 39, 71, 0.80) 50%, rgba(17, 28, 51, 0.88) 100%),
+        var(--section-bg-img, url('assets/zarloplan_2.jpg'));
+      background-size: 100% 100%, cover;
+      background-position: center, center;
       box-shadow: var(--tile-shadow);
     }
 
@@ -609,7 +606,7 @@
       justify-content: space-between;
       gap: 10px;
       padding: 9px 12px;
-      background: var(--tile-bg);
+      background: rgba(59, 95, 158, 0.88);
       border: 1px solid var(--border-sub);
       border-radius: 8px;
       font-size: 12px;
@@ -643,6 +640,11 @@
       border-color: var(--accent);
       background: var(--tile-bg-hover);
       transform: translateY(-2px);
+    }
+
+    .nav-tile.is-active-mode {
+      border-color: #facc15;
+      box-shadow: 0 0 0 2px rgba(250, 204, 21, 0.45), var(--tile-shadow);
     }
 
     .dead-tile {
@@ -738,7 +740,7 @@
       .gear-emblem { height: 34px; }
       .gear-number { font-size: 13px; }
       .page-title { font-size: 14px; }
-      .mode-switch-bar { grid-template-columns: 1fr; }
+      .selected-mode-title { font-size: 19px; }
       .tasks-tiles-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
       .bottom-tiles-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
     }
@@ -747,13 +749,9 @@
 <body onclick="handleOutsideBackgroundClick(event)">
   <main class="app-wrap">
     <section id="plannerShell" class="planner-shell" aria-label="Planer i kalendarz prac">
-      <div id="shellPanLayer" class="bg-pan-layer" style="--pan-img:url('assets/pracoplan_2.jpg');"></div>
-
-      <header class="planner-header">
-        <div class="bg-pan-layer" style="--pan-img:url('assets/kalendarzyk.jpg');opacity:0.14;"></div>
-
+      <header id="plannerHeader" class="planner-header" style="--header-bg-img:url('assets/planer.jpg');">
         <div class="header-box">
-          <img id="planerLeftImg" src="assets/planer.jpg" alt="Pomieszczenie Planer" />
+          <img id="planerLeftImg" src="assets/planer.jpg" alt="Pomieszczenie Planer" data-fallbacks='["assets/PLANER.jpg","assets/pracoplaner_2.jpg"]' onerror="smartImgError(this)" />
         </div>
 
         <div class="header-center">
@@ -770,45 +768,34 @@
         </div>
 
         <div class="header-box header-box--avatar">
-          <img id="planerAvatarImg" src="assets/avatar_1.jpg" alt="Avatar mieszkańca" />
+          <img id="planerAvatarImg" src="assets/avatar_1.jpg" alt="Avatar mieszkańca" data-fallbacks='["assets/AVATAR_1.jpg","assets/avatar_01.jpg"]' onerror="smartImgError(this)" />
         </div>
       </header>
 
-      <div class="plan-switcher-box">
-        <div class="mode-switch-bar">
-          <button id="switchPracoplanBtn" type="button" class="mode-tab-btn is-active" onclick="switchPlanMode('pracoplan')">PRACOPLAN</button>
-          <button id="switchZarloplanerBtn" type="button" class="mode-tab-btn" onclick="switchPlanMode('zarloplaner')">ŻARŁOPLANER</button>
-        </div>
-        <div class="mode-backdrop-stage">
-          <div id="modeBackdropPan" class="mode-backdrop-pan" style="--mode-bg:url('assets/pracoplan_2.jpg');"></div>
-          <div id="modeBackdropLabel" class="mode-backdrop-label">PRACOPLAN</div>
-        </div>
+      <div class="selected-mode-banner">
+        <div id="selectedModeTitle" class="selected-mode-title">PRACOPLAN</div>
       </div>
 
-      <section id="pracoplanSection" style="display:flex;flex-direction:column;gap:12px;">
-        <div class="excel-panel">
-          <div class="bg-pan-layer" style="--pan-img:url('assets/pracoplan_2.jpg');opacity:0.12;"></div>
+      <section id="pracoplanSection" class="continuous-section-wrap" style="--section-bg-img:url('assets/pracoplaner_2.jpg');">
+        <div id="weekRibbon" class="week-ribbon" role="tablist" aria-label="Dni tygodnia"></div>
 
-          <div id="weekRibbon" class="week-ribbon" role="tablist" aria-label="Dni tygodnia"></div>
-
-          <div class="hour-step-row">
-            <div class="hour-step-pair">
-              <button type="button" class="hour-step-half" title="Dodaj godzinę na górze" onclick="expandStart()">+</button>
-              <button type="button" class="hour-step-half" title="Usuń godzinę z góry" onclick="shrinkStart()">-</button>
-            </div>
-            <span id="activeTargetHint" style="font-size:11px;color:var(--muted);">Wybierz kafelek na dole, kliknij godzinę w kolumnie, ustaw koniec i zatwierdź.</span>
+        <div class="hour-step-row">
+          <div class="hour-step-pair">
+            <button type="button" class="hour-step-half" title="Dodaj godzinę na górze" onclick="expandStart()">+</button>
+            <button type="button" class="hour-step-half" title="Usuń godzinę z góry" onclick="shrinkStart()">-</button>
           </div>
+          <span id="activeTargetHint" style="font-size:11px;color:var(--muted);">Wybierz kafelek na dole, kliknij godzinę w kolumnie, ustaw koniec i zatwierdź.</span>
+        </div>
 
-          <div id="gridColsHead" class="grid-cols-head"></div>
-          <div id="excelGrid" class="excel-grid"></div>
+        <div id="gridColsHead" class="grid-cols-head"></div>
+        <div id="excelGrid" class="excel-grid"></div>
 
-          <div class="hour-step-row">
-            <div class="hour-step-pair">
-              <button type="button" class="hour-step-half" title="Dodaj godzinę na dole" onclick="expandEnd()">+</button>
-              <button type="button" class="hour-step-half" title="Usuń godzinę z dołu" onclick="shrinkEnd()">-</button>
-            </div>
-            <span id="rangeInfo" style="font-size:11px;color:var(--muted);">08:00–22:00</span>
+        <div class="hour-step-row">
+          <div class="hour-step-pair">
+            <button type="button" class="hour-step-half" title="Dodaj godzinę na dole" onclick="expandEnd()">+</button>
+            <button type="button" class="hour-step-half" title="Usuń godzinę z dołu" onclick="shrinkEnd()">-</button>
           </div>
+          <span id="rangeInfo" style="font-size:11px;color:var(--muted);">08:00–22:00</span>
         </div>
 
         <div class="tasks-dock">
@@ -816,7 +803,7 @@
         </div>
       </section>
 
-      <section id="zarloplanerSection" class="menu-panel">
+      <section id="zarloplanerSection" class="menu-panel" style="--section-bg-img:url('assets/zarloplan_2.jpg');">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
           <strong style="color:var(--accent);font-family:var(--font-display);letter-spacing:0.07em;">ŻARŁOPLANER — POSIŁKI DNIA</strong>
           <button type="button" class="mini-btn" onclick="switchPlanMode('pracoplan')">Wróć do Pracoplanu</button>
@@ -832,22 +819,30 @@
       <nav class="bottom-tiles-grid" aria-label="Nawigacja planera">
         <button type="button" class="nav-tile" onclick="window.location.href='krypta.html'">
           <div class="tile-title">WYJŚCIE DO KRYPTY</div>
-          <div class="tile-media"><img class="tile-img" src="assets/krypta_srodek_2.jpg" alt="Wyjście do Krypty" /></div>
+          <div class="tile-media">
+            <img class="tile-img" src="assets/krypta_srodek_2.jpg" alt="Wyjście do Krypty" data-fallbacks='["assets/krypta_srodek.jpg"]' onerror="smartImgError(this)" />
+          </div>
         </button>
 
-        <button type="button" class="nav-tile" onclick="switchPlanMode('zarloplaner')">
+        <button id="bottomZarloBtn" type="button" class="nav-tile" onclick="switchPlanMode('zarloplaner')">
           <div class="tile-title">ŻARŁOPLANER</div>
-          <div class="tile-media"><img class="tile-img" src="assets/zarloplan_2.jpg" alt="Żarłoplaner" /></div>
+          <div class="tile-media">
+            <img class="tile-img" src="assets/zarloplan_2.jpg" alt="Żarłoplaner" data-fallbacks='["assets/zarloplaner_2.jpg","assets/prace/zarloplan_2.jpg"]' onerror="smartImgError(this)" />
+          </div>
         </button>
 
-        <button type="button" class="nav-tile" onclick="switchPlanMode('pracoplan')">
+        <button id="bottomPracoBtn" type="button" class="nav-tile is-active-mode" onclick="switchPlanMode('pracoplan')">
           <div class="tile-title">PRACOPLAN</div>
-          <div class="tile-media"><img class="tile-img" src="assets/pracoplan_2.jpg" alt="Pracoplan" /></div>
+          <div class="tile-media">
+            <img class="tile-img" src="assets/pracoplaner_2.jpg" alt="Pracoplan" data-fallbacks='["assets/pracoplan_2.jpg","assets/prace/pracoplaner_2.jpg"]' onerror="smartImgError(this)" />
+          </div>
         </button>
 
         <div class="dead-tile" aria-hidden="true">
           <div class="tile-title">ŚLEPA ULICZKA</div>
-          <div class="tile-media"><img class="tile-img" src="assets/slepa_uliczka_2.jpg" alt="" /></div>
+          <div class="tile-media">
+            <img class="tile-img" src="assets/slepa_uliczka_2.jpg" alt="" data-fallbacks='["assets/slepa_uliczka.jpeg"]' onerror="smartImgError(this)" />
+          </div>
         </div>
       </nav>
     </section>
@@ -899,18 +894,81 @@
     ];
 
     const ADMIN_TILES = [
-      { id: 'zbieranie_butelek', name: 'Butelki',       icon: '🍾', img: 'assets/zbieranie_butelek.jpg',    liquid: 'rgba(45, 212, 191, 0.36)' },
-      { id: 'praca',             name: 'Praca',         icon: '💼', img: 'assets/praca.jpg',                  liquid: 'rgba(56, 189, 248, 0.36)' },
-      { id: 'szkola',            name: 'Szkoła',        icon: '🎓', img: 'assets/szkola.jpg',                 liquid: 'rgba(129, 140, 248, 0.36)' },
-      { id: 'suszenie_ubran',    name: 'Suszenie ubrań',icon: '👕', img: 'assets/suszenie_ubran.jpg',         liquid: 'rgba(34, 197, 94, 0.36)' },
-      { id: 'gotowanie',         name: 'Gotowanie',     icon: '🍳', img: 'assets/gotowanie_2.jpg',              liquid: 'rgba(251, 146, 60, 0.36)' },
-      { id: 'prace_konserw',     name: 'Konserwacja',   icon: '🔧', img: 'assets/prace_konserwacyjne.jpg',    liquid: 'rgba(250, 204, 21, 0.34)' }
+      {
+        id: 'zbieranie_butelek',
+        name: 'Butelki',
+        icon: '🍾',
+        img: 'assets/zbieranie_butelek.jpg',
+        fallbacks: ['assets/zbieranie_butelek.JPG', 'assets/butelki.jpg', 'assets/prace/zbieranie_butelek.jpg'],
+        liquid: 'rgba(45, 212, 191, 0.36)'
+      },
+      {
+        id: 'praca',
+        name: 'Praca',
+        icon: '💼',
+        img: 'assets/praca.jpg',
+        fallbacks: ['assets/praca.JPG', 'assets/prace/praca.jpg'],
+        liquid: 'rgba(56, 189, 248, 0.36)'
+      },
+      {
+        id: 'szkola',
+        name: 'Szkoła',
+        icon: '🎓',
+        img: 'assets/szkola.jpg',
+        fallbacks: ['assets/szkola.JPG', 'assets/prace/szkola.jpg'],
+        liquid: 'rgba(129, 140, 248, 0.36)'
+      },
+      {
+        id: 'suszenie_ubran',
+        name: 'Suszenie ubrań',
+        icon: '👕',
+        img: 'assets/suszenie_ubran.jpg',
+        fallbacks: ['assets/suszenie_ubran.JPG', 'assets/suszenie.jpg', 'assets/prace/suszenie_ubran.jpg'],
+        liquid: 'rgba(34, 197, 94, 0.36)'
+      },
+      {
+        id: 'gotowanie',
+        name: 'Gotowanie',
+        icon: '🍳',
+        img: 'assets/gotowanie_2.jpg',
+        fallbacks: ['assets/gotowanie_2.JPG', 'assets/gotowanie.jpg', 'assets/prace/gotowanie_2.jpg'],
+        liquid: 'rgba(251, 146, 60, 0.36)'
+      },
+      {
+        id: 'prace_konserw',
+        name: 'Konserwacja',
+        icon: '🔧',
+        img: 'assets/prace_konserwacyjne.jpg',
+        fallbacks: ['assets/prace_konserwacyjne.JPG', 'assets/prace/prace_konserwacyjne.jpg'],
+        liquid: 'rgba(250, 204, 21, 0.34)'
+      }
     ];
 
     const MEMBER_TILES = [
-      { id: 'szkola', name: 'W szkole', icon: '🎓', img: 'assets/szkola.jpg',       liquid: 'rgba(99, 102, 241, 0.38)' },
-      { id: 'praca',  name: 'W pracy',  icon: '💼', img: 'assets/praca.jpg',        liquid: 'rgba(239, 68, 68, 0.38)' },
-      { id: 'zajety', name: 'Zajęte',   icon: '⛔', img: 'assets/zajety.jpg',       liquid: 'rgba(245, 158, 11, 0.38)' }
+      {
+        id: 'szkola',
+        name: 'W szkole',
+        icon: '🎓',
+        img: 'assets/szkola.jpg',
+        fallbacks: ['assets/szkola.JPG', 'assets/prace/szkola.jpg'],
+        liquid: 'rgba(99, 102, 241, 0.38)'
+      },
+      {
+        id: 'praca',
+        name: 'W pracy',
+        icon: '💼',
+        img: 'assets/praca.jpg',
+        fallbacks: ['assets/praca.JPG', 'assets/prace/praca.jpg'],
+        liquid: 'rgba(239, 68, 68, 0.38)'
+      },
+      {
+        id: 'zajete',
+        name: 'Zajęte',
+        icon: '⛔',
+        img: 'assets/zajety.jpg',
+        fallbacks: ['assets/zajety.JPG', 'assets/prace/zajety.jpg'],
+        liquid: 'rgba(245, 158, 11, 0.38)'
+      }
     ];
 
     let startHour = 8;
@@ -931,6 +989,21 @@
     let entriesByDay = {
       pon: [], wt: [], sr: [], czw: [], pt: [], sob: [], nd: []
     };
+
+    function smartImgError(imgEl) {
+      if (!imgEl) return;
+      let list = [];
+      try {
+        list = JSON.parse(imgEl.getAttribute('data-fallbacks') || '[]');
+      } catch (e) { list = []; }
+      const idx = parseInt(imgEl.getAttribute('data-fb-idx') || '0', 10);
+      if (idx < list.length) {
+        imgEl.setAttribute('data-fb-idx', String(idx + 1));
+        imgEl.src = list[idx];
+      } else {
+        imgEl.style.display = 'none';
+      }
+    }
 
     function readJson(key, fallback) {
       try {
@@ -981,12 +1054,8 @@
         );
       }
 
-      if (admittedList.length) {
-        writeJson(ADMITTED_KEY, admittedMap);
-      } else {
-        admittedMap[vKey] = combined.map(function (c) { return { login: c.name, avatarSrc: c.avatar }; });
-        writeJson(ADMITTED_KEY, admittedMap);
-      }
+      admittedMap[vKey] = combined.map(function (c) { return { login: c.name, avatarSrc: c.avatar }; });
+      writeJson(ADMITTED_KEY, admittedMap);
 
       allAdmittedPeople = combined;
       rebuildVisibleColumns();
@@ -1021,14 +1090,11 @@
     function switchPlanMode(mode) {
       currentPlanMode = mode;
       const isZarlo = mode === 'zarloplaner';
-      const imgUrl = isZarlo ? "url('assets/zarloplan_2.jpg')" : "url('assets/pracoplan_2.jpg')";
       document.getElementById('pracoplanSection').style.display = isZarlo ? 'none' : 'flex';
       document.getElementById('zarloplanerSection').classList.toggle('is-open', isZarlo);
-      document.getElementById('switchPracoplanBtn').classList.toggle('is-active', !isZarlo);
-      document.getElementById('switchZarloplanerBtn').classList.toggle('is-active', isZarlo);
-      document.getElementById('modeBackdropPan').style.setProperty('--mode-bg', imgUrl);
-      document.getElementById('shellPanLayer').style.setProperty('--pan-img', imgUrl);
-      document.getElementById('modeBackdropLabel').textContent = isZarlo ? 'ŻARŁOPLANER' : 'PRACOPLAN';
+      document.getElementById('bottomPracoBtn').classList.toggle('is-active-mode', !isZarlo);
+      document.getElementById('bottomZarloBtn').classList.toggle('is-active-mode', isZarlo);
+      document.getElementById('selectedModeTitle').textContent = isZarlo ? 'ŻARŁOPLANER' : 'PRACOPLAN';
     }
 
     function focusPerson(personId, ev) {
@@ -1104,9 +1170,10 @@
       const grid = document.getElementById('tasksTilesGrid');
       grid.innerHTML = pool.map(function (t) {
         const picked = t.id === pickedTaskId;
+        const fbAttr = JSON.stringify(t.fallbacks || []).replace(/"/g, '&quot;');
         return (
           '<button type="button" class="task-icon-tile ' + (picked ? 'is-picked' : '') + '" onclick="pickTaskTile(\'' + t.id + '\', event)">' +
-            '<img src="' + t.img + '" alt="' + t.name + '" />' +
+            '<img src="' + t.img + '" alt="' + t.name + '" data-fallbacks="' + fbAttr + '" onerror="smartImgError(this)" />' +
             '<span class="task-icon-emoji">' + t.icon + '</span>' +
             '<span class="task-tile-name">' + t.name + '</span>' +
           '</button>'
@@ -1179,6 +1246,7 @@
         name: taskObj.name,
         icon: taskObj.icon,
         img: taskObj.img,
+        fallbacks: taskObj.fallbacks || [],
         liquid: taskObj.liquid,
         start: sStr,
         end: eStr,
@@ -1221,7 +1289,7 @@
             '<div class="head-person-col ' + (isFocused ? 'is-focused' : '') + ' ' + (isDimmed ? 'is-dimmed' : '') + '" ' +
               'style="--col-color:' + pal.border + ';--col-bg:' + pal.bg + ';" ' +
               'onclick="focusPerson(\'' + p.id + '\', event)">' +
-              '<img src="' + p.avatar + '" alt="' + p.name + '" />' +
+              '<img src="' + p.avatar + '" alt="' + p.name + '" onerror="smartImgError(this)" />' +
               '<span class="head-person-name">' + p.name + '</span>' +
             '</div>'
           );
@@ -1254,14 +1322,17 @@
             );
           }
 
+          const fbAttr = JSON.stringify(hit.fallbacks || []).replace(/"/g, '&quot;');
+
           return (
             '<div class="bottle-cell ' + (isFocused ? 'is-focused' : '') + ' ' + (isDimmed ? 'is-dimmed' : '') + '" ' +
               'style="--col-color:' + pal.border + ';--col-bg:' + pal.bg + ';" ' +
               'onclick="onBottleCellClick(\'' + p.id + '\', ' + h + ', \'' + hit.id + '\', event)">' +
               '<div class="bottle-liquid" style="--liquid-color:' + hit.liquid + ';"></div>' +
               '<div class="bottle-content">' +
-                '<img class="bottle-mini-img" src="' + hit.img + '" alt="" />' +
+                '<img class="bottle-mini-img" src="' + hit.img + '" alt="" data-fallbacks="' + fbAttr + '" onerror="smartImgError(this)" />' +
                 '<span class="bottle-icon">' + hit.icon + '</span>' +
+                '<span class="bottle-label">' + hit.name + '</span>' +
               '</div>' +
               '<span class="bottle-time">' + hit.start + '–' + hit.end + '</span>' +
             '</div>'
