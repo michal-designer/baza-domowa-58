@@ -105,8 +105,8 @@ function fsRenderAvatarPicker(containerId, selectedSrc, onPickFnName) {
   grid.innerHTML = FS_AVATAR_PRESETS.map(function (src) {
     const sel = src === selectedSrc ? 'is-selected' : '';
     return (
-      '<button type="button" class="avatar-choice ' + sel + '" onclick="' + onPickFnName + '('' + src + '')">' +
-        '<img src="' + src + '" alt="" onerror="this.style.display='none'" />' +
+      '<button type="button" class="avatar-choice ' + sel + '" onclick="' + onPickFnName + '(\x27' + src + '\x27)">' +
+        '<img src="' + src + '" alt="" onerror="this.style.display=\x27none\x27" />' +
       '</button>'
     );
   }).join('');
