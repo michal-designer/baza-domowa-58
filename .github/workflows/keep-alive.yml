@@ -13,4 +13,4 @@ jobs:
         run: |
           curl -f -s -S -o /dev/null \
             -H "apikey: ${{ secrets.SUPABASE_KEY }}" \
-            "${{ secrets.SUPABASE_URL }}/rest/v1/"
+            "${{ secrets.SUPABASE_URL }}/auth/v1/health"
