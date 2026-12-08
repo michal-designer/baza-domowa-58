@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PLANER — Pracoplan i Żarłoplaner</title>
+  <title>PLANER — Pracoplaner i Żarłoplan</title>
   <style>
     :root {
       --bg: #111c33;
@@ -246,8 +246,8 @@
       border: 1.5px solid var(--border);
       background-color: #162544;
       background-image:
-        linear-gradient(180deg, rgba(17, 28, 51, 0.82) 0%, rgba(24, 39, 71, 0.78) 50%, rgba(17, 28, 51, 0.86) 100%),
-        var(--section-bg-img, url('assets/pracoplaner_2.jpg'));
+        linear-gradient(180deg, rgba(17, 28, 51, 0.80) 0%, rgba(24, 39, 71, 0.76) 50%, rgba(17, 28, 51, 0.84) 100%),
+        var(--section-bg-img, url('assets/pracoplan_2.jpg'));
       background-size: 100% 100%, cover;
       background-position: center, center;
       background-repeat: no-repeat;
@@ -482,9 +482,10 @@
       background: rgba(17, 28, 51, 0.75);
     }
 
-    .bottle-icon {
-      font-size: 16px;
-      line-height: 1;
+    .bottle-icon-img {
+      width: 18px;
+      height: 18px;
+      object-fit: contain;
       flex-shrink: 0;
     }
 
@@ -555,7 +556,7 @@
       box-shadow: 0 0 0 2px #facc15;
     }
 
-    .task-icon-tile img {
+    .task-icon-tile img.task-photo {
       width: 100%;
       aspect-ratio: 16 / 10;
       object-fit: cover;
@@ -564,9 +565,11 @@
       display: block;
     }
 
-    .task-icon-emoji {
-      font-size: 16px;
-      line-height: 1;
+    .task-icon-badge {
+      width: 20px;
+      height: 20px;
+      object-fit: contain;
+      display: block;
     }
 
     .task-tile-name {
@@ -591,8 +594,8 @@
       border: 1.5px solid var(--border);
       background-color: #162544;
       background-image:
-        linear-gradient(180deg, rgba(17, 28, 51, 0.84) 0%, rgba(24, 39, 71, 0.80) 50%, rgba(17, 28, 51, 0.88) 100%),
-        var(--section-bg-img, url('assets/zarloplan_2.jpg'));
+        linear-gradient(180deg, rgba(17, 28, 51, 0.82) 0%, rgba(24, 39, 71, 0.78) 50%, rgba(17, 28, 51, 0.86) 100%),
+        var(--section-bg-img, url('assets/zarloplaner_2.jpg'));
       background-size: 100% 100%, cover;
       background-position: center, center;
       box-shadow: var(--tile-shadow);
@@ -751,7 +754,7 @@
     <section id="plannerShell" class="planner-shell" aria-label="Planer i kalendarz prac">
       <header id="plannerHeader" class="planner-header" style="--header-bg-img:url('assets/planer.jpg');">
         <div class="header-box">
-          <img id="planerLeftImg" src="assets/planer.jpg" alt="Pomieszczenie Planer" data-fallbacks='["assets/PLANER.jpg","assets/pracoplaner_2.jpg"]' onerror="smartImgError(this)" />
+          <img id="planerLeftImg" src="assets/planer.jpg" alt="Pomieszczenie Planer" data-fallbacks='["assets/PLANER.jpg"]' onerror="smartImgError(this)" />
         </div>
 
         <div class="header-center">
@@ -768,15 +771,15 @@
         </div>
 
         <div class="header-box header-box--avatar">
-          <img id="planerAvatarImg" src="assets/avatar_1.jpg" alt="Avatar mieszkańca" data-fallbacks='["assets/AVATAR_1.jpg","assets/avatar_01.jpg"]' onerror="smartImgError(this)" />
+          <img id="planerAvatarImg" src="assets/avatar_1.jpg" alt="Avatar mieszkańca" data-fallbacks='["assets/AVATAR_1.jpg"]' onerror="smartImgError(this)" />
         </div>
       </header>
 
       <div class="selected-mode-banner">
-        <div id="selectedModeTitle" class="selected-mode-title">PRACOPLAN</div>
+        <div id="selectedModeTitle" class="selected-mode-title">PRACOPLANER</div>
       </div>
 
-      <section id="pracoplanSection" class="continuous-section-wrap" style="--section-bg-img:url('assets/pracoplaner_2.jpg');">
+      <section id="pracoplanSection" class="continuous-section-wrap" style="--section-bg-img:url('assets/pracoplan_2.jpg');">
         <div id="weekRibbon" class="week-ribbon" role="tablist" aria-label="Dni tygodnia"></div>
 
         <div class="hour-step-row">
@@ -803,10 +806,10 @@
         </div>
       </section>
 
-      <section id="zarloplanerSection" class="menu-panel" style="--section-bg-img:url('assets/zarloplan_2.jpg');">
+      <section id="zarloplanerSection" class="menu-panel" style="--section-bg-img:url('assets/zarloplaner_2.jpg');">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
-          <strong style="color:var(--accent);font-family:var(--font-display);letter-spacing:0.07em;">ŻARŁOPLANER — POSIŁKI DNIA</strong>
-          <button type="button" class="mini-btn" onclick="switchPlanMode('pracoplan')">Wróć do Pracoplanu</button>
+          <strong style="color:var(--accent);font-family:var(--font-display);letter-spacing:0.07em;">ŻARŁOPLAN — POSIŁKI DNIA</strong>
+          <button type="button" class="mini-btn" onclick="switchPlanMode('pracoplaner')">Wróć do Pracoplanera</button>
         </div>
         <div class="menu-row"><span>1. Śniadanie</span><span>🥣</span></div>
         <div class="menu-row"><span>2. II śniadanie</span><span>🥪</span></div>
@@ -824,24 +827,24 @@
           </div>
         </button>
 
-        <button id="bottomZarloBtn" type="button" class="nav-tile" onclick="switchPlanMode('zarloplaner')">
-          <div class="tile-title">ŻARŁOPLANER</div>
+        <button id="bottomZarloBtn" type="button" class="nav-tile" onclick="switchPlanMode('zarloplan')">
+          <div class="tile-title">ŻARŁOPLAN</div>
           <div class="tile-media">
-            <img class="tile-img" src="assets/zarloplan_2.jpg" alt="Żarłoplaner" data-fallbacks='["assets/zarloplaner_2.jpg","assets/prace/zarloplan_2.jpg"]' onerror="smartImgError(this)" />
+            <img class="tile-img" src="assets/zarloplaner_2.jpg" alt="Żarłoplan" data-fallbacks='["assets/zarloplan_2.jpg","assets/zarloplan.jpg"]' onerror="smartImgError(this)" />
           </div>
         </button>
 
-        <button id="bottomPracoBtn" type="button" class="nav-tile is-active-mode" onclick="switchPlanMode('pracoplan')">
-          <div class="tile-title">PRACOPLAN</div>
+        <button id="bottomPracoBtn" type="button" class="nav-tile is-active-mode" onclick="switchPlanMode('pracoplaner')">
+          <div class="tile-title">PRACOPLANER</div>
           <div class="tile-media">
-            <img class="tile-img" src="assets/pracoplaner_2.jpg" alt="Pracoplan" data-fallbacks='["assets/pracoplan_2.jpg","assets/prace/pracoplaner_2.jpg"]' onerror="smartImgError(this)" />
+            <img class="tile-img" src="assets/pracoplan_2.jpg" alt="Pracoplaner" data-fallbacks='["assets/pracoplaner.jpg","assets/pracoplan.jpg"]' onerror="smartImgError(this)" />
           </div>
         </button>
 
         <div class="dead-tile" aria-hidden="true">
           <div class="tile-title">ŚLEPA ULICZKA</div>
           <div class="tile-media">
-            <img class="tile-img" src="assets/slepa_uliczka_2.jpg" alt="" data-fallbacks='["assets/slepa_uliczka.jpeg"]' onerror="smartImgError(this)" />
+            <img class="tile-img" src="assets/slepa_uliczka_2.jpg" alt="" data-fallbacks='["assets/slepa_uliczka.jpeg","assets/slepa_uliczka_3.jpg"]' onerror="smartImgError(this)" />
           </div>
         </div>
       </nav>
@@ -895,78 +898,86 @@
 
     const ADMIN_TILES = [
       {
-        id: 'zbieranie_butelek',
+        id: 'butelki',
         name: 'Butelki',
-        icon: '🍾',
         img: 'assets/zbieranie_butelek.jpg',
-        fallbacks: ['assets/zbieranie_butelek.JPG', 'assets/butelki.jpg', 'assets/prace/zbieranie_butelek.jpg'],
+        iconImg: 'assets/icons/icona_butelki.png',
+        fallbacks: ['assets/zbieranie_butelek.JPG'],
         liquid: 'rgba(45, 212, 191, 0.36)'
-      },
-      {
-        id: 'praca',
-        name: 'Praca',
-        icon: '💼',
-        img: 'assets/praca.jpg',
-        fallbacks: ['assets/praca.JPG', 'assets/prace/praca.jpg'],
-        liquid: 'rgba(56, 189, 248, 0.36)'
-      },
-      {
-        id: 'szkola',
-        name: 'Szkoła',
-        icon: '🎓',
-        img: 'assets/szkola.jpg',
-        fallbacks: ['assets/szkola.JPG', 'assets/prace/szkola.jpg'],
-        liquid: 'rgba(129, 140, 248, 0.36)'
-      },
-      {
-        id: 'suszenie_ubran',
-        name: 'Suszenie ubrań',
-        icon: '👕',
-        img: 'assets/suszenie_ubran.jpg',
-        fallbacks: ['assets/suszenie_ubran.JPG', 'assets/suszenie.jpg', 'assets/prace/suszenie_ubran.jpg'],
-        liquid: 'rgba(34, 197, 94, 0.36)'
       },
       {
         id: 'gotowanie',
         name: 'Gotowanie',
-        icon: '🍳',
-        img: 'assets/gotowanie_2.jpg',
-        fallbacks: ['assets/gotowanie_2.JPG', 'assets/gotowanie.jpg', 'assets/prace/gotowanie_2.jpg'],
+        img: 'assets/gotuje.jpg',
+        iconImg: 'assets/icons/icona_gotowanie.png',
+        fallbacks: ['assets/gotuje.JPG'],
         liquid: 'rgba(251, 146, 60, 0.36)'
       },
       {
-        id: 'prace_konserw',
+        id: 'mycie_okien',
+        name: 'Mycie okien',
+        img: 'assets/mycie_okien_3.jpg',
+        iconImg: 'assets/icons/icona_mycie_okien.png',
+        fallbacks: ['assets/mycie_okien_3.JPG'],
+        liquid: 'rgba(56, 189, 248, 0.36)'
+      },
+      {
+        id: 'sprzatanie',
+        name: 'Sprzątanie',
+        img: 'assets/sprzatanie.jpg',
+        iconImg: 'assets/icons/icona_sprzatanie.png',
+        fallbacks: ['assets/sprzatanie.JPG'],
+        liquid: 'rgba(129, 140, 248, 0.36)'
+      },
+      {
+        id: 'pranie',
+        name: 'Pranie',
+        img: 'assets/pranie.jpg',
+        iconImg: 'assets/icons/icona_pranie.png',
+        fallbacks: ['assets/pranie.JPG'],
+        liquid: 'rgba(34, 197, 94, 0.36)'
+      },
+      {
+        id: 'konserwacja',
         name: 'Konserwacja',
-        icon: '🔧',
         img: 'assets/prace_konserwacyjne.jpg',
-        fallbacks: ['assets/prace_konserwacyjne.JPG', 'assets/prace/prace_konserwacyjne.jpg'],
+        iconImg: 'assets/icons/icona_prace_konserwacyjne.png',
+        fallbacks: ['assets/prace_techniczne.jpg', 'assets/prace_techniczne.jpeg'],
         liquid: 'rgba(250, 204, 21, 0.34)'
       }
     ];
 
     const MEMBER_TILES = [
       {
-        id: 'szkola',
-        name: 'W szkole',
-        icon: '🎓',
-        img: 'assets/szkola.jpg',
-        fallbacks: ['assets/szkola.JPG', 'assets/prace/szkola.jpg'],
-        liquid: 'rgba(99, 102, 241, 0.38)'
+        id: 'pranie',
+        name: 'Pranie',
+        img: 'assets/pranie.jpg',
+        iconImg: 'assets/icons/icona_pranie.png',
+        fallbacks: ['assets/pranie.JPG'],
+        liquid: 'rgba(56, 189, 248, 0.36)'
       },
       {
-        id: 'praca',
-        name: 'W pracy',
-        icon: '💼',
-        img: 'assets/praca.jpg',
-        fallbacks: ['assets/praca.JPG', 'assets/prace/praca.jpg'],
-        liquid: 'rgba(239, 68, 68, 0.38)'
+        id: 'suszenie',
+        name: 'Suszenie',
+        img: 'assets/suszenie.jpg',
+        iconImg: 'assets/icons/icona_suszenie.png',
+        fallbacks: ['assets/suszenie.JPG'],
+        liquid: 'rgba(34, 197, 94, 0.36)'
       },
       {
-        id: 'zajete',
+        id: 'zmywanie',
+        name: 'Zmywanie',
+        img: 'assets/zmywarka.jpg',
+        iconImg: 'assets/icons/icona_zmywanie.png',
+        fallbacks: ['assets/zmywarka.JPG'],
+        liquid: 'rgba(129, 140, 248, 0.38)'
+      },
+      {
+        id: 'zajety',
         name: 'Zajęte',
-        icon: '⛔',
         img: 'assets/zajety.jpg',
-        fallbacks: ['assets/zajety.JPG', 'assets/prace/zajety.jpg'],
+        iconImg: 'assets/icons/icona_budzik.png',
+        fallbacks: ['assets/zajety.JPG'],
         liquid: 'rgba(245, 158, 11, 0.38)'
       }
     ];
@@ -976,8 +987,8 @@
     let dayIdx = 0;
     let role = 'admin';
     let focusedPersonId = null;
-    let pickedTaskId = 'zbieranie_butelek';
-    let currentPlanMode = 'pracoplan';
+    let pickedTaskId = 'butelki';
+    let currentPlanMode = 'pracoplaner';
 
     let pendingSlot = null;
     let editingEntryId = null;
@@ -1089,12 +1100,12 @@
 
     function switchPlanMode(mode) {
       currentPlanMode = mode;
-      const isZarlo = mode === 'zarloplaner';
+      const isZarlo = mode === 'zarloplan';
       document.getElementById('pracoplanSection').style.display = isZarlo ? 'none' : 'flex';
       document.getElementById('zarloplanerSection').classList.toggle('is-open', isZarlo);
       document.getElementById('bottomPracoBtn').classList.toggle('is-active-mode', !isZarlo);
       document.getElementById('bottomZarloBtn').classList.toggle('is-active-mode', isZarlo);
-      document.getElementById('selectedModeTitle').textContent = isZarlo ? 'ŻARŁOPLANER' : 'PRACOPLAN';
+      document.getElementById('selectedModeTitle').textContent = isZarlo ? 'ŻARŁOPLAN' : 'PRACOPLANER';
     }
 
     function focusPerson(personId, ev) {
@@ -1173,8 +1184,8 @@
         const fbAttr = JSON.stringify(t.fallbacks || []).replace(/"/g, '&quot;');
         return (
           '<button type="button" class="task-icon-tile ' + (picked ? 'is-picked' : '') + '" onclick="pickTaskTile(\'' + t.id + '\', event)">' +
-            '<img src="' + t.img + '" alt="' + t.name + '" data-fallbacks="' + fbAttr + '" onerror="smartImgError(this)" />' +
-            '<span class="task-icon-emoji">' + t.icon + '</span>' +
+            '<img class="task-photo" src="' + t.img + '" alt="' + t.name + '" data-fallbacks="' + fbAttr + '" onerror="smartImgError(this)" />' +
+            '<img class="task-icon-badge" src="' + t.iconImg + '" alt="" onerror="this.style.display=\'none\'" />' +
             '<span class="task-tile-name">' + t.name + '</span>' +
           '</button>'
         );
@@ -1244,8 +1255,8 @@
         personId: pendingSlot.personId,
         taskId: taskObj.id,
         name: taskObj.name,
-        icon: taskObj.icon,
         img: taskObj.img,
+        iconImg: taskObj.iconImg,
         fallbacks: taskObj.fallbacks || [],
         liquid: taskObj.liquid,
         start: sStr,
@@ -1331,7 +1342,7 @@
               '<div class="bottle-liquid" style="--liquid-color:' + hit.liquid + ';"></div>' +
               '<div class="bottle-content">' +
                 '<img class="bottle-mini-img" src="' + hit.img + '" alt="" data-fallbacks="' + fbAttr + '" onerror="smartImgError(this)" />' +
-                '<span class="bottle-icon">' + hit.icon + '</span>' +
+                '<img class="bottle-icon-img" src="' + hit.iconImg + '" alt="" onerror="this.style.display=\'none\'" />' +
                 '<span class="bottle-label">' + hit.name + '</span>' +
               '</div>' +
               '<span class="bottle-time">' + hit.start + '–' + hit.end + '</span>' +
