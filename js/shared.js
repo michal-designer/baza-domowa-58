@@ -8,6 +8,8 @@ const FS_KEYS = {
   plannerPrefix: 'fs_planer_store_v1_'
 };
 
+const FS_DEFAULT_VAULT = '058';
+
 const FS_DEAD_STREETS = [
   'assets/slepa_uliczka_2.jpg',
   'assets/slepa_uliczka_3.jpg',
@@ -72,13 +74,17 @@ function fsStartIdleLogout(timeoutMs, getContextFn) {
     if (timerId) clearTimeout(timerId);
     timerId = setTimeout(function () {
       const ctx = typeof getContextFn === 'function' ? getContextFn() : {};
-      const vKey = ctx.vaultKey || '058';
-      const userName = ctx.userName || 'michal';
-      fsRemovePresence(vKey, userName);
       const sess = fsReadJson(FS_KEYS.session, null) || {};
+      const vKey = ctx.vaultKey || sess.vault || FS_DEFAULT_VAULT;
+      const userName = ctx.userName || sess.login || 'michal';
+      fsRemovePresence(vKey, userName);
       sess.vault = vKey;
       sess.login = userName;
       if (ctx.avatarSrc) sess.avatarSrc = ctx.avatarSrc;
+      if (typeof ctx.isCreator === 'boolean') {
+        sess.isCreator = ctx.isCreator;
+        sess.role = ctx.isCreator ? 'admin' : 'member';
+      }
       sess.inVault = false;
       sess.exitReason = 'idle_10m';
       fsWriteJson(FS_KEYS.session, sess);
@@ -99,14 +105,46 @@ function fsRenderAvatarPicker(containerId, selectedSrc, onPickFnName) {
   grid.innerHTML = FS_AVATAR_PRESETS.map(function (src) {
     const sel = src === selectedSrc ? 'is-selected' : '';
     return (
-      '<button type="button" class="avatar-choice ' + sel + '" onclick="' + onPickFnName + '(\'' + src + '\')">' +
-        '<img src="' + src + '" alt="" onerror="this.style.display=\'none\'" />' +
+      '<button type="button" class="avatar-choice ' + sel + '" onclick="' + onPickFnName + '('' + src + '')">' +
+        '<img src="' + src + '" alt="" onerror="this.style.display='none'" />' +
       '</button>'
     );
   }).join('');
 }
 
+function fsReadImageFileAsAvatar(file, maxSize, onDone) {
+  if (!file || typeof onDone !== 'function') return;
+  const limit = maxSize || 240;
+  const reader = new FileReader();
+  reader.onload = function (loadEv) {
+    const dataUrl = loadEv && loadEv.target && loadEv.target.result;
+    if (typeof dataUrl !== 'string') return;
+    const img = new Image();
+    img.onload = function () {
+      try {
+        const canvas = document.createElement('canvas');
+        canvas.width = limit;
+        canvas.height = limit;
+        const ctx = canvas.getContext('2d');
+        const side = Math.min(img.width, img.height);
+        const sx = Math.max(0, Math.floor((img.width - side) / 2));
+        const sy = Math.max(0, Math.floor((img.height - side) / 2));
+        ctx.drawImage(img, sx, sy, side, side, 0, 0, limit, limit);
+        onDone(canvas.toDataURL('image/jpeg', 0.82));
+      } catch (e) {
+        onDone(dataUrl);
+      }
+    };
+    img.onerror = function () {
+      onDone(dataUrl);
+    };
+    img.src = dataUrl;
+  };
+  reader.readAsDataURL(file);
+}
+
 window.VaultCore = {
+  defaultVault: FS_DEFAULT_VAULT,
   keys: FS_KEYS,
   deadStreets: FS_DEAD_STREETS,
   avatarPresets: FS_AVATAR_PRESETS,
@@ -116,5 +154,6 @@ window.VaultCore = {
   getGridCols: fsGetGridCols,
   removePresence: fsRemovePresence,
   startIdleLogout: fsStartIdleLogout,
-  renderAvatarPicker: fsRenderAvatarPicker
+  renderAvatarPicker: fsRenderAvatarPicker,
+  readImageFileAsAvatar: fsReadImageFileAsAvatar
 };

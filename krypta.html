@@ -65,8 +65,6 @@
     .res-chip-square { width: 24px; height: 24px; border-radius: 6px; border: 1.5px solid var(--accent); object-fit: cover; object-position: 50% 22%; display: block; flex-shrink: 0; }
     .tiles-grid { display: grid; grid-template-columns: repeat(var(--cols, 4), minmax(0, 1fr)); gap: 12px; }
     .status-bar { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; font-size: 11px; color: var(--muted); }
-    .modal-title { font-family: var(--font-display); font-size: 17px; font-weight: 900; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
-    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; margin-top: 4px; }
     @media (max-width: 760px) and (orientation: portrait) {
       .vault-header { --side-box: 76px; gap: 8px; padding: 10px; }
       .vault-title { font-size: 15px; }
@@ -80,7 +78,7 @@
       <header class="vault-header panel-box">
         <div class="side-card">
           <div class="side-box">
-            <img src="assets/krypta_srodek_2.jpg" alt="Hall główny Krypty" data-fallbacks='["assets/krypta_srodek.jpg","assets/krypata_srodek.jpg"]' onerror="fsSmartImgError(this)" />
+            <img src="assets/krypta_srodek_2.jpg" alt="Hall główny Krypty" data-fallbacks='["assets/krypta_srodek.jpg","assets/krypata_srodek.jpg"]' onerror="window.VaultCore.smartImgError(this)" />
             <div id="hallBoxOccupants" class="room-occupants-overlay"></div>
           </div>
           <div class="side-caption">hall główny</div>
@@ -96,7 +94,7 @@
 
         <div class="side-card">
           <div class="side-box side-box--avatar side-box--clickable" title="Kliknij, aby zmienić imię, hasło lub avatar" onclick="openProfileModal()">
-            <img id="hallUserAvatar" src="assets/avatar_1.jpg" alt="Mieszkaniec" onerror="fsSmartImgError(this)" />
+            <img id="hallUserAvatar" src="assets/avatar_1.jpg" alt="Mieszkaniec" onerror="window.VaultCore.smartImgError(this)" />
           </div>
           <div id="hallUserCaption" class="side-caption">michal</div>
         </div>
@@ -173,9 +171,9 @@
     const K = window.VaultCore.keys;
     const readJson = window.VaultCore.readJson;
     const writeJson = window.VaultCore.writeJson;
-    const fsSmartImgError = window.VaultCore.smartImgError;
+    const DEFAULT_VAULT = window.VaultCore.defaultVault;
 
-    let activeVaultKey = '058';
+    let activeVaultKey = DEFAULT_VAULT;
     let currentUserName = 'michal';
     let currentUserAvatar = 'assets/avatar_1.jpg';
     let currentIsCreator = true;
@@ -326,7 +324,7 @@
 
     function initHall() {
       const sess = readJson(K.session, null);
-      activeVaultKey = (sess && sess.vault) || '058';
+      activeVaultKey = (sess && sess.vault) || DEFAULT_VAULT;
       document.getElementById('hallVaultNumber').textContent = activeVaultKey;
 
       currentUserName = (sess && sess.login) || 'michal';
@@ -360,7 +358,7 @@
 
       window.addEventListener('storage', syncSirenState);
       resetIdle = window.VaultCore.startIdleLogout(10 * 60 * 1000, function () {
-        return { vaultKey: activeVaultKey, userName: currentUserName, avatarSrc: currentUserAvatar };
+        return { vaultKey: activeVaultKey, userName: currentUserName, avatarSrc: currentUserAvatar, isCreator: currentIsCreator };
       });
     }
 
@@ -415,14 +413,10 @@
     function handleCustomAvatarFile(ev) {
       const file = ev && ev.target && ev.target.files && ev.target.files[0];
       if (!file) return;
-      const reader = new FileReader();
-      reader.onload = function (loadEv) {
-        if (loadEv && loadEv.target && typeof loadEv.target.result === 'string') {
-          draftAvatarSrc = loadEv.target.result;
-          window.VaultCore.renderAvatarPicker('avatarPickerGrid', draftAvatarSrc, 'pickPresetAvatar');
-        }
-      };
-      reader.readAsDataURL(file);
+      window.VaultCore.readImageFileAsAvatar(file, 240, function (avatarUrl) {
+        draftAvatarSrc = avatarUrl;
+        window.VaultCore.renderAvatarPicker('avatarPickerGrid', draftAvatarSrc, 'pickPresetAvatar');
+      });
     }
 
     function saveProfileModal() {
@@ -490,30 +484,30 @@
         '<button type="button" class="tile-card" onclick="window.location.href=\'planer.html\'">' +
           '<div class="tile-title">TERMINARZ / PLANER</div>' +
           '<div class="tile-sub">PRACOPLANER I ŻARŁOPLAN</div>' +
-          '<div class="tile-media"><img class="tile-img" src="assets/planer.jpg" alt="Terminarz / Planer" data-fallbacks=\'[\"assets/PLANER.jpg\"]\' onerror="fsSmartImgError(this)" /></div>' +
+          '<div class="tile-media"><img class="tile-img" src="assets/planer.jpg" alt="Terminarz / Planer" data-fallbacks=\'[\"assets/PLANER.jpg\"]\' onerror="window.VaultCore.smartImgError(this)" /></div>' +
         '</button>',
         '<button type="button" class="tile-card" onclick="window.scrollTo({top:0,behavior:\'smooth\'})">' +
           '<div class="tile-title">HALL GŁÓWNY</div>' +
           '<div class="tile-sub">OBECNI W KRYPCIE</div>' +
           '<div class="tile-media">' +
-            '<img class="tile-img" src="assets/krypta_srodek_2.jpg" alt="Hall główny" data-fallbacks=\'[\"assets/krypta_srodek.jpg\"]\' onerror="fsSmartImgError(this)" />' +
+            '<img class="tile-img" src="assets/krypta_srodek_2.jpg" alt="Hall główny" data-fallbacks=\'[\"assets/krypta_srodek.jpg\"]\' onerror="window.VaultCore.smartImgError(this)" />' +
             '<div id="hallTileOccupants" class="room-occupants-overlay"></div>' +
           '</div>' +
         '</button>',
         '<button type="button" class="tile-card" onclick="window.location.href=\'zakupy.html\'">' +
           '<div class="tile-title">ZAKUPY</div>' +
           '<div class="tile-sub">ZAPASY I BUTELECZKI</div>' +
-          '<div class="tile-media"><img class="tile-img" src="assets/zakupy.jpg" alt="Zakupy" data-fallbacks=\'[\"assets/zakupy.JPG\"]\' onerror="fsSmartImgError(this)" /></div>' +
+          '<div class="tile-media"><img class="tile-img" src="assets/zakupy.jpg" alt="Zakupy" data-fallbacks=\'[\"assets/zakupy.JPG\"]\' onerror="window.VaultCore.smartImgError(this)" /></div>' +
         '</button>',
         '<button type="button" class="tile-card" onclick="window.location.href=\'uwagi.html\'">' +
           '<div class="tile-title">UWAGI</div>' +
           '<div class="tile-sub">NOTATKI I KOMUNIKATY</div>' +
-          '<div class="tile-media"><img class="tile-img" src="assets/uwagi.jpg" alt="Uwagi" data-fallbacks=\'[\"assets/uwagi.JPG\"]\' onerror="fsSmartImgError(this)" /></div>' +
+          '<div class="tile-media"><img class="tile-img" src="assets/uwagi.jpg" alt="Uwagi" data-fallbacks=\'[\"assets/uwagi.JPG\"]\' onerror="window.VaultCore.smartImgError(this)" /></div>' +
         '</button>',
         '<button type="button" class="tile-card" onclick="window.location.href=\'thermomix.html\'">' +
           '<div class="tile-title">THERMOMIX</div>' +
           '<div class="tile-sub">PROGRAMY KUCHENNE</div>' +
-          '<div class="tile-media"><img class="tile-img" src="assets/thermomix.jpg" alt="Thermomix" data-fallbacks=\'[\"assets/thermomix.JPG\"]\' onerror="fsSmartImgError(this)" /></div>' +
+          '<div class="tile-media"><img class="tile-img" src="assets/thermomix.jpg" alt="Thermomix" data-fallbacks=\'[\"assets/thermomix.JPG\"]\' onerror="window.VaultCore.smartImgError(this)" /></div>' +
         '</button>'
       ];
 
@@ -521,7 +515,7 @@
         '<button type="button" class="exit-tile" onclick="openLeaveModal()">' +
           '<div class="tile-title">OPUSZCZASZ KRYPTĘ</div>' +
           '<div class="tile-sub">POTWIERDŹ WYJŚCIE Z KRYPTY</div>' +
-          '<div class="tile-media"><img class="tile-img" src="assets/wychodze_2.jpg" alt="Opuszczasz Kryptę" data-fallbacks=\'[\"assets/wychodze_2.JPG\",\"assets/wchodze.jpg\"]\' onerror="fsSmartImgError(this)" /></div>' +
+          '<div class="tile-media"><img class="tile-img" src="assets/wychodze_2.jpg" alt="Opuszczasz Kryptę" data-fallbacks=\'[\"assets/wychodze_2.JPG\",\"assets/wchodze.jpg\"]\' onerror="window.VaultCore.smartImgError(this)" /></div>' +
         '</button>';
 
       const remainder = (baseTiles.length + 1) % cols;

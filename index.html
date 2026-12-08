@@ -126,6 +126,7 @@
     const K = window.VaultCore.keys;
     const readJson = window.VaultCore.readJson;
     const writeJson = window.VaultCore.writeJson;
+    const DEFAULT_VAULT = window.VaultCore.defaultVault;
 
     let entryMode = 'enter';
     let selectedAvatar = 'assets/avatar_1.jpg';
@@ -221,7 +222,7 @@
     }
 
     function ringVaultBell() {
-      const vKey = (document.getElementById('vaultInput').value || '058').trim() || '058';
+      const vKey = (document.getElementById('vaultInput').value || DEFAULT_VAULT).trim() || DEFAULT_VAULT;
       const loginName = (document.getElementById('loginInput').value || '').trim();
       const note = document.getElementById('entryStatusNote');
 
@@ -345,7 +346,7 @@
     }
 
     function handleEnterClick() {
-      const vKey = (document.getElementById('vaultInput').value || '058').trim() || '058';
+      const vKey = (document.getElementById('vaultInput').value || DEFAULT_VAULT).trim() || DEFAULT_VAULT;
       const loginName = (document.getElementById('loginInput').value || '').trim();
       const passVal = (document.getElementById('passInput').value || '').trim();
       const note = document.getElementById('entryStatusNote');
@@ -387,7 +388,7 @@
     }
 
     function enterQuickRemembered() {
-      const vKey = (document.getElementById('vaultInput').value || '058').trim() || '058';
+      const vKey = (document.getElementById('vaultInput').value || DEFAULT_VAULT).trim() || DEFAULT_VAULT;
       const loginVal = (document.getElementById('loginInput').value || '').trim();
       const admittedMap = readJson(K.admitted, {});
       const list = Array.isArray(admittedMap[vKey]) ? admittedMap[vKey] : [];
@@ -398,7 +399,7 @@
     }
 
     function refreshEntryUi() {
-      const vKey = (document.getElementById('vaultInput').value || '058').trim() || '058';
+      const vKey = (document.getElementById('vaultInput').value || DEFAULT_VAULT).trim() || DEFAULT_VAULT;
       const loginVal = (document.getElementById('loginInput').value || '').trim();
       document.getElementById('entryVaultNumber').textContent = vKey;
 
