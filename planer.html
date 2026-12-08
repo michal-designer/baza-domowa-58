@@ -52,6 +52,17 @@
       100% { background-position: 0% 50%; }
     }
 
+    @keyframes dayRippleWave {
+      0% {
+        transform: translate(-50%, -50%) scale(0.15);
+        opacity: 0.72;
+      }
+      100% {
+        transform: translate(-50%, -50%) scale(3.4);
+        opacity: 0;
+      }
+    }
+
     .planner-shell {
       position: relative;
       display: flex;
@@ -65,7 +76,6 @@
       overflow: hidden;
     }
 
-    /* Górny panel ze spokojnym, nieruchomym zbliżeniem pomieszczenia jako podkładem */
     .planner-header {
       --header-box: 96px;
       position: relative;
@@ -116,14 +126,15 @@
       display: flex;
       flex-direction: column;
       align-items: center;
+      justify-content: center;
       text-align: center;
-      gap: 4px;
+      gap: 6px;
       min-width: 0;
     }
 
     .gear-emblem {
       position: relative;
-      height: 44px;
+      height: 58px;
       aspect-ratio: 220 / 120;
       display: flex;
       align-items: center;
@@ -149,7 +160,7 @@
       position: relative;
       z-index: 2;
       font-family: var(--font-display);
-      font-size: 16px;
+      font-size: 20px;
       font-weight: 900;
       font-style: italic;
       color: var(--gear-blue);
@@ -158,20 +169,20 @@
 
     .page-title {
       font-family: var(--font-display);
-      font-size: 19px;
+      font-size: 22px;
       font-weight: 900;
-      letter-spacing: 0.12em;
+      letter-spacing: 0.14em;
       text-transform: uppercase;
       color: var(--accent);
       line-height: 1.05;
     }
 
-    .mini-pills-row {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
+    .role-badge-sub {
+      font-family: var(--font-ui);
+      font-size: 11px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--muted);
     }
 
     .mini-btn {
@@ -191,7 +202,6 @@
       background: var(--tile-bg-hover);
     }
 
-    .mini-btn.is-active,
     .mini-btn--accent {
       background: var(--accent);
       border-color: var(--accent);
@@ -203,7 +213,6 @@
       text-transform: uppercase;
     }
 
-    /* Wyższy zbiór z opisem PRACOPLANER / ŻARŁOPLAN i adekwatną grafiką */
     .selected-mode-banner {
       position: relative;
       display: flex;
@@ -275,8 +284,9 @@
     }
 
     .week-seg {
+      position: relative;
       flex: var(--seg-flex, 1 1 0%);
-      padding: 8px 4px;
+      padding: 9px 4px;
       border: none;
       border-right: 1px solid var(--border-sub);
       background: rgba(59, 95, 158, 0.88);
@@ -290,10 +300,10 @@
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-      transition: flex-basis 0.42s cubic-bezier(0.22, 1, 0.36, 1),
-                  flex-grow 0.42s cubic-bezier(0.22, 1, 0.36, 1),
-                  background 0.25s ease,
-                  color 0.25s ease;
+      transition: flex-basis 1.4s cubic-bezier(0.22, 1, 0.36, 1),
+                  flex-grow 1.4s cubic-bezier(0.22, 1, 0.36, 1),
+                  background 0.55s ease,
+                  color 0.45s ease;
     }
 
     .week-seg:last-child { border-right: none; }
@@ -304,6 +314,25 @@
       background-size: 220% 100%;
       color: var(--accent-ink);
       animation: activeDayFlow 4.5s ease-in-out infinite;
+    }
+
+    .week-seg-label {
+      position: relative;
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    .week-ripple-ring {
+      position: absolute;
+      left: var(--rx, 50%);
+      top: var(--ry, 50%);
+      width: 44px;
+      height: 44px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.65);
+      pointer-events: none;
+      z-index: 1;
+      animation: dayRippleWave 1.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
 
     .hour-step-row {
@@ -352,7 +381,6 @@
       border-right: 1px solid var(--border-sub);
     }
 
-    /* Avatar i podpis trzymane w osi kolumny nawet gdy kolumna się zwęża */
     .head-person-col {
       padding: 8px 4px;
       display: flex;
@@ -471,7 +499,6 @@
       z-index: 0;
     }
 
-    /* Ikona + opis wyśrodkowane w osi kolumny i dopasowujące się przy zwężaniu */
     .bottle-content {
       position: relative;
       z-index: 1;
@@ -504,7 +531,6 @@
       text-overflow: ellipsis;
     }
 
-    /* Wspólne proporcje kafelków w zbiorze zadań i w dolnym zbiorze nawigacji */
     .tasks-dock {
       background: rgba(30, 49, 89, 0.92);
       border: 1.5px solid var(--border-sub);
@@ -640,7 +666,6 @@
       font-size: 12px;
     }
 
-    /* Dolny zbiór nawigacji: ten sam układ kolumn i ten sam rozmiar kafelka co powyżej */
     .bottom-tiles-grid {
       display: grid;
       grid-template-columns: repeat(var(--cols, 4), minmax(0, 1fr));
@@ -809,9 +834,9 @@
         gap: 8px;
         padding: 10px;
       }
-      .gear-emblem { height: 34px; }
-      .gear-number { font-size: 13px; }
-      .page-title { font-size: 14px; }
+      .gear-emblem { height: 42px; }
+      .gear-number { font-size: 15px; }
+      .page-title { font-size: 16px; }
       .selected-mode-banner { min-height: 82px; }
       .selected-mode-title { font-size: 20px; }
       .bottle-hero-icon { width: 28px; height: 28px; }
@@ -835,10 +860,7 @@
             <span id="planerVaultNumber" class="gear-number">061</span>
           </div>
           <div class="page-title">PLANER</div>
-          <div class="mini-pills-row">
-            <button id="roleAdminBtn" type="button" class="mini-btn is-active" onclick="setRole('admin')">Administrator</button>
-            <button id="roleMemberBtn" type="button" class="mini-btn" onclick="setRole('member')">Domownik</button>
-          </div>
+          <div id="roleStatusLabel" class="role-badge-sub">TWÓRCA KRYPTY — ADMINISTRATOR</div>
         </div>
 
         <div class="header-box header-box--avatar">
@@ -1048,9 +1070,9 @@
         id: 'gotowanie',
         name: 'Gotowanie',
         ownerType: 'admin',
-        img: 'assets/gotuje.jpg',
+        img: 'assets/gotowanie_2.jpg',
         iconImg: 'assets/icons/icona_gotowanie.png',
-        fallbacks: ['assets/gotuje.JPG'],
+        fallbacks: ['assets/gotowanie_2.JPG', 'assets/gotuje.jpg', 'assets/gotuje.JPG'],
         liquid: 'rgba(251, 146, 60, 0.34)'
       }
     ];
@@ -1098,7 +1120,7 @@
     let startHour = 8;
     let endHour = 22;
     let dayIdx = 0;
-    let role = 'admin';
+    let isCreatorAdmin = true;
     let focusedPersonId = null;
     let pickedTaskId = 'butelki';
     let currentPlanMode = 'pracoplaner';
@@ -1175,6 +1197,15 @@
       }
     }
 
+    function resolveRoleFromSession(sess, admittedList) {
+      if (!sess || !sess.login) return true;
+      const loginLower = String(sess.login).trim().toLowerCase();
+      if (sess.isCreator === true || sess.role === 'admin') return true;
+      const firstCreator = admittedList && admittedList[0] && admittedList[0].login;
+      if (firstCreator && String(firstCreator).trim().toLowerCase() === loginLower) return true;
+      return false;
+    }
+
     function syncPeopleFromVault() {
       const sess = readJson(SESSION_KEY, null);
       currentSession = sess;
@@ -1191,6 +1222,11 @@
       const admittedList = Array.isArray(admittedMap[vKey]) ? admittedMap[vKey] : [];
       const presenceMap = readJson(PRESENCE_KEY, {});
       const presenceList = Array.isArray(presenceMap[vKey]) ? presenceMap[vKey] : [];
+
+      isCreatorAdmin = resolveRoleFromSession(sess, admittedList);
+      document.getElementById('roleStatusLabel').textContent = isCreatorAdmin
+        ? 'TWÓRCA KRYPTY — ADMINISTRATOR'
+        : ('DOMOWNIK — ' + ((sess && sess.login) || 'MIESZKANIEC'));
 
       const combined = [];
       const pushPerson = function (obj) {
@@ -1222,10 +1258,14 @@
 
       allAdmittedPeople = combined;
       rebuildVisibleColumns();
+      const pool = getActiveTasksPool();
+      if (!pool.some(function (t) { return t.id === pickedTaskId; })) {
+        pickedTaskId = pool[0].id;
+      }
     }
 
     function rebuildVisibleColumns() {
-      if (role === 'admin') {
+      if (isCreatorAdmin) {
         visibleColumns = allAdmittedPeople.slice();
       } else {
         const activeName = (currentSession && currentSession.login) || (allAdmittedPeople[0] && allAdmittedPeople[0].name) || 'Ja';
@@ -1236,7 +1276,7 @@
     }
 
     function getActiveTasksPool() {
-      return role === 'admin' ? ADMIN_TILES : MEMBER_TILES;
+      return isCreatorAdmin ? ADMIN_TILES : MEMBER_TILES;
     }
 
     function getGridColsCount() {
@@ -1248,20 +1288,9 @@
 
     function canModifyEntry(entry) {
       if (!entry) return true;
-      if (entry.ownerType === 'admin') return role === 'admin';
-      if (entry.ownerType === 'member') return role === 'member';
+      if (entry.ownerType === 'admin') return isCreatorAdmin;
+      if (entry.ownerType === 'member') return !isCreatorAdmin;
       return true;
-    }
-
-    function setRole(r) {
-      role = r;
-      focusedPersonId = null;
-      document.getElementById('roleAdminBtn').classList.toggle('is-active', r === 'admin');
-      document.getElementById('roleMemberBtn').classList.toggle('is-active', r === 'member');
-      rebuildVisibleColumns();
-      const pool = getActiveTasksPool();
-      pickedTaskId = pool[0].id;
-      renderAll();
     }
 
     function applyModeVisuals() {
@@ -1282,13 +1311,13 @@
 
     function focusPerson(personId, ev) {
       if (ev) ev.stopPropagation();
-      if (role !== 'admin') return;
+      if (!isCreatorAdmin) return;
       focusedPersonId = (focusedPersonId === personId) ? null : personId;
       renderGrid();
     }
 
     function handleOutsideBackgroundClick(ev) {
-      if (role !== 'admin') return;
+      if (!isCreatorAdmin) return;
       if (
         ev.target.closest('.head-person-col') ||
         ev.target.closest('.bottle-cell') ||
@@ -1332,17 +1361,35 @@
       ribbon.innerHTML = DAYS.map(function (d, idx) {
         const active = idx === dayIdx;
         return (
-          '<button type="button" class="week-seg ' + (active ? 'is-active' : '') + '" ' +
+          '<button type="button" data-day-idx="' + idx + '" class="week-seg ' + (active ? 'is-active' : '') + '" ' +
             'style="--seg-flex:' + (active ? '0 0 70%' : inactiveFlex) + ';" ' +
             'onclick="selectDay(' + idx + ', event)">' +
-            (active ? d.full.toUpperCase() : d.short.toUpperCase()) +
+            '<span class="week-seg-label">' + (active ? d.full.toUpperCase() : d.short.toUpperCase()) + '</span>' +
           '</button>'
         );
       }).join('');
     }
 
+    function triggerSegmentRipple(btnEl, ev) {
+      if (!btnEl) return;
+      const rect = btnEl.getBoundingClientRect();
+      const rx = ev && typeof ev.clientX === 'number' ? (ev.clientX - rect.left) + 'px' : '50%';
+      const ry = ev && typeof ev.clientY === 'number' ? (ev.clientY - rect.top) + 'px' : '50%';
+
+      const ring = document.createElement('span');
+      ring.className = 'week-ripple-ring';
+      ring.style.setProperty('--rx', rx);
+      ring.style.setProperty('--ry', ry);
+      btnEl.appendChild(ring);
+      setTimeout(function () {
+        if (ring && ring.parentNode) ring.parentNode.removeChild(ring);
+      }, 1450);
+    }
+
     function selectDay(idx, ev) {
       if (ev) ev.stopPropagation();
+      const btnEl = ev && ev.currentTarget ? ev.currentTarget : document.querySelector('.week-seg[data-day-idx="' + idx + '"]');
+      triggerSegmentRipple(btnEl, ev);
       dayIdx = idx;
       savePlannerStateForVault();
       renderWeekRibbon();
@@ -1424,7 +1471,7 @@
 
     function onBottleCellClick(personId, hourNum, existingId, ev) {
       if (ev) ev.stopPropagation();
-      if (role === 'admin' && focusedPersonId && focusedPersonId !== personId) return;
+      if (isCreatorAdmin && focusedPersonId && focusedPersonId !== personId) return;
 
       const key = DAYS[dayIdx].key;
       if (existingId) {
@@ -1550,8 +1597,8 @@
         '<div class="head-hour-spacer"></div>' +
         visibleColumns.map(function (p, idx) {
           const pal = COLUMN_PALETTE[idx % COLUMN_PALETTE.length];
-          const isFocused = role === 'admin' && focusedPersonId === p.id;
-          const isDimmed = role === 'admin' && Boolean(focusedPersonId && !isFocused);
+          const isFocused = isCreatorAdmin && focusedPersonId === p.id;
+          const isDimmed = isCreatorAdmin && Boolean(focusedPersonId && !isFocused);
           return (
             '<div class="head-person-col ' + (isFocused ? 'is-focused' : '') + ' ' + (isDimmed ? 'is-dimmed' : '') + '" ' +
               'style="--col-color:' + pal.border + ';--col-bg:' + pal.bg + ';" ' +
@@ -1573,8 +1620,8 @@
 
         const cellsHtml = visibleColumns.map(function (p, idx) {
           const pal = COLUMN_PALETTE[idx % COLUMN_PALETTE.length];
-          const isFocused = role === 'admin' && focusedPersonId === p.id;
-          const isDimmed = role === 'admin' && Boolean(focusedPersonId && !isFocused);
+          const isFocused = isCreatorAdmin && focusedPersonId === p.id;
+          const isDimmed = isCreatorAdmin && Boolean(focusedPersonId && !isFocused);
 
           const hit = dayList.find(function (b) {
             const samePerson = b.personId === p.id || (b.personName && p.name && b.personName.toLowerCase() === p.name.toLowerCase());
@@ -1607,7 +1654,6 @@
       }).join('');
     }
 
-    /* Wyjście zawsze jako ostatni kafelek w rzędzie; ślepe uliczki wypełniają braki, aby ostatni rząd był pełny */
     function renderBottomNav() {
       const nav = document.getElementById('bottomNavGrid');
       const cols = getGridColsCount();
