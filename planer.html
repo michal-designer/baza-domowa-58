@@ -25,6 +25,7 @@
       --exit-bg-hover: #83242f;
       --exit-border: #d95363;
       --accent-ink: #111c33;
+      --tile-aspect: 6 / 5;
       --tile-shadow: 0 8px 18px rgba(6, 11, 22, 0.55);
       --font-display: 'Futura Condensed ExtraBold', 'Futura Condensed', Futura, 'Arial Narrow', Impact, sans-serif;
       --font-ui: 'Gill Sans', 'Trebuchet MS', system-ui, -apple-system, sans-serif;
@@ -76,7 +77,6 @@
       overflow: hidden;
     }
 
-    /* Górny panel z identycznymi proporcjami co w hallu Krypty */
     .planner-header {
       --side-box: 108px;
       position: relative;
@@ -122,6 +122,16 @@
       flex-shrink: 0;
     }
 
+    .side-box--clickable {
+      cursor: pointer;
+      transition: transform 0.14s ease, box-shadow 0.14s ease;
+    }
+
+    .side-box--clickable:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 0 0 2px var(--accent), var(--tile-shadow);
+    }
+
     .side-box img {
       width: 100%;
       height: 100%;
@@ -151,10 +161,9 @@
       min-width: 0;
     }
 
-    /* Duże logo Krypty w osi nagłówka */
     .gear-emblem {
       position: relative;
-      height: 92px;
+      height: 108px;
       aspect-ratio: 220 / 120;
       display: flex;
       align-items: center;
@@ -170,17 +179,11 @@
       display: block;
     }
 
-    .gear-graphic--desktop { display: none; }
-    @media (min-width: 761px) {
-      .gear-graphic--mobile { display: none; }
-      .gear-graphic--desktop { display: block; }
-    }
-
     .gear-number {
       position: relative;
       z-index: 2;
       font-family: var(--font-display);
-      font-size: 28px;
+      font-size: 32px;
       font-weight: 900;
       font-style: italic;
       color: var(--gear-blue);
@@ -295,7 +298,6 @@
       box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.55);
     }
 
-    /* Płynna animacja poszerzania/zwężania dni przez ~1.6s */
     .week-seg {
       position: relative;
       flex: 0 0 var(--seg-basis, 11.67%);
@@ -543,9 +545,10 @@
       text-overflow: ellipsis;
     }
 
-    .tasks-dock {
+    /* Zbiory-ramki o stałych proporcjach kafelków */
+    .tile-group-frame {
       background: rgba(30, 49, 89, 0.92);
-      border: 1.5px solid var(--border-sub);
+      border: 1.5px solid var(--border);
       border-radius: 12px;
       padding: 12px;
       box-shadow: var(--tile-shadow);
@@ -563,7 +566,7 @@
       display: flex;
       align-items: flex-end;
       justify-content: center;
-      aspect-ratio: 16 / 10;
+      aspect-ratio: var(--tile-aspect);
       padding: 8px 6px;
       border-radius: 12px;
       overflow: hidden;
@@ -693,7 +696,7 @@
       justify-content: space-between;
       text-align: center;
       gap: 8px;
-      aspect-ratio: 16 / 10;
+      aspect-ratio: var(--tile-aspect);
       padding: 10px;
       background: var(--tile-bg);
       border: 1.5px solid var(--border);
@@ -780,7 +783,9 @@
 
     .modal-card {
       width: 100%;
-      max-width: 390px;
+      max-width: 430px;
+      max-height: 90vh;
+      overflow-y: auto;
       background: var(--surface);
       border: 1.5px solid var(--accent);
       border-radius: 14px;
@@ -829,6 +834,35 @@
       cursor: not-allowed;
     }
 
+    .avatar-picker-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .avatar-choice {
+      padding: 0;
+      border: 2px solid var(--border-sub);
+      border-radius: 8px;
+      overflow: hidden;
+      aspect-ratio: 1 / 1;
+      background: var(--bg);
+      cursor: pointer;
+    }
+
+    .avatar-choice.is-selected {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px var(--accent);
+    }
+
+    .avatar-choice img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: 50% 22%;
+      display: block;
+    }
+
     .app-credit {
       margin-top: 12px;
       text-align: center;
@@ -846,8 +880,8 @@
         gap: 8px;
         padding: 10px;
       }
-      .gear-emblem { height: 64px; }
-      .gear-number { font-size: 20px; }
+      .gear-emblem { height: 76px; }
+      .gear-number { font-size: 22px; }
       .page-title { font-size: 16px; }
       .selected-mode-banner { min-height: 82px; }
       .selected-mode-title { font-size: 20px; }
@@ -870,15 +904,14 @@
 
         <div class="header-center">
           <div class="gear-emblem" aria-label="Numer Krypty">
-            <img class="gear-graphic gear-graphic--mobile" src="assets/logo_vault_tec_5.svg" alt="" aria-hidden="true" onerror="this.style.display='none'" />
-            <img class="gear-graphic gear-graphic--desktop" src="assets/logo_vault_tec_3.svg" alt="" aria-hidden="true" onerror="this.style.display='none'" />
+            <img class="gear-graphic" src="assets/logo_vault_tec_3.svg" alt="" aria-hidden="true" onerror="this.style.display='none'" />
             <span id="planerVaultNumber" class="gear-number">061</span>
           </div>
           <div class="page-title">PLANER</div>
         </div>
 
         <div class="side-card">
-          <div class="side-box side-box--avatar">
+          <div class="side-box side-box--avatar side-box--clickable" title="Kliknij, aby zmienić imię, hasło lub avatar" onclick="openPlannerProfileModal(event)">
             <img id="planerAvatarImg" src="assets/avatar_1.jpg" alt="Avatar mieszkańca" data-fallbacks='["assets/AVATAR_1.jpg"]' onerror="smartImgError(this)" />
           </div>
           <div id="planerUserCaption" class="side-caption">michal</div>
@@ -911,7 +944,7 @@
           <span id="rangeInfo" style="font-size:11px;color:var(--muted);">08:00–22:00</span>
         </div>
 
-        <div class="tasks-dock">
+        <div class="tile-group-frame">
           <div id="tasksTilesGrid" class="tasks-tiles-grid"></div>
         </div>
       </section>
@@ -929,7 +962,9 @@
         <div class="menu-row"><span>6. Kolacja</span><span>🥗</span></div>
       </section>
 
-      <nav id="bottomNavGrid" class="bottom-tiles-grid" aria-label="Nawigacja planera"></nav>
+      <div class="tile-group-frame">
+        <nav id="bottomNavGrid" class="bottom-tiles-grid" aria-label="Nawigacja planera"></nav>
+      </div>
     </section>
 
     <footer class="app-credit">aplikację wykonał DESIGNER PROJEKTOWANIE i WYKONAWSTWO</footer>
@@ -963,11 +998,39 @@
     </div>
   </div>
 
+  <div id="profileModal" class="modal-backdrop" onclick="if(event.target===this)closePlannerProfileModal()">
+    <div class="modal-card" onclick="event.stopPropagation()">
+      <div class="page-title" style="font-size:16px;">PROFIL MIESZKAŃCA</div>
+      <div>
+        <label style="font-size:11px;color:var(--muted);">Imię / login</label>
+        <input id="profNameInput" class="field-input" type="text" />
+      </div>
+      <div>
+        <label style="font-size:11px;color:var(--muted);">Hasło</label>
+        <input id="profPassInput" class="field-input" type="password" placeholder="Wpisz nowe lub zmienione hasło" />
+      </div>
+      <div>
+        <label style="font-size:11px;color:var(--muted);">Własny obraz avatara</label>
+        <input id="profCustomFile" class="field-input" type="file" accept="image/*" onchange="handlePlannerCustomAvatar(event)" />
+      </div>
+      <div>
+        <div style="font-size:11px;color:var(--muted);margin-bottom:4px;">Wybierz gotowy avatar</div>
+        <div id="avatarPickerGrid" class="avatar-picker-grid"></div>
+      </div>
+      <div style="display:flex;gap:8px;justify-content:flex-end;">
+        <button type="button" class="mini-btn" onclick="closePlannerProfileModal()">Anuluj</button>
+        <button type="button" class="mini-btn mini-btn--accent" onclick="savePlannerProfileModal()">Zapisz zmiany</button>
+      </div>
+    </div>
+  </div>
+
   <script>
     const SESSION_KEY = 'fs_vault_session_v1';
     const PRESENCE_KEY = 'fs_vault_presence_v1';
     const ADMITTED_KEY = 'fs_admitted_residents_v1';
+    const CREDENTIALS_KEY = 'fs_vault_credentials_v1';
     const PLANNER_STORE_PREFIX = 'fs_planer_store_v1_';
+    const IDLE_TIMEOUT_MS = 10 * 60 * 1000;
 
     const DAYS = [
       { key: 'pon', short: 'Pon', full: 'Poniedziałek' },
@@ -991,6 +1054,10 @@
       'assets/slepa_uliczka_3.jpg',
       'assets/slepa_uliczka.jpeg'
     ];
+
+    const AVATAR_PRESETS = Array.from({ length: 16 }, function (_, i) {
+      return 'assets/avatar_' + (i + 1) + '.jpg';
+    });
 
     const ADMIN_TILES = [
       {
@@ -1141,6 +1208,8 @@
     let focusedPersonId = null;
     let pickedTaskId = 'butelki';
     let currentPlanMode = 'pracoplaner';
+    let draftAvatarSrc = 'assets/avatar_1.jpg';
+    let idleTimerId = null;
 
     let pendingSlot = null;
     let editingEntryId = null;
@@ -1177,6 +1246,29 @@
 
     function writeJson(key, value) {
       try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) {}
+    }
+
+    function removeFromPresence(vKey, userName) {
+      const presenceMap = readJson(PRESENCE_KEY, {});
+      const list = Array.isArray(presenceMap[vKey]) ? presenceMap[vKey] : [];
+      presenceMap[vKey] = list.filter(function (item) {
+        return !item || !item.login || String(item.login).toLowerCase() !== String(userName).toLowerCase();
+      });
+      writeJson(PRESENCE_KEY, presenceMap);
+    }
+
+    function resetIdleTimer() {
+      if (idleTimerId) clearTimeout(idleTimerId);
+      idleTimerId = setTimeout(function () {
+        const activeName = (currentSession && currentSession.login) || 'michal';
+        removeFromPresence(activeVaultKey, activeName);
+        const sess = currentSession || {};
+        sess.vault = activeVaultKey;
+        sess.inVault = false;
+        sess.exitReason = 'idle_10m';
+        writeJson(SESSION_KEY, sess);
+        window.location.href = 'index.html';
+      }, IDLE_TIMEOUT_MS);
     }
 
     function getVaultPlannerStorageKey(vKey) {
@@ -1308,6 +1400,100 @@
       if (entry.ownerType === 'admin') return isCreatorAdmin;
       if (entry.ownerType === 'member') return !isCreatorAdmin;
       return true;
+    }
+
+    function openPlannerProfileModal(ev) {
+      if (ev) ev.stopPropagation();
+      resetIdleTimer();
+      const activeName = (currentSession && currentSession.login) || 'michal';
+      const activeAvatar = (currentSession && currentSession.avatarSrc) || 'assets/avatar_1.jpg';
+      draftAvatarSrc = activeAvatar;
+      document.getElementById('profNameInput').value = activeName;
+      const credsMap = readJson(CREDENTIALS_KEY, {});
+      const vCreds = credsMap[activeVaultKey] || {};
+      document.getElementById('profPassInput').value = vCreds[activeName] || '';
+      document.getElementById('profCustomFile').value = '';
+      renderPlannerAvatarPicker();
+      document.getElementById('profileModal').classList.add('is-open');
+    }
+
+    function closePlannerProfileModal() {
+      document.getElementById('profileModal').classList.remove('is-open');
+    }
+
+    function renderPlannerAvatarPicker() {
+      const grid = document.getElementById('avatarPickerGrid');
+      grid.innerHTML = AVATAR_PRESETS.map(function (src) {
+        const sel = src === draftAvatarSrc ? 'is-selected' : '';
+        return (
+          '<button type="button" class="avatar-choice ' + sel + '" onclick="pickPlannerPresetAvatar(\'' + src + '\')">' +
+            '<img src="' + src + '" alt="" onerror="this.style.display=\'none\'" />' +
+          '</button>'
+        );
+      }).join('');
+    }
+
+    function pickPlannerPresetAvatar(src) {
+      draftAvatarSrc = src;
+      renderPlannerAvatarPicker();
+    }
+
+    function handlePlannerCustomAvatar(ev) {
+      const file = ev && ev.target && ev.target.files && ev.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (loadEv) {
+        if (loadEv && loadEv.target && typeof loadEv.target.result === 'string') {
+          draftAvatarSrc = loadEv.target.result;
+          renderPlannerAvatarPicker();
+        }
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function savePlannerProfileModal() {
+      const oldName = (currentSession && currentSession.login) || 'michal';
+      const newName = (document.getElementById('profNameInput').value || '').trim() || oldName;
+      const newPass = (document.getElementById('profPassInput').value || '').trim();
+
+      const admittedMap = readJson(ADMITTED_KEY, {});
+      const list = Array.isArray(admittedMap[activeVaultKey]) ? admittedMap[activeVaultKey].slice() : [];
+      let found = false;
+      const updated = list.map(function (item) {
+        if (item && String(item.login).toLowerCase() === String(oldName).toLowerCase()) {
+          found = true;
+          return { login: newName, avatarSrc: draftAvatarSrc };
+        }
+        return item;
+      });
+      if (!found) {
+        updated.unshift({ login: newName, avatarSrc: draftAvatarSrc });
+      }
+      admittedMap[activeVaultKey] = updated;
+      writeJson(ADMITTED_KEY, admittedMap);
+
+      if (newPass) {
+        const credsMap = readJson(CREDENTIALS_KEY, {});
+        const vCreds = credsMap[activeVaultKey] || {};
+        if (oldName !== newName && vCreds[oldName]) delete vCreds[oldName];
+        vCreds[newName] = newPass;
+        credsMap[activeVaultKey] = vCreds;
+        writeJson(CREDENTIALS_KEY, credsMap);
+      }
+
+      const sess = currentSession || {};
+      sess.vault = activeVaultKey;
+      sess.login = newName;
+      sess.avatarSrc = draftAvatarSrc;
+      sess.inVault = true;
+      currentSession = sess;
+      writeJson(SESSION_KEY, sess);
+
+      document.getElementById('planerUserCaption').textContent = newName;
+      document.getElementById('planerAvatarImg').src = draftAvatarSrc;
+      syncPeopleFromVault();
+      renderGrid();
+      closePlannerProfileModal();
     }
 
     function applyModeVisuals() {
@@ -1483,7 +1669,7 @@
       document.getElementById('modalTaskIcon').style.display = entry.iconImg ? 'block' : 'none';
       document.getElementById('modalTaskTitle').textContent = entry.name + ' (' + entry.start + '–' + entry.end + ')';
       document.getElementById('modalPermissionNote').textContent = editable
-        ? (entry.ownerType === 'admin' ? 'Możesz zmienić godzinę lub usunąć ten wpis.' : 'Możesz zmienić godzinę lub usunąć ten wpis.')
+        ? 'Możesz zmienić godzinę lub usunąć ten wpis.'
         : 'Tylko podgląd wyznaczonego terminu.';
 
       const startInp = document.getElementById('modalStart');
@@ -1740,6 +1926,11 @@
       renderTasksDock();
       renderBottomNav();
     });
+
+    ['click', 'keydown', 'mousemove', 'touchstart', 'scroll'].forEach(function (evName) {
+      window.addEventListener(evName, resetIdleTimer, { passive: true });
+    });
+    resetIdleTimer();
 
     syncPeopleFromVault();
     renderAll();
