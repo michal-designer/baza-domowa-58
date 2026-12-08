@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>WASTELAND — Wejście do Krypty</title>
+  <title>FAMILY SHELTER — Wejście do Krypty</title>
   <style>
     :root {
       --bg: #111c33;
@@ -17,9 +17,8 @@
       --muted: #c8d8f8;
       --gear-blue: #2f4d8a;
       --accent: #f5c418;
-      --accent-soft: rgba(245, 196, 24, 0.18);
       --accent-ink: #111c33;
-      --ok: #7dd3fc;
+      --tile-aspect: 6 / 5;
       --tile-shadow: 0 8px 18px rgba(6, 11, 22, 0.55);
       --font-display: 'Futura Condensed ExtraBold', 'Futura Condensed', Futura, 'Arial Narrow', Impact, sans-serif;
       --font-ui: 'Gill Sans', 'Trebuchet MS', system-ui, -apple-system, sans-serif;
@@ -36,104 +35,36 @@
     }
 
     .app-wrap {
-      max-width: 1120px;
+      max-width: 960px;
       margin: 0 auto;
     }
 
-    @keyframes wastelandSubtleDrift {
-      0%   { transform: scale(1.04) translate(-0.8%, 1%); }
-      50%  { transform: scale(1.04) translate(0.8%, -1%); }
-      100% { transform: scale(1.04) translate(-0.8%, 1%); }
-    }
-
-    .boot-shell {
-      position: relative;
+    .entry-shell {
       display: flex;
       flex-direction: column;
-      gap: 14px;
-      padding: 16px;
+      gap: 16px;
+      padding: 18px;
       background: var(--surface);
       border: 1.5px solid var(--border);
       border-radius: 16px;
       box-shadow: 0 14px 32px rgba(5, 10, 20, 0.65);
-      overflow: hidden;
     }
 
-    .boot-shell::before {
-      content: "";
-      position: absolute;
-      inset: -5%;
-      background: url('assets/komiksowe_pustkowie.png') center / cover no-repeat;
-      opacity: 0.15;
-      pointer-events: none;
-      z-index: 0;
-      animation: wastelandSubtleDrift 30s ease-in-out infinite;
-    }
-
-    .boot-shell > * {
-      position: relative;
-      z-index: 1;
-    }
-
-    .boot-hero-frame {
-      position: relative;
-      width: 100%;
-      height: 196px;
-      border-radius: 12px;
-      border: 1.5px solid var(--border-sub);
-      overflow: hidden;
-      background: var(--tile-bg);
-      box-shadow: var(--tile-shadow);
-    }
-
-    .boot-hero-img {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      object-position: 50% 55%;
-      display: block;
-      animation: wastelandSubtleDrift 24s ease-in-out infinite;
-    }
-
-    .tile-img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      object-position: 50% 45%;
-      display: block;
-    }
-
-    .boot-hero-vignette {
-      position: absolute;
-      inset: 0;
-      background:
-        linear-gradient(180deg, rgba(17, 28, 51, 0.78) 0%, rgba(17, 28, 51, 0.14) 50%, rgba(17, 28, 51, 0.90) 100%),
-        radial-gradient(circle at center, transparent 48%, rgba(17, 28, 51, 0.62) 100%);
-      pointer-events: none;
-    }
-
-    .boot-hero-top {
-      position: relative;
-      z-index: 2;
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 8px;
-      padding: 10px 12px;
-    }
-
-    .vault-brand-lockup {
+    .entry-header {
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 3px;
+      gap: 8px;
+      text-align: center;
+      padding: 14px;
+      border-radius: 12px;
+      background: var(--panel-bg);
+      border: 1.5px solid var(--border-sub);
     }
 
     .gear-emblem {
       position: relative;
-      height: 54px;
+      height: 108px;
       aspect-ratio: 220 / 120;
       display: flex;
       align-items: center;
@@ -147,243 +78,80 @@
       height: 100%;
       object-fit: contain;
       display: block;
-      filter: drop-shadow(0 3px 8px rgba(6, 11, 22, 0.65));
-    }
-
-    .gear-graphic--desktop { display: none; }
-    @media (min-width: 761px) {
-      .gear-graphic--mobile { display: none; }
-      .gear-graphic--desktop { display: block; }
     }
 
     .gear-number {
       position: relative;
       z-index: 2;
       font-family: var(--font-display);
-      font-size: 18px;
+      font-size: 32px;
       font-weight: 900;
       font-style: italic;
-      letter-spacing: 0.04em;
       color: var(--gear-blue);
       line-height: 1;
-      transform: translateY(1px);
     }
 
-    .boot-brand {
+    .entry-title {
       font-family: var(--font-display);
-      font-size: 16px;
+      font-size: 24px;
       font-weight: 900;
-      letter-spacing: 0.12em;
+      letter-spacing: 0.14em;
       text-transform: uppercase;
       color: var(--accent);
-      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.85);
-      white-space: nowrap;
-      line-height: 1.05;
     }
 
-    .boot-tag {
-      font-size: 10px;
-      font-weight: 700;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      padding: 3px 8px;
-      border-radius: 999px;
-      background: rgba(17, 28, 51, 0.85);
-      border: 1px solid var(--border-sub);
-      color: var(--ok);
-      white-space: nowrap;
-    }
-
-    .boot-hero-bottom {
-      position: absolute;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      z-index: 2;
-      padding: 10px 12px;
-      display: flex;
+    .quick-remembered-box {
+      display: none;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
-    }
-
-    .boot-status-text {
-      font-size: 11px;
-      color: var(--text);
-      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
-    }
-
-    .boot-progress {
-      width: 110px;
-      height: 5px;
-      border-radius: 999px;
-      background: rgba(17, 28, 51, 0.85);
-      border: 1px solid var(--border-sub);
-      overflow: hidden;
-      flex-shrink: 0;
-    }
-
-    .boot-progress-fill {
-      width: 72%;
-      height: 100%;
-      background: var(--accent);
-      border-radius: 999px;
-    }
-
-    .boot-actions {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: 12px;
-    }
-
-    .action-tile,
-    .deadend-tile {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: space-between;
-      text-align: center;
-      gap: 10px;
-      padding: 11px;
-      background: var(--tile-bg);
-      border: 1.5px solid var(--border);
+      padding: 12px 14px;
       border-radius: 12px;
-      color: var(--text);
-      font-family: var(--font-ui);
-      box-shadow: var(--tile-shadow);
-      height: 100%;
+      background: rgba(59, 95, 158, 0.35);
+      border: 1.5px solid var(--accent);
     }
 
-    .action-tile {
-      cursor: pointer;
-      transition: border-color 0.15s ease, transform 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
-    }
-
-    .action-tile:hover,
-    .action-tile.is-selected {
-      background: var(--tile-bg-hover);
-      border-color: var(--accent);
-      transform: translateY(-2px);
-      box-shadow: 0 12px 22px rgba(5, 10, 20, 0.68);
-    }
-
-    .action-tile.is-selected {
-      background: linear-gradient(180deg, rgba(245, 196, 24, 0.18) 0%, var(--tile-bg) 100%);
-    }
-
-    .deadend-tile {
-      background: #283c63;
-      border-style: dashed;
-      border-color: #466196;
-      opacity: 0.72;
-      box-shadow: 0 4px 10px rgba(6, 11, 22, 0.35);
-      cursor: default;
-    }
-
-    .deadend-tile .tile-img {
-      filter: grayscale(0.45) brightness(0.76) saturate(0.75);
-    }
-
-    .tile-header {
+    .quick-remembered-box.is-visible {
       display: flex;
-      flex-direction: column;
+    }
+
+    .quick-person {
+      display: flex;
       align-items: center;
-      gap: 4px;
-      width: 100%;
+      gap: 12px;
+      min-width: 0;
     }
 
-    .tile-title {
-      font-family: var(--font-display);
-      font-size: 14px;
-      font-weight: 900;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      color: var(--accent);
-      line-height: 1.1;
-    }
-
-    .tile-sub {
-      font-size: 9px;
-      font-weight: 700;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
-      color: var(--muted);
-      line-height: 1.25;
-      min-height: calc(9px * 1.25 * 2);
-    }
-
-    .tile-media {
-      width: 100%;
-      aspect-ratio: 16 / 10;
+    .quick-person img {
+      width: 58px;
+      height: 58px;
       border-radius: 10px;
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      overflow: hidden;
-      background: var(--bg);
+      border: 2px solid var(--accent);
+      object-fit: cover;
+      object-position: 50% 22%;
       flex-shrink: 0;
-    }
-
-    .flow-panel {
-      background: var(--panel-bg);
-      border: 1.5px solid var(--border-sub);
-      border-radius: 12px;
-      padding: 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      box-shadow: var(--tile-shadow);
-    }
-
-    .flow-head {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding-bottom: 8px;
-      border-bottom: 1px solid var(--border-sub);
-    }
-
-    .flow-title {
-      font-family: var(--font-display);
-      font-size: 16px;
-      font-weight: 900;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: var(--accent);
-    }
-
-    .flow-badge {
-      font-size: 10px;
-      font-weight: 700;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      padding: 3px 8px;
-      border-radius: 999px;
-      background: var(--accent-soft);
-      color: var(--accent);
     }
 
     .form-grid {
       display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 10px;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+      padding: 14px;
+      border-radius: 12px;
+      background: var(--panel-bg);
+      border: 1.5px solid var(--border-sub);
     }
-
-    .field-group { display: flex; flex-direction: column; gap: 5px; }
-    .field-group--full { grid-column: 1 / -1; }
 
     .field-label {
-      font-size: 10px;
-      font-weight: 700;
-      letter-spacing: 0.07em;
-      text-transform: uppercase;
+      display: block;
+      font-size: 11px;
       color: var(--muted);
+      margin-bottom: 4px;
     }
 
-    .field-input,
-    .field-select {
+    .field-input {
       width: 100%;
-      padding: 9px 10px;
+      padding: 9px 11px;
       border-radius: 8px;
       border: 1px solid var(--border-sub);
       background: var(--bg);
@@ -392,112 +160,28 @@
       font-size: 13px;
     }
 
-    .field-input:focus,
-    .field-select:focus {
-      outline: none;
-      border-color: var(--accent);
-    }
-
-    .vault-code-box {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 8px 12px;
-      border-radius: 8px;
-      background: var(--bg);
-      border: 1px dashed var(--accent);
-      font-size: 12px;
-    }
-
-    .vault-assigned {
-      font-family: var(--font-display);
-      font-size: 18px;
-      font-weight: 900;
-      letter-spacing: 0.1em;
-      color: var(--accent);
-    }
-
-    .photo-mini-btn {
-      padding: 7px 11px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: var(--tile-bg);
-      color: var(--text);
-      font-size: 11px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .photo-mini-btn:hover { border-color: var(--accent); }
-
-    .avatar-picker-stack {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-      padding: 10px;
-      border-radius: 10px;
-      background: rgba(17, 28, 51, 0.5);
-      border: 1px solid var(--border-sub);
-    }
-
-    .tier-label {
-      font-size: 10px;
-      font-weight: 700;
-      letter-spacing: 0.07em;
-      text-transform: uppercase;
-      color: var(--accent);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    .avatar-grid-rows {
+    .avatar-grid {
       display: grid;
       grid-template-columns: repeat(8, minmax(0, 1fr));
       gap: 6px;
     }
 
-    .avatar-tile,
-    .selected-avatar-card {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 3px;
-      padding: 4px;
-      border-radius: 8px;
-      border: 1.5px solid var(--border-sub);
-      background: var(--bg);
-      color: var(--muted);
-      font-family: var(--font-ui);
-      font-size: 9px;
-      font-weight: 700;
-    }
-
-    .avatar-tile--premium {
-      border-color: rgba(245, 196, 24, 0.65);
-      background: linear-gradient(180deg, rgba(245, 196, 24, 0.12) 0%, var(--bg) 100%);
-    }
-
-    .avatar-tile { cursor: pointer; }
-
-    .avatar-tile:hover,
-    .avatar-tile.is-active {
-      border-color: var(--accent);
-      color: var(--accent);
-    }
-
-    .avatar-tile.is-active { background: var(--accent-soft); }
-
-    .avatar-thumb-wrap {
-      width: 100%;
+    .avatar-tile {
+      padding: 0;
       aspect-ratio: 1 / 1;
-      border-radius: 6px;
+      border-radius: 8px;
+      border: 2px solid var(--border-sub);
       overflow: hidden;
-      background: #e7e1d3;
+      background: var(--bg);
+      cursor: pointer;
     }
 
-    .avatar-thumb-img {
+    .avatar-tile.is-selected {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px var(--accent);
+    }
+
+    .avatar-tile img {
       width: 100%;
       height: 100%;
       object-fit: cover;
@@ -505,94 +189,55 @@
       display: block;
     }
 
-    .full-upload-btn {
-      width: 100%;
+    .action-tile {
       display: flex;
+      flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 8px 12px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: var(--tile-bg);
-      color: var(--text);
-      font-size: 11px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .full-upload-btn:hover {
-      border-color: var(--accent);
-      color: var(--accent);
-    }
-
-    .selected-avatar-axis {
-      display: flex;
-      justify-content: center;
-      width: 100%;
-    }
-
-    .selected-avatar-card {
-      width: 84px;
-      border-color: var(--accent);
-      color: var(--accent);
-      background: var(--accent-soft);
-    }
-
-    .selected-avatar-label {
-      width: 100%;
-      text-align: center;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .remember-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 8px;
-      font-size: 11px;
-      color: var(--muted);
-    }
-
-    .remember-check {
-      display: inline-flex;
-      align-items: center;
       gap: 6px;
+      max-width: 280px;
+      width: 100%;
+      margin: 0 auto;
+      aspect-ratio: var(--tile-aspect);
+      padding: 12px;
+      border-radius: 12px;
+      border: 2px solid var(--accent);
+      background: var(--tile-bg);
+      color: var(--accent);
+      font-family: var(--font-display);
+      font-size: 18px;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
       cursor: pointer;
-      color: var(--text);
+      box-shadow: var(--tile-shadow);
     }
 
-    .submit-btn {
-      padding: 10px 14px;
+    .action-tile:hover {
+      background: var(--tile-bg-hover);
+      transform: translateY(-2px);
+    }
+
+    .quick-enter-btn {
+      padding: 9px 16px;
       border-radius: 10px;
-      border: 1px solid var(--accent);
+      border: 1.5px solid var(--accent);
       background: var(--accent);
       color: var(--accent-ink);
       font-family: var(--font-display);
       font-size: 14px;
       font-weight: 900;
-      letter-spacing: 0.08em;
+      letter-spacing: 0.06em;
       text-transform: uppercase;
       cursor: pointer;
+      white-space: nowrap;
     }
 
-    .flow-feedback {
-      padding: 9px 12px;
-      border-radius: 8px;
-      background: rgba(125, 211, 252, 0.12);
-      border: 1px solid rgba(125, 211, 252, 0.35);
-      color: var(--text);
-      font-size: 11px;
-      line-height: 1.4;
-      text-align: left;
-    }
-
-    .flow-feedback.is-waiting {
-      background: rgba(245, 196, 24, 0.14);
-      border-color: rgba(245, 196, 24, 0.5);
-      color: var(--accent);
+    .status-note {
+      font-size: 12px;
+      color: var(--muted);
+      text-align: center;
+      min-height: 16px;
     }
 
     .app-credit {
@@ -603,204 +248,56 @@
       color: rgba(200, 216, 248, 0.52);
     }
 
-    @media (max-width: 760px) and (orientation: portrait) {
-      body { padding: 10px; }
-      .boot-shell { padding: 12px; gap: 10px; }
-      .boot-hero-frame { height: 156px; }
-      .gear-emblem { height: 44px; }
-      .gear-number { font-size: 14px; }
-      .boot-brand { font-size: 13px; }
-      .boot-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-      .action-tile, .deadend-tile { padding: 9px; gap: 8px; }
-      .tile-title { font-size: 13px; }
-      .tile-sub { font-size: 9px; }
-      .form-grid { grid-template-columns: 1fr; }
-      .avatar-grid-rows { grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 4px; }
-      .flow-feedback { text-align: center; }
+    @media (max-width: 600px) {
+      .avatar-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      .quick-remembered-box.is-visible { flex-direction: column; align-items: stretch; }
     }
   </style>
 </head>
 <body>
   <main class="app-wrap">
-    <section class="boot-shell" aria-label="Ekran startowy WASTELAND">
-      <div class="boot-hero-frame">
-        <img
-          class="boot-hero-img"
-          src="assets/komiksowe_pustkowie.png"
-          alt="Komiksowe pustkowie WASTELAND"
-          onerror="this.src='assets/panorama.jpg'"
-        />
-        <div class="boot-hero-vignette"></div>
-
-        <div class="boot-hero-top">
-          <div class="vault-brand-lockup">
-            <div class="gear-emblem" aria-label="Numer Krypty">
-              <img
-                class="gear-graphic gear-graphic--mobile"
-                src="assets/logo_vault_tec_5.svg"
-                alt=""
-                aria-hidden="true"
-                onerror="this.style.display='none'"
-              />
-              <img
-                class="gear-graphic gear-graphic--desktop"
-                src="assets/logo_vault_tec_3.svg"
-                alt=""
-                aria-hidden="true"
-                onerror="this.style.display='none'"
-              />
-              <span id="heroVaultNumber" class="gear-number">061</span>
-            </div>
-            <span class="boot-brand">WASTELAND</span>
-          </div>
-          <span class="boot-tag">WASTELAND / START</span>
+    <section class="entry-shell" aria-label="Ekran wejścia do Krypty">
+      <header class="entry-header">
+        <div class="gear-emblem">
+          <img class="gear-graphic" src="assets/logo_vault_tec_3.svg" alt="" aria-hidden="true" onerror="this.style.display='none'" />
+          <span id="entryVaultNumber" class="gear-number">058</span>
         </div>
+        <div class="entry-title">WEJŚCIE DO KRYPTY</div>
+      </header>
 
-        <div class="boot-hero-bottom">
-          <span id="bootMsg" class="boot-status-text">Skanowanie sektora WASTELAND... wybierz kierunek.</span>
-          <div class="boot-progress" aria-hidden="true">
-            <div class="boot-progress-fill"></div>
+      <div id="quickRememberedBox" class="quick-remembered-box">
+        <div class="quick-person">
+          <img id="quickAvatarImg" src="assets/avatar_1.jpg" alt="" onerror="this.style.display='none'" />
+          <div>
+            <div style="font-size:11px;color:var(--muted);">Zapamiętany mieszkaniec</div>
+            <div id="quickPersonLabel" style="font-family:var(--font-display);font-size:16px;color:var(--accent);">michal — Krypta 058</div>
           </div>
+        </div>
+        <button type="button" class="quick-enter-btn" onclick="enterQuickRemembered()">Wchodzę</button>
+      </div>
+
+      <div class="form-grid">
+        <div>
+          <label class="field-label" for="vaultInput">Numer Krypty</label>
+          <input id="vaultInput" class="field-input" type="text" value="058" oninput="onVaultOrNameChange()" />
+        </div>
+        <div>
+          <label class="field-label" for="loginInput">Imię / login mieszkańca</label>
+          <input id="loginInput" class="field-input" type="text" value="michal" oninput="onVaultOrNameChange()" />
+        </div>
+        <div>
+          <label class="field-label" for="passInput">Hasło (wymagane przy nowym logowaniu)</label>
+          <input id="passInput" class="field-input" type="password" placeholder="Hasło" />
         </div>
       </div>
 
-      <datalist id="knownLoginsList"></datalist>
-
-      <div class="boot-actions">
-        <button type="button" class="action-tile is-selected" data-mode="build" onclick="selectFlow('build', this)">
-          <div class="tile-header">
-            <span class="tile-title">ZBUDUJ NOWĄ KRYPTĘ</span>
-            <span class="tile-sub">ZBUDUJ KRYPTĘ DLA CZŁONKÓW RODZINY</span>
-          </div>
-          <div class="tile-media">
-            <img class="tile-img" src="assets/budowa.jpg" alt="Budowa nowej Krypty" />
-          </div>
-        </button>
-
-        <button type="button" class="action-tile" data-mode="call" onclick="selectFlow('call', this)">
-          <div class="tile-header">
-            <span class="tile-title">ZADZWOŃ BY WEJŚĆ</span>
-            <span class="tile-sub">ZADZWOŃ, BY DOŁĄCZYĆ JAKO CZŁONEK TEJ KRYPTY</span>
-          </div>
-          <div class="tile-media">
-            <img class="tile-img" src="assets/domofon.jpg" alt="Domofon wejścia do Krypty" />
-          </div>
-        </button>
-
-        <button type="button" class="action-tile" data-mode="enter" onclick="selectFlow('enter', this)">
-          <div class="tile-header">
-            <span class="tile-title">WEJDŹ DO KRYPTY</span>
-            <span class="tile-sub">WCHODZISZ DO ISTNIEJĄCEJ KRYPTY</span>
-          </div>
-          <div class="tile-media">
-            <img class="tile-img" src="assets/wchodze.jpg" alt="Wejście do istniejącej Krypty" />
-          </div>
-        </button>
-
-        <div class="deadend-tile" aria-hidden="true">
-          <div class="tile-header">
-            <span class="tile-title">ŚLEPA ULICZKA</span>
-            <span class="tile-sub">BRAK DALSZEGO PRZEJŚCIA</span>
-          </div>
-          <div class="tile-media">
-            <img class="tile-img" src="assets/slepa_uliczka.jpeg" alt="" />
-          </div>
-        </div>
+      <div>
+        <span class="field-label">Avatar mieszkańca</span>
+        <div id="avatarGrid" class="avatar-grid"></div>
       </div>
 
-      <div id="flowPanel" class="flow-panel">
-        <div class="flow-head">
-          <span id="flowTitle" class="flow-title">PRZYDZIAŁ NOWEJ KRYPTY</span>
-          <span id="flowBadge" class="flow-badge">TRYB: BUDOWA</span>
-        </div>
-
-        <form id="formBuild" class="form-grid" onsubmit="handleBuildSubmit(event)">
-          <div class="field-group field-group--full">
-            <span class="field-label">Przydział kolejnego numeru Krypty</span>
-            <div class="vault-code-box">
-              <span>Kolejny nadany numer Krypty: <strong id="assignedVaultCode" class="vault-assigned">061</strong></span>
-              <button type="button" class="photo-mini-btn" onclick="nextAssignedVault()">Następny numer</button>
-            </div>
-          </div>
-
-          <div class="field-group">
-            <label class="field-label" for="buildName">Imię (login administratora)</label>
-            <input id="buildName" class="field-input" type="text" list="knownLoginsList" placeholder="Wpisz pierwszą literę..." oninput="syncAvatarCaption()" required />
-          </div>
-
-          <div class="field-group">
-            <label class="field-label" for="buildPass">Hasło</label>
-            <input id="buildPass" class="field-input" type="password" placeholder="Ustaw hasło Krypty" required />
-          </div>
-
-          <div class="field-group field-group--full">
-            <div id="buildAvatarBox" class="avatar-picker-stack"></div>
-          </div>
-
-          <div class="field-group field-group--full remember-row">
-            <label class="remember-check">
-              <input id="buildRemember" type="checkbox" checked />
-              <span>Zapamiętaj to urządzenie dla szybkiego wejścia</span>
-            </label>
-            <button type="submit" class="submit-btn">Zbuduj i wejdź</button>
-          </div>
-        </form>
-
-        <form id="formCall" class="form-grid" style="display: none;" onsubmit="handleCallSubmit(event)">
-          <div class="field-group">
-            <label class="field-label" for="callVault">Wybierz istniejącą Kryptę, do której dzwonisz</label>
-            <select id="callVault" class="field-select" onchange="syncHeroVault(this.value)"></select>
-          </div>
-
-          <div class="field-group">
-            <label class="field-label" for="callName">Podaj imię</label>
-            <input id="callName" class="field-input" type="text" list="knownLoginsList" placeholder="Wpisz pierwszą literę..." oninput="syncAvatarCaption()" required />
-          </div>
-
-          <div class="field-group">
-            <label class="field-label" for="callPass">Hasło</label>
-            <input id="callPass" class="field-input" type="password" placeholder="Hasło dostępu" required />
-          </div>
-
-          <div class="field-group field-group--full">
-            <div id="callAvatarBox" class="avatar-picker-stack"></div>
-          </div>
-
-          <div class="field-group field-group--full remember-row">
-            <span>Po zadzwonieniu alarm uruchomi się po wejściu osoby w Krypcie.</span>
-            <button type="submit" class="submit-btn">Zadzwoń do Krypty</button>
-          </div>
-        </form>
-
-        <form id="formEnter" class="form-grid" style="display: none;" onsubmit="handleEnterSubmit(event)">
-          <div class="field-group">
-            <label class="field-label" for="enterVault">Wybierz istniejący numer Krypty</label>
-            <select id="enterVault" class="field-select" onchange="syncHeroVault(this.value)" required></select>
-          </div>
-
-          <div class="field-group">
-            <label class="field-label" for="enterLogin">Login (imię)</label>
-            <input id="enterLogin" class="field-input" type="text" list="knownLoginsList" placeholder="Wpisz pierwszą literę..." oninput="prefillFromKnownLogin(this.value)" required />
-          </div>
-
-          <div class="field-group field-group--full">
-            <label class="field-label" for="enterPass">Hasło</label>
-            <input id="enterPass" class="field-input" type="password" placeholder="Twoje hasło" required />
-          </div>
-
-          <div class="field-group field-group--full remember-row">
-            <label class="remember-check">
-              <input id="enterRemember" type="checkbox" checked />
-              <span>Zapamiętaj to urządzenie — przy kolejnym otwarciu wejdź od razu do Krypty</span>
-            </label>
-            <button type="submit" class="submit-btn">Wejdź do Krypty</button>
-          </div>
-        </form>
-
-        <div id="flowFeedback" class="flow-feedback">
-          Wybierz tryb powyżej lub uzupełnij formularz. Po wejściu otworzy się wnętrze Krypty (krypta.html).
-        </div>
-      </div>
+      <button type="button" class="action-tile" onclick="enterVaultWithForm()">Wchodzę do Krypty</button>
+      <div id="entryStatusNote" class="status-note"></div>
     </section>
 
     <footer class="app-credit">aplikację wykonał DESIGNER PROJEKTOWANIE i WYKONAWSTWO</footer>
@@ -808,437 +305,185 @@
 
   <script>
     const SESSION_KEY = 'fs_vault_session_v1';
-    const DEVICE_KEY = 'fs_remembered_device_v1';
-    const KNOWN_LOGINS_KEY = 'fs_known_logins_v1';
-    const NEXT_VAULT_KEY = 'fs_next_vault_number_v1';
-    const EXISTING_VAULTS_KEY = 'fs_existing_vaults_v1';
     const PRESENCE_KEY = 'fs_vault_presence_v1';
-    const BELLS_KEY = 'fs_vault_bells_v1';
+    const ADMITTED_KEY = 'fs_admitted_residents_v1';
+    const CREDENTIALS_KEY = 'fs_vault_credentials_v1';
 
-    const AVATARS_16 = Array.from({ length: 16 }, function (_, idx) {
-      const n = idx + 1;
-      const pad = String(n).padStart(2, '0');
-      const isPremium = n >= 13;
-      return {
-        id: 'AV-' + pad,
-        label: isPremium ? ('★ ' + pad) : ('AV ' + pad),
-        src: 'assets/avatar_' + n + '.jpg',
-        premium: isPremium
-      };
-    });
-
-    let selectedAvatar = { ...AVATARS_16[0], isCustom: false };
-    let currentMode = 'build';
-
-    function formatVaultNumber(num) {
-      return String(num).padStart(3, '0');
-    }
+    let selectedAvatar = 'assets/avatar_1.jpg';
 
     function readJson(key, fallback) {
       try {
         const raw = localStorage.getItem(key);
         return raw ? JSON.parse(raw) : fallback;
-      } catch (e) {
-        return fallback;
-      }
+      } catch (e) { return fallback; }
     }
 
     function writeJson(key, value) {
-      try {
-        localStorage.setItem(key, JSON.stringify(value));
-      } catch (e) {}
+      try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) {}
     }
 
-    function getExistingVaults() {
-      const list = readJson(EXISTING_VAULTS_KEY, ['061']);
-      const set = new Set(Array.isArray(list) ? list.map(String) : ['061']);
-      const currentAssigned = formatVaultNumber(getCurrentAssignedVaultNumber());
-      set.add(currentAssigned);
-      return Array.from(set).sort();
-    }
-
-    function registerExistingVault(vaultCode, adminLogin) {
-      const v = String(vaultCode || '061').padStart(3, '0');
-      const existing = getExistingVaults();
-      if (!existing.includes(v)) {
-        existing.push(v);
-        existing.sort();
-        writeJson(EXISTING_VAULTS_KEY, existing);
-      }
-      renderExistingVaultSelects(v);
-      return v;
-    }
-
-    function renderExistingVaultSelects(preferredValue) {
-      const vaults = getExistingVaults();
-      const target = preferredValue && vaults.includes(String(preferredValue))
-        ? String(preferredValue)
-        : vaults[vaults.length - 1] || '061';
-
-      const optionsHtml = vaults.map(function (v) {
-        return '<option value="' + v + '"' + (v === target ? ' selected' : '') + '>Krypta ' + v + '</option>';
-      }).join('');
-
-      document.getElementById('enterVault').innerHTML = optionsHtml;
-      document.getElementById('callVault').innerHTML = optionsHtml;
-    }
-
-    function syncHeroVault(val) {
-      const clean = (val || '').trim() || formatVaultNumber(getCurrentAssignedVaultNumber());
-      document.getElementById('heroVaultNumber').textContent = clean;
-    }
-
-    function getCurrentAssignedVaultNumber() {
-      const raw = localStorage.getItem(NEXT_VAULT_KEY);
-      const parsed = raw ? parseInt(raw, 10) : 61;
-      return Number.isFinite(parsed) && parsed >= 1 ? parsed : 61;
-    }
-
-    function setAssignedVaultNumber(num) {
-      try { localStorage.setItem(NEXT_VAULT_KEY, String(num)); } catch (e) {}
-      const formatted = formatVaultNumber(num);
-      document.getElementById('assignedVaultCode').textContent = formatted;
-      registerExistingVault(formatted);
-      if (currentMode === 'build') {
-        syncHeroVault(formatted);
-      }
-    }
-
-    function nextAssignedVault() {
-      setAssignedVaultNumber(getCurrentAssignedVaultNumber() + 1);
-    }
-
-    function loadKnownLogins() {
-      const raw = readJson(KNOWN_LOGINS_KEY, []);
-      return Array.isArray(raw) ? raw : [];
-    }
-
-    function saveKnownLogin(entry) {
-      const list = loadKnownLogins().filter(function (item) {
-        return item.login.toLowerCase() !== entry.login.toLowerCase();
+    function renderAvatarGrid() {
+      const grid = document.getElementById('avatarGrid');
+      const items = Array.from({ length: 16 }, function (_, i) {
+        return 'assets/avatar_' + (i + 1) + '.jpg';
       });
-      list.unshift(entry);
-      writeJson(KNOWN_LOGINS_KEY, list.slice(0, 24));
-      renderKnownLoginsDatalist();
-    }
-
-    function renderKnownLoginsDatalist() {
-      const dl = document.getElementById('knownLoginsList');
-      dl.innerHTML = loadKnownLogins().map(function (item) {
-        return '<option value="' + item.login + '"></option>';
+      grid.innerHTML = items.map(function (src) {
+        const sel = src === selectedAvatar ? 'is-selected' : '';
+        return (
+          '<button type="button" class="avatar-tile ' + sel + '" onclick="selectAvatar(\'' + src + '\')">' +
+            '<img src="' + src + '" alt="" onerror="this.style.display=\'none\'" />' +
+          '</button>'
+        );
       }).join('');
     }
 
-    function enqueueBellCall(payload) {
-      const list = readJson(BELLS_KEY, []);
-      const filtered = list.filter(function (b) {
-        return !(String(b.vault) === String(payload.vault) && (b.login || '').toLowerCase() === (payload.login || '').toLowerCase());
-      });
-      filtered.push({
-        id: 'bell_' + Date.now(),
-        vault: String(payload.vault),
-        login: payload.login,
-        avatarSrc: payload.avatarSrc || 'assets/avatar_1.jpg',
-        status: 'pending',
-        createdAt: Date.now()
-      });
-      writeJson(BELLS_KEY, filtered);
+    function selectAvatar(src) {
+      selectedAvatar = src;
+      renderAvatarGrid();
     }
 
-    function getActiveTypedName() {
-      if (currentMode === 'build') return document.getElementById('buildName').value.trim();
-      if (currentMode === 'call') return document.getElementById('callName').value.trim();
-      return document.getElementById('enterLogin').value.trim();
-    }
-
-    function getAvatarCaptionText() {
-      const typed = getActiveTypedName();
-      return typed ? typed : 'AVATAR';
-    }
-
-    function syncAvatarCaption() {
-      const text = getAvatarCaptionText();
-      document.querySelectorAll('.selected-avatar-label').forEach(function (el) {
-        el.textContent = text;
-      });
-    }
-
-    function prefillFromKnownLogin(val) {
-      syncAvatarCaption();
-      const found = loadKnownLogins().find(function (item) {
-        return item.login.toLowerCase() === val.trim().toLowerCase();
-      });
-      if (found) {
-        if (found.vault) {
-          const v = registerExistingVault(found.vault);
-          document.getElementById('enterVault').value = v;
-          syncHeroVault(v);
-        }
-        if (found.avatarSrc) {
-          selectedAvatar = {
-            id: found.avatarId || 'SAVED',
-            label: found.avatar || 'AVATAR',
-            src: found.avatarSrc,
-            isCustom: Boolean(found.isCustom),
-            premium: Boolean(found.premium)
-          };
-          renderAllAvatarPickers();
-        }
+    function findRememberedPerson(vKey, loginVal) {
+      const admittedMap = readJson(ADMITTED_KEY, {});
+      const list = Array.isArray(admittedMap[vKey]) ? admittedMap[vKey] : [];
+      if (!list.length) return null;
+      if (loginVal) {
+        const match = list.find(function (p) {
+          return p && p.login && String(p.login).toLowerCase() === String(loginVal).toLowerCase();
+        });
+        if (match) return match;
       }
+      return list[0];
     }
 
-    function buildAvatarPickerHTML() {
-      const standardAvs = AVATARS_16.filter(function (a) { return !a.premium; });
-      const premiumAvs = AVATARS_16.filter(function (a) { return a.premium; });
+    function refreshEntryUi() {
+      const vKey = (document.getElementById('vaultInput').value || '058').trim() || '058';
+      const loginVal = (document.getElementById('loginInput').value || '').trim();
+      document.getElementById('entryVaultNumber').textContent = vKey;
 
-      const renderTile = function (av) {
-        const active = !selectedAvatar.isCustom && selectedAvatar.id === av.id;
-        return `
-          <button
-            type="button"
-            class="avatar-tile ${av.premium ? 'avatar-tile--premium' : ''} ${active ? 'is-active' : ''}"
-            onclick="selectPresetAvatar('${av.id}')"
-            title="${av.label}"
-          >
-            <span class="avatar-thumb-wrap">
-              <img class="avatar-thumb-img" src="${av.src}" alt="${av.label}" />
-            </span>
-          </button>
-        `;
-      };
+      const sess = readJson(SESSION_KEY, null);
+      const remembered = findRememberedPerson(vKey, loginVal || (sess && sess.login) || '');
+      const box = document.getElementById('quickRememberedBox');
+      const note = document.getElementById('entryStatusNote');
 
-      const caption = getAvatarCaptionText();
-
-      return `
-        <div class="tier-label">
-          <span>BAZA MIESZKAŃCÓW KRYPTY</span>
-          <span>STANDARD</span>
-        </div>
-        <div class="avatar-grid-rows">${standardAvs.map(renderTile).join('')}</div>
-        <div class="tier-label">
-          <span>ARCHIWUM INSTYTUTU • WYDZIAŁ SPECJALNY</span>
-          <span>★ PREMIUM</span>
-        </div>
-        <div class="avatar-grid-rows">${premiumAvs.map(renderTile).join('')}</div>
-        <label class="full-upload-btn">
-          Wgraj własne zdjęcie / GIF
-          <input type="file" accept="image/*" style="display:none;" onchange="handleCustomPhoto(this)" />
-        </label>
-        <div class="selected-avatar-axis">
-          <div class="selected-avatar-card">
-            <span class="avatar-thumb-wrap">
-              <img class="avatar-thumb-img" src="${selectedAvatar.src}" alt="${caption}" />
-            </span>
-            <span class="selected-avatar-label">${caption}</span>
-          </div>
-        </div>
-      `;
-    }
-
-    function renderAllAvatarPickers() {
-      document.getElementById('buildAvatarBox').innerHTML = buildAvatarPickerHTML();
-      document.getElementById('callAvatarBox').innerHTML = buildAvatarPickerHTML();
-    }
-
-    function selectPresetAvatar(id) {
-      const found = AVATARS_16.find(function (a) { return a.id === id; });
-      if (!found) return;
-      selectedAvatar = { ...found, isCustom: false };
-      renderAllAvatarPickers();
-    }
-
-    function handleCustomPhoto(input) {
-      if (!input.files || !input.files[0]) return;
-      const reader = new FileReader();
-      reader.onload = function (e) {
-        selectedAvatar = {
-          id: 'CUSTOM',
-          label: getActiveTypedName() || 'AVATAR',
-          src: e.target.result,
-          isCustom: true,
-          premium: true
-        };
-        renderAllAvatarPickers();
-      };
-      reader.readAsDataURL(input.files[0]);
-    }
-
-    function selectFlow(mode, tileEl) {
-      currentMode = mode;
-      document.querySelectorAll('.action-tile').forEach(function (el) {
-        el.classList.remove('is-selected');
-      });
-      if (tileEl) tileEl.classList.add('is-selected');
-
-      document.getElementById('formBuild').style.display = mode === 'build' ? 'grid' : 'none';
-      document.getElementById('formCall').style.display = mode === 'call' ? 'grid' : 'none';
-      document.getElementById('formEnter').style.display = mode === 'enter' ? 'grid' : 'none';
-
-      renderExistingVaultSelects();
-
-      const titleEl = document.getElementById('flowTitle');
-      const badgeEl = document.getElementById('flowBadge');
-      const msgEl = document.getElementById('bootMsg');
-      const fbEl = document.getElementById('flowFeedback');
-      fbEl.classList.remove('is-waiting');
-
-      if (mode === 'build') {
-        titleEl.textContent = 'PRZYDZIAŁ NOWEJ KRYPTY';
-        badgeEl.textContent = 'TRYB: BUDOWA';
-        syncHeroVault(formatVaultNumber(getCurrentAssignedVaultNumber()));
-        msgEl.textContent = 'Przydzielanie kolejnego numeru Krypty oraz rejestracja administratora.';
-        fbEl.textContent = 'Wybierz avatar, podaj imię i hasło.';
-      } else if (mode === 'call') {
-        titleEl.textContent = 'DOMOFON — WYWOŁANIE KRYPTY';
-        badgeEl.textContent = 'TRYB: DZWONIENIE';
-        const callVal = document.getElementById('callVault').value;
-        syncHeroVault(callVal);
-        msgEl.textContent = 'Wybierz istniejącą Kryptę, podaj imię i hasło, aby zadzwonić.';
-        fbEl.textContent = 'Po zadzwonieniu alarm uruchomi się po wejściu osoby w Krypcie.';
+      if (remembered) {
+        box.classList.add('is-visible');
+        document.getElementById('quickAvatarImg').src = remembered.avatarSrc || selectedAvatar;
+        document.getElementById('quickPersonLabel').textContent = remembered.login + ' — Krypta ' + vKey;
+        if (!loginVal) {
+          document.getElementById('loginInput').value = remembered.login;
+        }
+        if (remembered.avatarSrc) {
+          selectedAvatar = remembered.avatarSrc;
+          renderAvatarGrid();
+        }
       } else {
-        titleEl.textContent = 'WEJŚCIE DO KRYPTY';
-        badgeEl.textContent = 'TRYB: WEJŚCIE';
-        msgEl.textContent = 'Wybierz numer istniejącej Krypty i podaj login.';
-        const saved = getSavedDevice();
-        if (saved) {
-          document.getElementById('enterLogin').value = saved.login || '';
-          const v = registerExistingVault(saved.vault || '061');
-          document.getElementById('enterVault').value = v;
-          syncHeroVault(v);
-          fbEl.textContent = 'Ostatnie konto na urządzeniu: "' + saved.login + '" (Krypta ' + v + ').';
-        } else {
-          const curV = document.getElementById('enterVault').value || '061';
-          syncHeroVault(curV);
-          fbEl.textContent = 'Wybierz istniejący numer Krypty, podaj login (imię) i hasło.';
-        }
+        box.classList.remove('is-visible');
       }
-      syncAvatarCaption();
+
+      if (sess && sess.exitReason === 'idle_10m') {
+        note.textContent = 'Wylogowano po 10 minutach bezczynności. Możesz wejść ponownie jednym kliknięciem.';
+      } else {
+        note.textContent = '';
+      }
     }
 
-    function getSavedDevice() {
-      return readJson(DEVICE_KEY, null);
+    function onVaultOrNameChange() {
+      refreshEntryUi();
     }
 
-    function saveDevice(payload) {
-      writeJson(DEVICE_KEY, payload);
-    }
-
-    function registerVaultArrival(sessionPayload) {
-      const map = readJson(PRESENCE_KEY, {});
-      const vKey = String(sessionPayload.vault || '061');
-      const list = Array.isArray(map[vKey]) ? map[vKey] : [];
-      const filtered = list.filter(function (p) {
-        return (p.login || '').toLowerCase() !== (sessionPayload.login || '').toLowerCase();
+    function completeVaultEntry(vKey, loginName, avatarSrc, isCreator) {
+      const admittedMap = readJson(ADMITTED_KEY, {});
+      const list = Array.isArray(admittedMap[vKey]) ? admittedMap[vKey].slice() : [];
+      const idx = list.findIndex(function (p) {
+        return p && p.login && String(p.login).toLowerCase() === String(loginName).toLowerCase();
       });
-      filtered.unshift({
-        login: sessionPayload.login,
-        role: sessionPayload.role || 'member',
-        avatarSrc: sessionPayload.avatarSrc || 'assets/avatar_1.jpg',
-        activeInVault: true,
-        enteredAt: Date.now()
-      });
-      map[vKey] = filtered.slice(0, 16);
-      writeJson(PRESENCE_KEY, map);
-    }
+      if (idx >= 0) {
+        list[idx] = { login: loginName, avatarSrc: avatarSrc || list[idx].avatarSrc };
+      } else {
+        list.push({ login: loginName, avatarSrc: avatarSrc });
+      }
+      admittedMap[vKey] = list;
+      writeJson(ADMITTED_KEY, admittedMap);
 
-    function goToVault(sessionPayload) {
-      registerExistingVault(sessionPayload.vault);
-      registerVaultArrival(sessionPayload);
-      writeJson(SESSION_KEY, sessionPayload);
+      const presenceMap = readJson(PRESENCE_KEY, {});
+      const pList = Array.isArray(presenceMap[vKey]) ? presenceMap[vKey].slice() : [];
+      const filtered = pList.filter(function (p) {
+        return p && p.login && String(p.login).toLowerCase() !== String(loginName).toLowerCase();
+      });
+      filtered.push({ login: loginName, avatarSrc: avatarSrc, lastSeen: Date.now() });
+      presenceMap[vKey] = filtered;
+      writeJson(PRESENCE_KEY, presenceMap);
+
+      writeJson(SESSION_KEY, {
+        vault: vKey,
+        login: loginName,
+        avatarSrc: avatarSrc,
+        isCreator: Boolean(isCreator),
+        role: isCreator ? 'admin' : 'member',
+        inVault: true,
+        exitReason: null
+      });
+
       window.location.href = 'krypta.html';
     }
 
-    function handleBuildSubmit(event) {
-      event.preventDefault();
-      const currentNum = getCurrentAssignedVaultNumber();
-      const vault = formatVaultNumber(currentNum);
-      const login = document.getElementById('buildName').value.trim();
-      const remember = document.getElementById('buildRemember').checked;
-      const record = {
-        login: login,
-        vault: vault,
-        role: 'admin',
-        avatarId: selectedAvatar.id,
-        avatar: selectedAvatar.label,
-        avatarSrc: selectedAvatar.src,
-        isCustom: selectedAvatar.isCustom,
-        premium: selectedAvatar.premium
-      };
-
-      setAssignedVaultNumber(currentNum + 1);
-      saveKnownLogin(record);
-      if (remember) saveDevice(record);
-      goToVault({ ...record, remembered: remember });
-    }
-
-    function handleCallSubmit(event) {
-      event.preventDefault();
-      const vault = document.getElementById('callVault').value;
-      const name = document.getElementById('callName').value.trim();
-      const record = {
-        login: name,
-        vault: vault,
-        role: 'member',
-        avatarId: selectedAvatar.id,
-        avatar: selectedAvatar.label,
-        avatarSrc: selectedAvatar.src,
-        isCustom: selectedAvatar.isCustom,
-        premium: selectedAvatar.premium
-      };
-      saveKnownLogin(record);
-      enqueueBellCall(record);
-
-      const fbEl = document.getElementById('flowFeedback');
-      fbEl.classList.add('is-waiting');
-      fbEl.textContent = 'Zadzwoniono do Krypty ' + vault + ' jako "' + name + '". Alarm pojawi się po wejściu do Krypty ' + vault + '.';
-      document.getElementById('bootMsg').textContent = 'Wezwanie zapisane dla Krypty ' + vault + ' — czeka na reakcję w Krypcie.';
-    }
-
-    function handleEnterSubmit(event) {
-      event.preventDefault();
-      const vault = document.getElementById('enterVault').value || '061';
-      const login = document.getElementById('enterLogin').value.trim();
-      const remember = document.getElementById('enterRemember').checked;
-      const known = loadKnownLogins().find(function (item) {
-        return item.login.toLowerCase() === login.toLowerCase();
-      });
-      const record = {
-        login: login,
-        vault: vault,
-        role: (known && known.role) || 'member',
-        avatarId: (known && known.avatarId) || selectedAvatar.id,
-        avatar: (known && known.avatar) || selectedAvatar.label,
-        avatarSrc: (known && known.avatarSrc) || selectedAvatar.src,
-        isCustom: Boolean(known && known.isCustom),
-        premium: Boolean(known && known.premium)
-      };
-
-      saveKnownLogin(record);
-      if (remember) saveDevice(record);
-      goToVault({ ...record, remembered: remember });
-    }
-
-    setAssignedVaultNumber(getCurrentAssignedVaultNumber());
-    renderExistingVaultSelects();
-    renderKnownLoginsDatalist();
-    renderAllAvatarPickers();
-
-    (function initStartScreen() {
-      const urlParams = new URLSearchParams(window.location.search);
-      const reason = urlParams.get('reason');
-      if (reason === 'idle') {
-        const fbEl = document.getElementById('flowFeedback');
-        fbEl.classList.add('is-waiting');
-        fbEl.textContent = 'Wylogowano automatycznie po 10 minutach nieobecności w Krypcie.';
-        document.getElementById('bootMsg').textContent = 'Sesja wygasła po 10 min bezczynności.';
+    function enterQuickRemembered() {
+      const vKey = (document.getElementById('vaultInput').value || '058').trim() || '058';
+      const loginVal = (document.getElementById('loginInput').value || '').trim();
+      const remembered = findRememberedPerson(vKey, loginVal);
+      if (!remembered) {
+        enterVaultWithForm();
         return;
       }
-      if (urlParams.get('logout') === '1') return;
-      const saved = getSavedDevice();
-      if (saved && saved.login && saved.vault) {
-        goToVault({ ...saved, remembered: true });
+      const admittedMap = readJson(ADMITTED_KEY, {});
+      const list = Array.isArray(admittedMap[vKey]) ? admittedMap[vKey] : [];
+      const isCreator = Boolean(list[0] && String(list[0].login).toLowerCase() === String(remembered.login).toLowerCase());
+      completeVaultEntry(vKey, remembered.login, remembered.avatarSrc || selectedAvatar, isCreator);
+    }
+
+    function enterVaultWithForm() {
+      const vKey = (document.getElementById('vaultInput').value || '058').trim() || '058';
+      const loginName = (document.getElementById('loginInput').value || '').trim() || 'michal';
+      const passVal = (document.getElementById('passInput').value || '').trim();
+      const note = document.getElementById('entryStatusNote');
+
+      const credsMap = readJson(CREDENTIALS_KEY, {});
+      const vCreds = credsMap[vKey] || {};
+      const admittedMap = readJson(ADMITTED_KEY, {});
+      const list = Array.isArray(admittedMap[vKey]) ? admittedMap[vKey] : [];
+
+      const existingResident = list.find(function (p) {
+        return p && p.login && String(p.login).toLowerCase() === String(loginName).toLowerCase();
+      });
+
+      if (existingResident && vCreds[loginName] && passVal && vCreds[loginName] !== passVal) {
+        note.textContent = 'Niepoprawne hasło dla mieszkańca ' + loginName + '.';
+        return;
       }
-    })();
+
+      if (passVal) {
+        vCreds[loginName] = passVal;
+        credsMap[vKey] = vCreds;
+        writeJson(CREDENTIALS_KEY, credsMap);
+      }
+
+      const isCreator = list.length === 0 || Boolean(list[0] && String(list[0].login).toLowerCase() === String(loginName).toLowerCase());
+      completeVaultEntry(vKey, loginName, selectedAvatar, isCreator);
+    }
+
+    const initialSess = readJson(SESSION_KEY, null);
+    if (initialSess && initialSess.vault) {
+      document.getElementById('vaultInput').value = initialSess.vault;
+    }
+    if (initialSess && initialSess.login) {
+      document.getElementById('loginInput').value = initialSess.login;
+    }
+    if (initialSess && initialSess.avatarSrc) {
+      selectedAvatar = initialSess.avatarSrc;
+    }
+
+    renderAvatarGrid();
+    refreshEntryUi();
   </script>
 </body>
 </html>
