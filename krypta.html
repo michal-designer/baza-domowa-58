@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>FAMILYSHELTER — Wnętrze Krypty</title>
+  <title>KRYPTA — Hall Główny</title>
   <style>
     :root {
       --bg: #111c33;
@@ -17,9 +17,9 @@
       --muted: #c8d8f8;
       --gear-blue: #2f4d8a;
       --accent: #f5c418;
-      --accent-soft: rgba(245, 196, 24, 0.18);
-      --danger: #ef4444;
-      --danger-soft: rgba(239, 68, 68, 0.24);
+      --exit-bg: #6b1d26;
+      --exit-bg-hover: #83242f;
+      --exit-border: #d95363;
       --tile-shadow: 0 8px 18px rgba(6, 11, 22, 0.55);
       --font-display: 'Futura Condensed ExtraBold', 'Futura Condensed', Futura, 'Arial Narrow', Impact, sans-serif;
       --font-ui: 'Gill Sans', 'Trebuchet MS', system-ui, -apple-system, sans-serif;
@@ -40,14 +40,7 @@
       margin: 0 auto;
     }
 
-    @keyframes vaultCenterSubtleDrift {
-      0%   { transform: scale(1.04) translate(-0.8%, 1%); }
-      50%  { transform: scale(1.04) translate(0.8%, -1%); }
-      100% { transform: scale(1.04) translate(-0.8%, 1%); }
-    }
-
     .vault-shell {
-      position: relative;
       display: flex;
       flex-direction: column;
       gap: 14px;
@@ -56,112 +49,71 @@
       border: 1.5px solid var(--border);
       border-radius: 16px;
       box-shadow: 0 14px 32px rgba(5, 10, 20, 0.65);
-      overflow: hidden;
-    }
-
-    .vault-shell::before {
-      content: "";
-      position: absolute;
-      inset: -5%;
-      background: url('assets/futurystyczne_centrum.png') center / cover no-repeat;
-      opacity: 0.16;
-      pointer-events: none;
-      z-index: 0;
-      animation: vaultCenterSubtleDrift 30s ease-in-out infinite;
-    }
-
-    .vault-shell > * {
-      position: relative;
-      z-index: 1;
     }
 
     .vault-header {
-      --header-box: 116px;
+      --side-box: 108px;
       display: grid;
-      grid-template-columns: var(--header-box) minmax(0, 1fr) var(--header-box);
-      align-items: start;
-      gap: 12px;
-      padding: 12px 14px;
+      grid-template-columns: var(--side-box) minmax(0, 1fr) var(--side-box);
+      align-items: center;
+      gap: 14px;
+      padding: 12px 16px;
       background: var(--panel-bg);
       border: 1.5px solid var(--border-sub);
       border-radius: 12px;
       box-shadow: var(--tile-shadow);
     }
 
-    .header-slot {
+    .side-card {
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 6px;
-      min-width: 0;
+      gap: 5px;
     }
 
-    .header-visual-row {
-      height: var(--header-box);
-      width: 100%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .vault-square-frame {
-      position: relative;
-      width: var(--header-box);
-      height: var(--header-box);
+    .side-box {
+      width: var(--side-box);
+      height: var(--side-box);
       border-radius: 12px;
       border: 2px solid var(--accent);
       overflow: hidden;
       background: var(--tile-bg);
       box-shadow: var(--tile-shadow);
-      flex-shrink: 0;
     }
 
-    .vault-square-frame img.vault-inside-thumb {
+    .side-box img {
       width: 100%;
       height: 100%;
       object-fit: cover;
       display: block;
-      animation: vaultCenterSubtleDrift 24s ease-in-out infinite;
     }
 
-    .present-overlay {
-      position: absolute;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      padding: 4px;
-      display: none;
+    .side-box--avatar img { object-position: 50% 22%; }
+
+    .side-caption {
+      font-size: 11px;
+      color: var(--muted);
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+    }
+
+    .center-brand {
+      display: flex;
+      flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 3px;
-      background: linear-gradient(180deg, rgba(17, 28, 51, 0.15) 0%, rgba(17, 28, 51, 0.92) 100%);
+      gap: 6px;
+      text-align: center;
     }
 
-    .present-overlay.has-residents { display: flex; }
-
-    .present-mini-av {
-      width: 18px;
-      height: 18px;
-      border-radius: 4px;
-      border: 1px solid var(--accent);
-      overflow: hidden;
-      background: #e7e1d3;
-      flex-shrink: 0;
-    }
-
-    .present-mini-av img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      object-position: 50% 22%;
-      display: block;
-    }
-
+    /* Powiększone koło zębate dopasowane wysokością do pobocznych ramek */
     .gear-emblem {
       position: relative;
-      height: var(--header-box);
-      max-width: 100%;
-      aspect-ratio: 1 / 1;
+      height: 92px;
+      aspect-ratio: 220 / 120;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -174,391 +126,151 @@
       height: 100%;
       object-fit: contain;
       display: block;
-      filter: drop-shadow(0 4px 10px rgba(6, 11, 22, 0.45));
-    }
-
-    .gear-graphic--desktop { display: none; }
-    @media (min-width: 761px) {
-      .gear-graphic--mobile { display: none; }
-      .gear-graphic--desktop { display: block; }
-      .gear-emblem { aspect-ratio: 220 / 120; }
     }
 
     .gear-number {
       position: relative;
       z-index: 2;
       font-family: var(--font-display);
-      font-size: 30px;
+      font-size: 28px;
       font-weight: 900;
       font-style: italic;
-      letter-spacing: 0.04em;
       color: var(--gear-blue);
       line-height: 1;
-      transform: translateY(1px);
     }
 
-    .avatar-square-btn {
-      width: var(--header-box);
-      height: var(--header-box);
-      padding: 0;
-      border-radius: 12px;
-      border: 2px solid var(--accent);
-      overflow: hidden;
-      background: #e7e1d3;
-      box-shadow: var(--tile-shadow);
-      cursor: pointer;
-      flex-shrink: 0;
-    }
-
-    .avatar-square-btn img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      object-position: 50% 22%;
-      display: block;
-    }
-
-    .side-caption {
-      width: var(--header-box);
-      height: 16px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 10px;
-      line-height: 1.2;
-      color: var(--muted);
-      text-align: center;
-      white-space: nowrap;
-      overflow: hidden;
-    }
-
-    .center-brand-caption {
-      height: 16px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+    .vault-title {
       font-family: var(--font-display);
-      font-size: 14px;
+      font-size: 20px;
       font-weight: 900;
-      letter-spacing: 0.12em;
+      letter-spacing: 0.14em;
       text-transform: uppercase;
       color: var(--accent);
-      line-height: 1;
-      white-space: nowrap;
+      line-height: 1.05;
     }
 
-    .residents-strip {
+    .residents-bar {
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
-      padding: 8px 12px;
+      gap: 10px;
+      padding: 10px 14px;
       border-radius: 10px;
-      background: rgba(17, 28, 51, 0.72);
+      background: rgba(16, 27, 50, 0.75);
       border: 1px solid var(--border-sub);
-      font-size: 11px;
+      font-size: 12px;
     }
 
     .residents-chips {
       display: flex;
       flex-wrap: wrap;
       gap: 6px;
-      align-items: center;
     }
 
-    .resident-chip {
+    .res-chip {
       display: inline-flex;
       align-items: center;
-      gap: 5px;
-      padding: 3px 8px 3px 4px;
+      gap: 6px;
+      padding: 4px 10px;
       border-radius: 999px;
       background: var(--tile-bg);
       border: 1px solid var(--border);
-      font-size: 10px;
+      font-size: 11px;
       font-weight: 700;
     }
 
-    .resident-chip--here {
-      border-color: var(--accent);
-      background: rgba(245, 196, 24, 0.18);
-      color: var(--accent);
-    }
-
-    .resident-chip img {
-      width: 16px;
-      height: 16px;
-      border-radius: 999px;
-      object-fit: cover;
-    }
-
-    @keyframes bellRedSweep {
-      0% {
-        box-shadow: 0 0 0 2px #ef4444, 0 0 18px rgba(239, 68, 68, 0.55), inset 0 0 14px rgba(239, 68, 68, 0.25);
-        background: rgba(115, 18, 28, 0.94);
-      }
-      50% {
-        box-shadow: 0 0 0 3px #ffb4b4, 0 0 34px rgba(255, 65, 65, 0.92), inset 0 0 28px rgba(255, 120, 120, 0.42);
-        background: rgba(170, 24, 36, 0.98);
-      }
-      100% {
-        box-shadow: 0 0 0 2px #ef4444, 0 0 18px rgba(239, 68, 68, 0.55), inset 0 0 14px rgba(239, 68, 68, 0.25);
-        background: rgba(115, 18, 28, 0.94);
-      }
-    }
-
-    .bell-alarm-box {
-      display: none;
-      flex-direction: column;
-      gap: 10px;
-      padding: 12px 14px;
-      border-radius: 12px;
-      border: 2px solid #ff8a8a;
-      animation: bellRedSweep 1.1s infinite ease-in-out;
-    }
-
-    .bell-alarm-box.is-open { display: flex; }
-
-    .bell-alarm-main {
-      display: grid;
-      grid-template-columns: 64px minmax(0, 1fr) auto;
-      gap: 12px;
-      align-items: center;
-    }
-
-    .bell-caller-avatar {
-      width: 64px;
-      height: 64px;
-      border-radius: 10px;
-      border: 2px solid #ffffff;
+    .res-chip img {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
       object-fit: cover;
       object-position: 50% 22%;
-      display: block;
-      background: #e7e1d3;
     }
 
-    .bell-alarm-heading {
-      font-family: var(--font-display);
-      font-size: 17px;
-      font-weight: 900;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: #ffffff;
-    }
-
-    .bell-alarm-caller {
-      font-size: 12px;
-      color: #fee2e2;
-      margin-top: 2px;
-    }
-
-    .bell-alarm-actions {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .btn-yes {
-      padding: 8px 14px;
-      border-radius: 8px;
-      border: 1.5px solid #86efac;
-      background: #15803d;
-      color: #ffffff;
-      font-family: var(--font-display);
-      font-size: 13px;
-      font-weight: 900;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      cursor: pointer;
-    }
-
-    .btn-no {
-      padding: 8px 14px;
-      border-radius: 8px;
-      border: 1.5px solid #fca5a5;
-      background: #991b1b;
-      color: #ffffff;
-      font-family: var(--font-display);
-      font-size: 13px;
-      font-weight: 900;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      cursor: pointer;
-    }
-
-    .profile-editor {
-      background: var(--panel-bg);
-      border: 1.5px solid var(--accent);
-      border-radius: 12px;
-      padding: 12px 14px;
-      display: none;
-      flex-direction: column;
-      gap: 10px;
-      box-shadow: var(--tile-shadow);
-    }
-
-    .profile-editor.is-open { display: flex; }
-
-    .profile-editor-grid {
+    .tiles-grid {
       display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 10px;
-    }
-
-    .field-group { display: flex; flex-direction: column; gap: 4px; }
-
-    .field-label {
-      font-size: 10px;
-      font-weight: 700;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      color: var(--muted);
-    }
-
-    .field-input {
-      width: 100%;
-      padding: 8px 10px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: var(--bg);
-      color: var(--text);
-      font-family: var(--font-ui);
-      font-size: 12px;
-    }
-
-    .editor-actions {
-      display: flex;
-      justify-content: flex-end;
-      gap: 8px;
-    }
-
-    .btn-save {
-      padding: 7px 12px;
-      border-radius: 8px;
-      border: 1px solid var(--accent);
-      background: var(--accent);
-      color: #111c33;
-      font-family: var(--font-display);
-      font-size: 12px;
-      font-weight: 900;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      cursor: pointer;
-    }
-
-    .btn-cancel {
-      padding: 7px 12px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: var(--bg);
-      color: var(--text);
-      font-size: 11px;
-      cursor: pointer;
-    }
-
-    .vault-modules-grid {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
+      grid-template-columns: repeat(var(--cols, 4), minmax(0, 1fr));
       gap: 12px;
     }
 
-    .module-tile,
-    .filler-tile {
+    .hall-tile,
+    .dead-tile,
+    .leave-tile {
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: space-between;
       text-align: center;
-      gap: 10px;
-      padding: 11px;
+      gap: 8px;
+      aspect-ratio: 16 / 10;
+      padding: 10px;
       background: var(--tile-bg);
       border: 1.5px solid var(--border);
       border-radius: 12px;
       color: var(--text);
-      font-family: var(--font-ui);
-      box-shadow: var(--tile-shadow);
-      height: 100%;
-    }
-
-    .module-tile {
       cursor: pointer;
-      transition: border-color 0.15s ease, transform 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+      box-shadow: var(--tile-shadow);
+      overflow: hidden;
     }
 
-    .module-tile:hover,
-    .module-tile.is-selected {
-      background: var(--tile-bg-hover);
+    .hall-tile:hover {
       border-color: var(--accent);
+      background: var(--tile-bg-hover);
       transform: translateY(-2px);
-      box-shadow: 0 12px 22px rgba(5, 10, 20, 0.68);
     }
 
-    .module-tile.is-selected {
-      background: linear-gradient(180deg, rgba(245, 196, 24, 0.18) 0%, var(--tile-bg) 100%);
+    .leave-tile {
+      background: var(--exit-bg);
+      border-color: var(--exit-border);
     }
 
-    .module-tile.is-danger {
-      border-color: rgba(239, 68, 68, 0.9);
-      background: linear-gradient(180deg, var(--danger-soft) 0%, #364f82 100%);
+    .leave-tile:hover {
+      background: var(--exit-bg-hover);
+      border-color: #ff7b8b;
+      transform: translateY(-2px);
     }
 
-    .module-tile.is-danger:hover {
-      border-color: var(--danger);
-      background: rgba(239, 68, 68, 0.3);
-    }
-
-    .module-tile.is-danger .module-title { color: #fecaca; }
-
-    .filler-tile {
+    .dead-tile {
       background: #283c63;
       border-style: dashed;
       border-color: #466196;
       opacity: 0.72;
-      box-shadow: 0 4px 10px rgba(6, 11, 22, 0.35);
       cursor: default;
     }
 
-    .filler-tile .module-img { filter: grayscale(0.45) brightness(0.76) saturate(0.75); }
+    .dead-tile .tile-img { filter: grayscale(0.45) brightness(0.76) saturate(0.75); }
 
-    .tile-header {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 4px;
-      width: 100%;
-    }
-
-    .module-title {
+    .tile-title {
       font-family: var(--font-display);
-      font-size: 14px;
+      font-size: 13px;
       font-weight: 900;
       letter-spacing: 0.06em;
       text-transform: uppercase;
       color: var(--accent);
       line-height: 1.1;
+      flex-shrink: 0;
     }
 
-    .module-sub {
-      font-size: 9px;
-      font-weight: 700;
+    .tile-sub {
+      font-size: 10px;
+      color: var(--muted);
       letter-spacing: 0.04em;
       text-transform: uppercase;
-      color: var(--muted);
-      line-height: 1.25;
-      min-height: calc(9px * 1.25 * 2);
+      flex-shrink: 0;
     }
 
-    .module-media {
+    .tile-media {
       width: 100%;
-      aspect-ratio: 16 / 10;
+      flex: 1 1 auto;
+      min-height: 0;
       border-radius: 10px;
       border: 1px solid rgba(255, 255, 255, 0.16);
       overflow: hidden;
       background: var(--bg);
-      flex-shrink: 0;
     }
 
-    .module-img {
+    .tile-img {
       width: 100%;
       height: 100%;
       object-fit: cover;
@@ -566,63 +278,13 @@
       display: block;
     }
 
-    .wip-panel {
-      display: none;
-      flex-direction: column;
-      align-items: center;
-      text-align: center;
-      gap: 12px;
-      padding: 16px;
-      border-radius: 12px;
-      background: var(--panel-bg);
-      border: 1.5px solid var(--accent);
-      box-shadow: var(--tile-shadow);
-    }
-
-    .wip-panel.is-open { display: flex; }
-
-    .wip-title {
-      font-family: var(--font-display);
-      font-size: 20px;
-      font-weight: 900;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: var(--accent);
-    }
-
-    .wip-img-box {
-      width: 100%;
-      max-width: 440px;
-      aspect-ratio: 16 / 10;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      overflow: hidden;
-      background: var(--bg);
-    }
-
-    .wip-img-box img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
-
-    .module-status-bar {
-      background: var(--panel-bg);
-      border: 1.5px solid var(--border-sub);
-      border-radius: 12px;
-      padding: 12px 14px;
-      font-size: 12px;
-      color: var(--text);
-      line-height: 1.4;
+    .status-bar {
       display: flex;
-      align-items: center;
       justify-content: space-between;
-      gap: 8px;
-      box-shadow: var(--tile-shadow);
+      gap: 10px;
+      font-size: 11px;
+      color: var(--muted);
     }
-
-    .idle-hint { font-size: 10px; color: var(--muted); }
 
     .app-credit {
       margin-top: 12px;
@@ -636,116 +298,54 @@
       body { padding: 10px; }
       .vault-shell { padding: 12px; gap: 10px; }
       .vault-header {
-        --header-box: 74px;
-        grid-template-columns: var(--header-box) minmax(0, 1fr) var(--header-box);
+        --side-box: 76px;
+        grid-template-columns: var(--side-box) minmax(0, 1fr) var(--side-box);
         gap: 8px;
         padding: 10px;
       }
-      .center-brand-caption { font-size: 11px; letter-spacing: 0.08em; }
-      .side-caption { font-size: 9px; }
+      .gear-emblem { height: 64px; }
       .gear-number { font-size: 20px; }
-      .profile-editor-grid { grid-template-columns: 1fr; }
-      .bell-alarm-main { grid-template-columns: 56px minmax(0, 1fr); }
-      .bell-alarm-actions { grid-column: 1 / -1; }
-      .vault-modules-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-      .module-tile, .filler-tile { padding: 9px; gap: 8px; }
-      .module-title { font-size: 13px; }
-      .module-sub { font-size: 9px; }
-      .module-status-bar { flex-direction: column; align-items: center; text-align: center; }
+      .vault-title { font-size: 15px; }
     }
   </style>
 </head>
 <body>
   <main class="app-wrap">
-    <section class="vault-shell" aria-label="Wnętrze Krypty">
+    <section class="vault-shell" aria-label="Hall główny Krypty">
       <header class="vault-header">
-        <div class="header-slot">
-          <div class="header-visual-row">
-            <div class="vault-square-frame">
-              <img class="vault-inside-thumb" src="assets/krypta_srodek_2.jpg" alt="Wnętrze Krypty" />
-              <div id="presentOverlay" class="present-overlay"></div>
-            </div>
+        <div class="side-card">
+          <div class="side-box">
+            <img src="assets/krypta_srodek_2.jpg" alt="Wnętrze Krypty" data-fallbacks='["assets/krypta_srodek.jpg","assets/krypata_srodek.jpg"]' onerror="smartImgError(this)" />
           </div>
-          <span class="side-caption">wnętrze krypty</span>
+          <div class="side-caption">wnętrze krypty</div>
         </div>
 
-        <div class="header-slot">
-          <div class="header-visual-row">
-            <div class="gear-emblem" aria-label="Numer Krypty">
-              <img class="gear-graphic gear-graphic--mobile" src="assets/logo_vault_tec_5.svg" alt="" aria-hidden="true" />
-              <img class="gear-graphic gear-graphic--desktop" src="assets/logo_vault_tec_3.svg" alt="" aria-hidden="true" />
-              <span id="vaultNumberBadge" class="gear-number">061</span>
-            </div>
+        <div class="center-brand">
+          <div class="gear-emblem" aria-label="Numer Krypty">
+            <img class="gear-graphic" src="assets/logo_vault_tec_3.svg" alt="" aria-hidden="true" onerror="this.style.display='none'" />
+            <span id="hallVaultNumber" class="gear-number">058</span>
           </div>
-          <span class="center-brand-caption">FAMILYSHELTER</span>
+          <div class="vault-title">FAMILY SHELTER</div>
         </div>
 
-        <div class="header-slot">
-          <div class="header-visual-row">
-            <button type="button" class="avatar-square-btn" onclick="toggleProfileEditor()" title="Zmień imię, hasło lub skórkę avatara">
-              <img id="vaultHeaderAvatar" src="assets/avatar_1.jpg" alt="Avatar mieszkańca" />
-            </button>
+        <div class="side-card">
+          <div class="side-box side-box--avatar">
+            <img id="hallUserAvatar" src="assets/avatar_1.jpg" alt="Mieszkaniec" onerror="smartImgError(this)" />
           </div>
-          <span id="residentShortName" class="side-caption">mieszkaniec</span>
+          <div id="hallUserCaption" class="side-caption">mieszkaniec</div>
         </div>
       </header>
 
-      <div class="residents-strip">
-        <span id="residentsSummary" style="color:var(--muted);">Mieszkańcy tej Krypty:</span>
+      <div class="residents-bar">
+        <span>Mieszkańcy tej Krypty:</span>
         <div id="residentsChips" class="residents-chips"></div>
       </div>
 
-      <div id="bellAlarmBox" class="bell-alarm-box" aria-live="assertive">
-        <div class="bell-alarm-main">
-          <img id="bellCallerAvatar" class="bell-caller-avatar" src="assets/avatar_2.jpg" alt="Avatar dzwoniącego" />
-          <div>
-            <div class="bell-alarm-heading">DZWONEK DO KRYPTY</div>
-            <div id="bellCallerInfo" class="bell-alarm-caller">Dzwoni osoba — decydujesz czy wpuszczamy.</div>
-          </div>
-          <div class="bell-alarm-actions">
-            <button type="button" class="btn-yes" onclick="answerBell(true)">TAK</button>
-            <button type="button" class="btn-no" onclick="answerBell(false)">NIE</button>
-          </div>
-        </div>
-      </div>
+      <nav id="hallTilesGrid" class="tiles-grid" aria-label="Pomieszczenia i akcje Krypty"></nav>
 
-      <div id="profileEditor" class="profile-editor">
-        <div style="font-size:11px;font-weight:700;color:var(--accent);text-transform:uppercase;">
-          Ustawienia mieszkańca (imię, hasło, skórka avatara)
-        </div>
-        <div class="profile-editor-grid">
-          <div class="field-group">
-            <label class="field-label" for="editResidentName">Nowe imię</label>
-            <input id="editResidentName" class="field-input" type="text" />
-          </div>
-          <div class="field-group">
-            <label class="field-label" for="editResidentPass">Nowe hasło</label>
-            <input id="editResidentPass" class="field-input" type="password" placeholder="Pozostaw puste lub wpisz nowe" />
-          </div>
-        </div>
-        <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
-          <span class="field-label">Skórka:</span>
-          <button type="button" class="btn-cancel" onclick="cycleResidentSkin()">Następny avatar (1–16)</button>
-        </div>
-        <div class="editor-actions">
-          <button type="button" class="btn-cancel" onclick="toggleProfileEditor(false)">Anuluj</button>
-          <button type="button" class="btn-save" onclick="saveResidentProfile()">Zapisz</button>
-        </div>
-      </div>
-
-      <div id="wipPanel" class="wip-panel">
-        <div id="wipTitle" class="wip-title">PRACUJEMY NAD TYM POKOJEM</div>
-        <div class="wip-img-box">
-          <img src="assets/prace_techniczne.jpeg" alt="Prace techniczne w Krypcie" />
-        </div>
-        <button type="button" class="btn-cancel" onclick="closeWipPanel()">Wróć do wyboru pokojów</button>
-      </div>
-
-      <div id="vaultModulesGrid" class="vault-modules-grid"></div>
-
-      <div id="moduleStatusBar" class="module-status-bar">
-        <span id="moduleStatusText">Jesteś wewnątrz Krypty. Wybierz kafelek z siatki.</span>
-        <span class="idle-hint">Auto-wylogowanie po 10 min nieobecności</span>
+      <div class="status-bar">
+        <span>Jesteś wewnątrz Krypty. Wybierz kafelek z siatki.</span>
+        <span>Auto-wylogowanie po 10 min nieobecności</span>
       </div>
     </section>
 
@@ -754,367 +354,151 @@
 
   <script>
     const SESSION_KEY = 'fs_vault_session_v1';
-    const DEVICE_KEY = 'fs_remembered_device_v1';
     const PRESENCE_KEY = 'fs_vault_presence_v1';
-    const BELLS_KEY = 'fs_vault_bells_v1';
-    const IDLE_LIMIT_MS = 10 * 60 * 1000;
+    const ADMITTED_KEY = 'fs_admitted_residents_v1';
 
-    const VAULT_MODULES_6 = [
-      { id: 'planner', title: 'TERMINARZ / PLANER', sub: 'PRACOPLAN I ŻARŁOPLANER', img: 'assets/planer.jpg', href: 'planer.html' },
-      { id: 'cooking', title: 'GOTOWANIE', sub: 'POSIŁKI I PRZEPISY KRYPTY', img: 'assets/gotowanie_2.jpg' },
-      { id: 'shopping', title: 'ZAKUPY', sub: 'ZAPASY I BUTELECZKI', img: 'assets/zbieranie_butelek.jpg' },
-      { id: 'notes', title: 'UWAGI', sub: 'NOTATKI I KOMUNIKATY', img: 'assets/uwagi.jpg' },
-      { id: 'thermomix', title: 'THERMOMIX', sub: 'PROGRAMY KUCHENNE', img: 'assets/thermomix.jpg' },
-      { id: 'exit', title: 'OPUSZCZASZ KRYPTĘ', sub: 'POWRÓT DO EKRANU WEJŚCIA', img: 'assets/wychodze_2.jpg', danger: true }
+    const DEAD_STREET_IMGS = [
+      'assets/slepa_uliczka_2.jpg',
+      'assets/slepa_uliczka_3.jpg',
+      'assets/slepa_uliczka.jpeg'
     ];
 
-    const DEADEND_FILLERS = [
-      { title: 'ŚLEPA ULICZKA', sub: 'BRAK PRZEJŚCIA', img: 'assets/slepa_uliczka_2.jpg' },
-      { title: 'ŚLEPA ULICZKA', sub: 'BRAK PRZEJŚCIA', img: 'assets/slepa_uliczka_3.jpg' }
-    ];
-
-    let currentSession = null;
-    let idleTimer = null;
-    let currentBell = null;
-
-    let sirenCtx = null;
-    let sirenOsc = null;
-    let sirenLfo = null;
-    let sirenGain = null;
-    let sirenPlaying = false;
+    function smartImgError(imgEl) {
+      if (!imgEl) return;
+      let list = [];
+      try {
+        list = JSON.parse(imgEl.getAttribute('data-fallbacks') || '[]');
+      } catch (e) { list = []; }
+      const idx = parseInt(imgEl.getAttribute('data-fb-idx') || '0', 10);
+      if (idx < list.length) {
+        imgEl.setAttribute('data-fb-idx', String(idx + 1));
+        imgEl.src = list[idx];
+      } else {
+        imgEl.style.display = 'none';
+      }
+    }
 
     function readJson(key, fallback) {
       try {
         const raw = localStorage.getItem(key);
         return raw ? JSON.parse(raw) : fallback;
-      } catch (e) {
-        return fallback;
-      }
+      } catch (e) { return fallback; }
     }
 
     function writeJson(key, value) {
       try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) {}
     }
 
-    function startBellSiren() {
-      if (sirenPlaying) return;
-      try {
-        const Ctx = window.AudioContext || window.webkitAudioContext;
-        if (!Ctx) return;
-        sirenCtx = new Ctx();
-        if (sirenCtx.state === 'suspended') sirenCtx.resume();
-        sirenOsc = sirenCtx.createOscillator();
-        sirenLfo = sirenCtx.createOscillator();
-        const lfoGain = sirenCtx.createGain();
-        sirenGain = sirenCtx.createGain();
-        sirenOsc.type = 'sawtooth';
-        sirenOsc.frequency.value = 540;
-        sirenLfo.type = 'sine';
-        sirenLfo.frequency.value = 1.7;
-        lfoGain.gain.value = 180;
-        sirenGain.gain.value = 0.045;
-        sirenLfo.connect(lfoGain);
-        lfoGain.connect(sirenOsc.frequency);
-        sirenOsc.connect(sirenGain);
-        sirenGain.connect(sirenCtx.destination);
-        sirenOsc.start();
-        sirenLfo.start();
-        sirenPlaying = true;
-      } catch (e) {}
+    function getGridColsCount() {
+      if (window.innerWidth <= 760) {
+        return window.matchMedia('(orientation: landscape)').matches ? 4 : 2;
+      }
+      return 4;
     }
 
-    function stopBellSiren() {
-      sirenPlaying = false;
-      try { if (sirenOsc) sirenOsc.stop(); } catch (e) {}
-      try { if (sirenLfo) sirenLfo.stop(); } catch (e) {}
-      try { if (sirenCtx) sirenCtx.close(); } catch (e) {}
-      sirenOsc = null;
-      sirenLfo = null;
-      sirenCtx = null;
-    }
+    function initHall() {
+      const sess = readJson(SESSION_KEY, null);
+      const vKey = (sess && sess.vault) || '058';
+      document.getElementById('hallVaultNumber').textContent = vKey;
 
-    function refreshBellAlarm() {
-      const vaultCode = currentSession ? String(currentSession.vault || '061') : '061';
-      const bells = readJson(BELLS_KEY, []);
-      const pending = bells.find(function (b) {
-        return b && b.status === 'pending' && String(b.vault) === vaultCode;
-      });
+      const userName = (sess && sess.login) || 'mieszkaniec';
+      const userAvatar = (sess && sess.avatarSrc) || 'assets/avatar_1.jpg';
+      document.getElementById('hallUserCaption').textContent = userName;
+      document.getElementById('hallUserAvatar').src = userAvatar;
 
-      const box = document.getElementById('bellAlarmBox');
-      if (!pending) {
-        currentBell = null;
-        box.classList.remove('is-open');
-        stopBellSiren();
-        return;
+      const admittedMap = readJson(ADMITTED_KEY, {});
+      let admittedList = Array.isArray(admittedMap[vKey]) ? admittedMap[vKey] : [];
+      if (!admittedList.length) {
+        admittedList = [
+          { login: 'Dorota', avatarSrc: 'assets/avatar_1.jpg' },
+          { login: 'Jan', avatarSrc: 'assets/avatar_2.jpg' },
+          { login: 'Michał', avatarSrc: 'assets/avatar_3.jpg' }
+        ];
+        admittedMap[vKey] = admittedList;
+        writeJson(ADMITTED_KEY, admittedMap);
       }
 
-      currentBell = pending;
-      document.getElementById('bellCallerAvatar').src = pending.avatarSrc || 'assets/avatar_2.jpg';
-      document.getElementById('bellCallerInfo').textContent =
-        'Dzwoni: ' + (pending.login || 'Gość') + ' (Krypta ' + vaultCode + ')';
-      box.classList.add('is-open');
-      startBellSiren();
-    }
+      const presenceMap = readJson(PRESENCE_KEY, {});
+      const presenceList = Array.isArray(presenceMap[vKey]) ? presenceMap[vKey] : [];
 
-    function answerBell(allow) {
-      if (!currentBell) return;
-      const responderName = (currentSession && currentSession.login) || 'mieszkaniec';
-      const callerName = currentBell.login || 'Gość';
-      const bells = readJson(BELLS_KEY, []);
-
-      const nextBells = bells.map(function (b) {
-        if (b.id === currentBell.id) {
-          return { ...b, status: allow ? 'accepted' : 'rejected', decidedBy: responderName, decidedAt: Date.now() };
-        }
-        return b;
-      });
-      writeJson(BELLS_KEY, nextBells);
-      stopBellSiren();
-      currentBell = null;
-      document.getElementById('bellAlarmBox').classList.remove('is-open');
-      document.getElementById('moduleStatusText').textContent = allow
-        ? 'Wpuszczono "' + callerName + '" — zareagował(a): ' + responderName + '.'
-        : 'Odrzucono "' + callerName + '" — zareagował(a): ' + responderName + '.';
-      refreshBellAlarm();
-    }
-
-    function loadSession() {
-      return readJson(SESSION_KEY, null);
-    }
-
-    function saveSession(session) {
-      writeJson(SESSION_KEY, session);
-    }
-
-    function markExitedInPresence(vault, login) {
-      const map = readJson(PRESENCE_KEY, {});
-      const vKey = String(vault || '061');
-      if (Array.isArray(map[vKey])) {
-        map[vKey] = map[vKey].map(function (p) {
-          if ((p.login || '').toLowerCase() === (login || '').toLowerCase()) {
-            return { ...p, activeInVault: false, leftAt: Date.now() };
-          }
-          return p;
+      const chipsEl = document.getElementById('residentsChips');
+      chipsEl.innerHTML = admittedList.map(function (person) {
+        const isOnline = presenceList.some(function (pr) {
+          return pr && pr.login && pr.login.toLowerCase() === String(person.login).toLowerCase();
         });
-        writeJson(PRESENCE_KEY, map);
-      }
-    }
-
-    function exitVault(reason) {
-      stopBellSiren();
-      if (currentSession) {
-        markExitedInPresence(currentSession.vault, currentSession.login);
-      }
-      try {
-        localStorage.removeItem(SESSION_KEY);
-        if (reason === 'idle') localStorage.removeItem(DEVICE_KEY);
-      } catch (e) {}
-      window.location.href = reason === 'idle' ? 'index.html?reason=idle' : 'index.html?logout=1';
-    }
-
-    function resetIdleTimer() {
-      if (idleTimer) clearTimeout(idleTimer);
-      idleTimer = setTimeout(function () { exitVault('idle'); }, IDLE_LIMIT_MS);
-    }
-
-    function bindActivityListeners() {
-      ['pointerdown', 'keydown', 'scroll', 'touchstart'].forEach(function (ev) {
-        window.addEventListener(ev, resetIdleTimer, { passive: true });
-      });
-      resetIdleTimer();
-    }
-
-    function getVaultResidents(vaultCode) {
-      const map = readJson(PRESENCE_KEY, {});
-      const list = Array.isArray(map[String(vaultCode)]) ? map[String(vaultCode)] : [];
-      const currentLogin = (currentSession && currentSession.login) || '';
-
-      const merged = [];
-      if (currentLogin) {
-        merged.push({
-          login: currentLogin,
-          avatarSrc: (currentSession && currentSession.avatarSrc) || 'assets/avatar_1.jpg',
-          hereNow: true
-        });
-      }
-
-      list.forEach(function (item) {
-        if (!item || !item.login) return;
-        const isSelf = item.login.toLowerCase() === currentLogin.toLowerCase();
-        if (isSelf) return;
-        const already = merged.some(function (x) { return x.login.toLowerCase() === item.login.toLowerCase(); });
-        if (!already) {
-          merged.push({
-            login: item.login,
-            avatarSrc: item.avatarSrc || 'assets/avatar_1.jpg',
-            hereNow: Boolean(item.activeInVault)
-          });
-        }
-      });
-
-      return merged;
-    }
-
-    function renderPresentOverlayAndChips() {
-      const vaultCode = currentSession ? (currentSession.vault || '061') : '061';
-      const residents = getVaultResidents(vaultCode);
-      const overlay = document.getElementById('presentOverlay');
-      const chips = document.getElementById('residentsChips');
-
-      if (!residents.length) {
-        overlay.classList.remove('has-residents');
-        overlay.innerHTML = '';
-        chips.innerHTML = '';
-        return;
-      }
-
-      overlay.classList.add('has-residents');
-      overlay.innerHTML = residents.slice(0, 5).map(function (m) {
-        return '<span class="present-mini-av" title="' + m.login + '"><img src="' + m.avatarSrc + '" alt="' + m.login + '" /></span>';
-      }).join('');
-
-      chips.innerHTML = residents.map(function (m) {
-        const tag = m.hereNow ? ' (w Krypcie)' : ' (ostatnio)';
+        const stateText = isOnline ? '(w Krypcie)' : '(ostatnio)';
         return (
-          '<span class="resident-chip ' + (m.hereNow ? 'resident-chip--here' : '') + '">' +
-            '<img src="' + m.avatarSrc + '" alt="' + m.login + '" />' +
-            '<span>' + m.login + tag + '</span>' +
+          '<span class="res-chip">' +
+            '<img src="' + (person.avatarSrc || 'assets/avatar_1.jpg') + '" alt="" onerror="this.style.display=\'none\'" />' +
+            '<span>' + person.login + ' ' + stateText + '</span>' +
           '</span>'
         );
       }).join('');
+
+      renderHallTiles();
     }
 
-    function renderHeaderFromSession() {
-      const vault = currentSession.vault || '061';
-      const login = (currentSession.login || 'mieszkaniec').toLowerCase();
-      const avatarSrc = currentSession.avatarSrc || 'assets/avatar_1.jpg';
+    function renderHallTiles() {
+      const grid = document.getElementById('hallTilesGrid');
+      const cols = getGridColsCount();
+      grid.style.setProperty('--cols', String(cols));
 
-      document.getElementById('vaultNumberBadge').textContent = vault;
-      document.getElementById('vaultHeaderAvatar').src = avatarSrc;
-      document.getElementById('residentShortName').textContent = login;
-      document.getElementById('editResidentName').value = currentSession.login || '';
-      renderPresentOverlayAndChips();
-    }
+      const baseTiles = [
+        '<button type="button" class="hall-tile" onclick="window.location.href=\'planer.html\'">' +
+          '<div class="tile-title">TERMINARZ / PLANER</div>' +
+          '<div class="tile-sub">PRACOPLANER I ŻARŁOPLAN</div>' +
+          '<div class="tile-media"><img class="tile-img" src="assets/planer.jpg" alt="Terminarz / Planer" data-fallbacks=\'["assets/PLANER.jpg"]\' onerror="smartImgError(this)" /></div>' +
+        '</button>',
+        '<button type="button" class="hall-tile" onclick="window.location.href=\'planer.html\'">' +
+          '<div class="tile-title">GOTOWANIE</div>' +
+          '<div class="tile-sub">POSIŁKI I PRZEPISY KRYPTY</div>' +
+          '<div class="tile-media"><img class="tile-img" src="assets/gotuje.jpg" alt="Gotowanie" data-fallbacks=\'["assets/gotuje.JPG"]\' onerror="smartImgError(this)" /></div>' +
+        '</button>',
+        '<button type="button" class="hall-tile" onclick="window.location.href=\'zakupy.html\'">' +
+          '<div class="tile-title">ZAKUPY</div>' +
+          '<div class="tile-sub">ZAPASY I BUTELECZKI</div>' +
+          '<div class="tile-media"><img class="tile-img" src="assets/zakupy.jpg" alt="Zakupy" data-fallbacks=\'["assets/zakupy.JPG"]\' onerror="smartImgError(this)" /></div>' +
+        '</button>',
+        '<button type="button" class="hall-tile" onclick="window.location.href=\'uwagi.html\'">' +
+          '<div class="tile-title">UWAGI</div>' +
+          '<div class="tile-sub">NOTATKI I KOMUNIKATY</div>' +
+          '<div class="tile-media"><img class="tile-img" src="assets/uwagi.jpg" alt="Uwagi" data-fallbacks=\'["assets/uwagi.JPG"]\' onerror="smartImgError(this)" /></div>' +
+        '</button>',
+        '<button type="button" class="hall-tile" onclick="window.location.href=\'thermomix.html\'">' +
+          '<div class="tile-title">THERMOMIX</div>' +
+          '<div class="tile-sub">PROGRAMY KUCHENNE</div>' +
+          '<div class="tile-media"><img class="tile-img" src="assets/thermomix.jpg" alt="Thermomix" data-fallbacks=\'["assets/thermomix.JPG"]\' onerror="smartImgError(this)" /></div>' +
+        '</button>'
+      ];
 
-    function cycleResidentSkin() {
-      const match = /avatar_(\d+)\.jpg/.exec(currentSession.avatarSrc || '');
-      const nextNum = match ? ((parseInt(match[1], 10) % 16) + 1) : 1;
-      currentSession.avatarSrc = 'assets/avatar_' + nextNum + '.jpg';
-      currentSession.isCustom = false;
-      document.getElementById('vaultHeaderAvatar').src = currentSession.avatarSrc;
-    }
+      const leaveTile =
+        '<button type="button" class="leave-tile" onclick="window.location.href=\'index.html\'">' +
+          '<div class="tile-title">OPUSZCZASZ KRYPTĘ</div>' +
+          '<div class="tile-sub">POWRÓT DO EKRANU WEJŚCIA</div>' +
+          '<div class="tile-media"><img class="tile-img" src="assets/wychodze_2.jpg" alt="Opuszczasz Kryptę" data-fallbacks=\'["assets/wychodze_2.JPG","assets/wchodze.jpg"]\' onerror="smartImgError(this)" /></div>' +
+        '</button>';
 
-    function toggleProfileEditor(forceState) {
-      const panel = document.getElementById('profileEditor');
-      const shouldOpen = typeof forceState === 'boolean' ? forceState : !panel.classList.contains('is-open');
-      panel.classList.toggle('is-open', shouldOpen);
-      if (shouldOpen) {
-        document.getElementById('editResidentName').value = currentSession.login || '';
-        document.getElementById('editResidentPass').value = '';
-      }
-    }
+      const totalWithLeave = baseTiles.length + 1;
+      const remainder = totalWithLeave % cols;
+      const deadCount = remainder === 0 ? 0 : (cols - remainder);
 
-    function saveResidentProfile() {
-      const newName = document.getElementById('editResidentName').value.trim();
-      const newPass = document.getElementById('editResidentPass').value;
-      if (newName) currentSession.login = newName;
-      if (newPass) currentSession.passUpdatedAt = Date.now();
-      saveSession(currentSession);
-
-      const map = readJson(PRESENCE_KEY, {});
-      const vKey = String(currentSession.vault || '061');
-      if (Array.isArray(map[vKey]) && map[vKey].length) {
-        map[vKey][0].login = currentSession.login;
-        map[vKey][0].avatarSrc = currentSession.avatarSrc;
-        map[vKey][0].activeInVault = true;
-        writeJson(PRESENCE_KEY, map);
-      }
-
-      renderHeaderFromSession();
-      toggleProfileEditor(false);
-      document.getElementById('moduleStatusText').textContent =
-        'Zaktualizowano profil mieszkańca: ' + (currentSession.login || '') + '.';
-    }
-
-    function closeWipPanel() {
-      document.getElementById('wipPanel').classList.remove('is-open');
-    }
-
-    function renderModules() {
-      const grid = document.getElementById('vaultModulesGrid');
-      const moduleTiles = VAULT_MODULES_6.map(function (mod) {
-        const dangerClass = mod.danger ? ' is-danger' : '';
-        return `
-          <button type="button" class="module-tile${dangerClass}" onclick="selectModule('${mod.id}', this)">
-            <div class="tile-header">
-              <span class="module-title">${mod.title}</span>
-              <span class="module-sub">${mod.sub}</span>
-            </div>
-            <div class="module-media">
-              <img class="module-img" src="${mod.img}" alt="${mod.title}" />
-            </div>
-          </button>
-        `;
-      }).join('');
-
-      const fillerTiles = DEADEND_FILLERS.map(function (f) {
-        return `
-          <div class="filler-tile" aria-hidden="true">
-            <div class="tile-header">
-              <span class="module-title">${f.title}</span>
-              <span class="module-sub">${f.sub}</span>
-            </div>
-            <div class="module-media">
-              <img class="module-img" src="${f.img}" alt="" />
-            </div>
-          </div>
-        `;
-      }).join('');
-
-      grid.innerHTML = moduleTiles + fillerTiles;
-    }
-
-    function selectModule(modId, btnEl) {
-      if (modId === 'exit') {
-        exitVault('manual');
-        return;
+      const deadTiles = [];
+      for (let i = 0; i < deadCount; i++) {
+        const imgSrc = DEAD_STREET_IMGS[i % DEAD_STREET_IMGS.length];
+        deadTiles.push(
+          '<div class="dead-tile" aria-hidden="true">' +
+            '<div class="tile-title">ŚLEPA ULICZKA</div>' +
+            '<div class="tile-sub">BRAK PRZEJŚCIA</div>' +
+            '<div class="tile-media"><img class="tile-img" src="' + imgSrc + '" alt="" onerror="this.style.display=\'none\'" /></div>' +
+          '</div>'
+        );
       }
 
-      const mod = VAULT_MODULES_6.find(function (m) { return m.id === modId; });
-      if (mod && mod.href) {
-        stopBellSiren();
-        window.location.href = mod.href;
-        return;
-      }
-
-      document.querySelectorAll('.module-tile').forEach(function (el) { el.classList.remove('is-selected'); });
-      if (btnEl) btnEl.classList.add('is-selected');
-
-      if (mod) {
-        document.getElementById('wipTitle').textContent = 'PRACUJEMY NAD POKOJEM: ' + mod.title;
-        document.getElementById('wipPanel').classList.add('is-open');
-        document.getElementById('moduleStatusText').textContent =
-          'Trwają prace nad modułem "' + mod.title + '" — docelowa podstrona pojawi się w kolejnym etapie.';
-      }
+      grid.innerHTML = baseTiles.concat(deadTiles).concat([leaveTile]).join('');
     }
 
-    window.addEventListener('storage', function (ev) {
-      if (ev.key === PRESENCE_KEY || ev.key === SESSION_KEY) renderPresentOverlayAndChips();
-      if (ev.key === BELLS_KEY) refreshBellAlarm();
-    });
-
-    (function initVault() {
-      const session = loadSession();
-      if (!session || !session.login) {
-        window.location.href = 'index.html';
-        return;
-      }
-      currentSession = session;
-      renderHeaderFromSession();
-      renderModules();
-      refreshBellAlarm();
-      bindActivityListeners();
-    })();
+    window.addEventListener('resize', renderHallTiles);
+    initHall();
   </script>
 </body>
 </html>
