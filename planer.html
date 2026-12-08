@@ -46,12 +46,6 @@
       margin: 0 auto;
     }
 
-    @keyframes topPanelDrift {
-      0%   { background-position: 0% 50%; }
-      50%  { background-position: 100% 50%; }
-      100% { background-position: 0% 50%; }
-    }
-
     @keyframes activeDayFlow {
       0%   { background-position: 0% 50%; }
       50%  { background-position: 100% 50%; }
@@ -71,6 +65,7 @@
       overflow: hidden;
     }
 
+    /* Górny panel ze spokojnym, nieruchomym zbliżeniem pomieszczenia jako podkładem */
     .planner-header {
       --header-box: 96px;
       position: relative;
@@ -79,25 +74,17 @@
       align-items: center;
       gap: 12px;
       padding: 12px 14px;
-      background: var(--panel-bg);
+      background-color: var(--panel-bg);
+      background-image:
+        linear-gradient(180deg, rgba(24, 39, 71, 0.84) 0%, rgba(30, 49, 89, 0.88) 100%),
+        var(--header-bg-img, url('assets/planer.jpg'));
+      background-size: 100% 100%, 135% auto;
+      background-position: center, 50% 42%;
+      background-repeat: no-repeat;
       border: 1.5px solid var(--border-sub);
       border-radius: 12px;
       box-shadow: var(--tile-shadow);
       overflow: hidden;
-    }
-
-    .planner-header::before {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background-image: var(--header-bg-img, url('assets/planer.jpg'));
-      background-size: 140% auto;
-      background-repeat: no-repeat;
-      background-position: 0% 50%;
-      opacity: 0.16;
-      pointer-events: none;
-      z-index: 0;
-      animation: topPanelDrift 26s linear infinite;
     }
 
     .planner-header > * {
@@ -216,16 +203,23 @@
       text-transform: uppercase;
     }
 
+    /* Wyższy zbiór z opisem PRACOPLANER / ŻARŁOPLAN i adekwatną grafiką */
     .selected-mode-banner {
       position: relative;
       display: flex;
       align-items: center;
       justify-content: center;
-      min-height: 54px;
-      padding: 10px 16px;
+      min-height: 104px;
+      padding: 14px 18px;
       border-radius: 12px;
       border: 1.5px solid var(--accent);
-      background: rgba(17, 28, 51, 0.88);
+      background-color: #101b32;
+      background-image:
+        linear-gradient(90deg, rgba(16, 27, 50, 0.72) 0%, rgba(16, 27, 50, 0.42) 50%, rgba(16, 27, 50, 0.72) 100%),
+        var(--banner-bg-img, url('assets/pracoplan_2.jpg'));
+      background-size: 100% 100%, cover;
+      background-position: center, center 45%;
+      background-repeat: no-repeat;
       box-shadow: var(--tile-shadow);
       overflow: hidden;
     }
@@ -233,14 +227,17 @@
     .selected-mode-title {
       position: relative;
       z-index: 2;
+      padding: 4px 16px;
+      border-radius: 999px;
+      background: rgba(16, 27, 50, 0.72);
       font-family: var(--font-display);
-      font-size: 24px;
+      font-size: 26px;
       font-weight: 900;
       letter-spacing: 0.14em;
       text-transform: uppercase;
       color: var(--accent);
       text-align: center;
-      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.85);
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.9);
     }
 
     .continuous-section-wrap {
@@ -355,13 +352,15 @@
       border-right: 1px solid var(--border-sub);
     }
 
+    /* Avatar i podpis trzymane w osi kolumny nawet gdy kolumna się zwęża */
     .head-person-col {
-      padding: 8px 6px;
+      padding: 8px 4px;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       gap: 5px;
+      min-width: 0;
       border-right: 1px solid var(--border-sub);
       border-top: 4px solid var(--col-color, #60a5fa);
       background: var(--col-bg, rgba(96, 165, 250, 0.16));
@@ -388,6 +387,7 @@
       object-position: 50% 22%;
       border: 2px solid var(--col-color, #60a5fa);
       box-shadow: 0 4px 10px rgba(0, 0, 0, 0.45);
+      flex-shrink: 0;
     }
 
     .head-person-name {
@@ -396,6 +396,7 @@
       font-weight: 900;
       letter-spacing: 0.04em;
       text-transform: uppercase;
+      text-align: center;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -437,9 +438,9 @@
       position: relative;
       display: flex;
       align-items: center;
-      justify-content: flex-start;
-      gap: 8px;
-      padding: 3px 8px;
+      justify-content: center;
+      padding: 3px 6px;
+      min-width: 0;
       border-right: 1px solid var(--border-sub);
       border-left: 3px solid var(--col-color, #60a5fa);
       background: var(--col-bg, rgba(96, 165, 250, 0.14));
@@ -470,18 +471,19 @@
       z-index: 0;
     }
 
+    /* Ikona + opis wyśrodkowane w osi kolumny i dopasowujące się przy zwężaniu */
     .bottle-content {
       position: relative;
       z-index: 1;
       display: flex;
       align-items: center;
-      gap: 8px;
+      justify-content: center;
+      gap: 6px;
       width: 100%;
       height: 100%;
       min-width: 0;
     }
 
-    /* Duża ikona niemal na całą wysokość wiersza godzinowego */
     .bottle-hero-icon {
       height: 36px;
       width: 36px;
@@ -502,6 +504,7 @@
       text-overflow: ellipsis;
     }
 
+    /* Wspólne proporcje kafelków w zbiorze zadań i w dolnym zbiorze nawigacji */
     .tasks-dock {
       background: rgba(30, 49, 89, 0.92);
       border: 1.5px solid var(--border-sub);
@@ -512,25 +515,28 @@
 
     .tasks-tiles-grid {
       display: grid;
-      grid-template-columns: repeat(6, minmax(0, 1fr));
-      gap: 8px;
+      grid-template-columns: repeat(var(--cols, 4), minmax(0, 1fr));
+      gap: 12px;
     }
 
-    /* Obrazek po całości kafelka + zielony opis VT323 z delikatną jasną "mgłą" pod tekstem */
-    .task-icon-tile {
+    .task-icon-tile,
+    .dead-task-tile {
       position: relative;
       display: flex;
       align-items: flex-end;
       justify-content: center;
-      min-height: 96px;
+      aspect-ratio: 16 / 10;
       padding: 8px 6px;
-      border-radius: 10px;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: var(--tile-shadow);
+    }
+
+    .task-icon-tile {
       border: 2px solid var(--border);
       background-color: var(--tile-bg);
       color: var(--vt-green);
       cursor: pointer;
-      box-shadow: var(--tile-shadow);
-      overflow: hidden;
       transition: transform 0.12s ease, border-color 0.12s ease;
     }
 
@@ -563,7 +569,7 @@
       gap: 5px;
       padding: 3px 8px;
       border-radius: 999px;
-      background: radial-gradient(circle, rgba(244, 247, 255, 0.34) 0%, rgba(244, 247, 255, 0.14) 68%, rgba(244, 247, 255, 0) 100%);
+      background: radial-gradient(circle, rgba(244, 247, 255, 0.36) 0%, rgba(244, 247, 255, 0.15) 68%, rgba(244, 247, 255, 0) 100%);
       backdrop-filter: blur(2px);
       max-width: 100%;
     }
@@ -589,17 +595,9 @@
     }
 
     .dead-task-tile {
-      position: relative;
-      display: flex;
-      align-items: flex-end;
-      justify-content: center;
-      min-height: 96px;
-      padding: 8px 6px;
-      border-radius: 10px;
       border: 1.5px dashed #466196;
       background: #283c63;
       opacity: 0.72;
-      overflow: hidden;
       cursor: default;
     }
 
@@ -642,10 +640,10 @@
       font-size: 12px;
     }
 
-    /* Osobny zbiór kafelków na dole: zmiana planera + wyjście zawsze pierwsze z prawej na czerwonawym tle */
+    /* Dolny zbiór nawigacji: ten sam układ kolumn i ten sam rozmiar kafelka co powyżej */
     .bottom-tiles-grid {
       display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
+      grid-template-columns: repeat(var(--cols, 4), minmax(0, 1fr));
       gap: 12px;
     }
 
@@ -658,6 +656,7 @@
       justify-content: space-between;
       text-align: center;
       gap: 8px;
+      aspect-ratio: 16 / 10;
       padding: 10px;
       background: var(--tile-bg);
       border: 1.5px solid var(--border);
@@ -665,7 +664,7 @@
       color: var(--text);
       cursor: pointer;
       box-shadow: var(--tile-shadow);
-      height: 100%;
+      overflow: hidden;
     }
 
     .nav-tile:hover {
@@ -700,7 +699,6 @@
 
     .dead-tile .tile-img { filter: grayscale(0.45) brightness(0.76) saturate(0.75); }
 
-    /* Standardowa żółta czcionka na kafelkach dolnego zbioru */
     .tile-title {
       font-family: var(--font-display);
       font-size: 13px;
@@ -709,11 +707,13 @@
       text-transform: uppercase;
       color: var(--accent);
       line-height: 1.1;
+      flex-shrink: 0;
     }
 
     .tile-media {
       width: 100%;
-      aspect-ratio: 16 / 10;
+      flex: 1 1 auto;
+      min-height: 0;
       border-radius: 10px;
       border: 1px solid rgba(255, 255, 255, 0.16);
       overflow: hidden;
@@ -812,9 +812,11 @@
       .gear-emblem { height: 34px; }
       .gear-number { font-size: 13px; }
       .page-title { font-size: 14px; }
-      .selected-mode-title { font-size: 19px; }
-      .tasks-tiles-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-      .bottom-tiles-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+      .selected-mode-banner { min-height: 82px; }
+      .selected-mode-title { font-size: 20px; }
+      .bottle-hero-icon { width: 28px; height: 28px; }
+      .bottle-vt-label { font-size: 17px; }
+      .task-tile-name { font-size: 16px; }
     }
   </style>
 </head>
@@ -844,7 +846,7 @@
         </div>
       </header>
 
-      <div class="selected-mode-banner">
+      <div id="selectedModeBanner" class="selected-mode-banner" style="--banner-bg-img:url('assets/pracoplan_2.jpg');">
         <div id="selectedModeTitle" class="selected-mode-title">PRACOPLANER</div>
       </div>
 
@@ -856,7 +858,7 @@
             <button type="button" class="hour-step-half" title="Dodaj godzinę na górze" onclick="expandStart()">+</button>
             <button type="button" class="hour-step-half" title="Usuń godzinę z góry" onclick="shrinkStart()">-</button>
           </div>
-          <span id="activeTargetHint" style="font-size:11px;color:var(--muted);">Wybierz kafelek, kliknij godzinę w kolumnie i ustaw przedział. Kliknięcie istniejącego wpisu pokaże szczegóły.</span>
+          <span id="activeTargetHint" style="font-size:11px;color:var(--muted);">Wybierz kafelek, kliknij godzinę w kolumnie i ustaw przedział. Kliknięcie wpisu pokaże szczegóły.</span>
         </div>
 
         <div id="gridColsHead" class="grid-cols-head"></div>
@@ -926,6 +928,7 @@
     const SESSION_KEY = 'fs_vault_session_v1';
     const PRESENCE_KEY = 'fs_vault_presence_v1';
     const ADMITTED_KEY = 'fs_admitted_residents_v1';
+    const PLANNER_STORE_PREFIX = 'fs_planer_store_v1_';
 
     const DAYS = [
       { key: 'pon', short: 'Pon', full: 'Poniedziałek' },
@@ -950,7 +953,6 @@
       'assets/slepa_uliczka.jpeg'
     ];
 
-    /* 10 pozycji administratora: prace do wykonania (zmienia administrator, domownik widzi na kiedy wyznaczono) */
     const ADMIN_TILES = [
       {
         id: 'butelki',
@@ -1041,10 +1043,18 @@
         iconImg: 'assets/icons/icona_kuweta.png',
         fallbacks: ['assets/kuweta.JPG'],
         liquid: 'rgba(250, 204, 21, 0.34)'
+      },
+      {
+        id: 'gotowanie',
+        name: 'Gotowanie',
+        ownerType: 'admin',
+        img: 'assets/gotuje.jpg',
+        iconImg: 'assets/icons/icona_gotowanie.png',
+        fallbacks: ['assets/gotuje.JPG'],
+        liquid: 'rgba(251, 146, 60, 0.34)'
       }
     ];
 
-    /* Pozycje użytkownika / domownika: szkoła, praca, zajęcia, zajęty (ustala i zmienia domownik, admin nie zmienia godzin użytkownika) */
     const MEMBER_TILES = [
       {
         id: 'szkola',
@@ -1084,6 +1094,7 @@
       }
     ];
 
+    let activeVaultKey = '061';
     let startHour = 8;
     let endHour = 22;
     let dayIdx = 0;
@@ -1129,14 +1140,52 @@
       try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) {}
     }
 
+    function getVaultPlannerStorageKey(vKey) {
+      return PLANNER_STORE_PREFIX + String(vKey || '061');
+    }
+
+    function savePlannerStateForVault() {
+      const payload = {
+        startHour: startHour,
+        endHour: endHour,
+        dayIdx: dayIdx,
+        currentPlanMode: currentPlanMode,
+        entriesByDay: entriesByDay
+      };
+      writeJson(getVaultPlannerStorageKey(activeVaultKey), payload);
+    }
+
+    function loadPlannerStateForVault(vKey) {
+      const saved = readJson(getVaultPlannerStorageKey(vKey), null);
+      if (saved && typeof saved === 'object') {
+        startHour = typeof saved.startHour === 'number' ? saved.startHour : 8;
+        endHour = typeof saved.endHour === 'number' ? saved.endHour : 22;
+        dayIdx = typeof saved.dayIdx === 'number' ? saved.dayIdx : 0;
+        currentPlanMode = saved.currentPlanMode === 'zarloplan' ? 'zarloplan' : 'pracoplaner';
+        entriesByDay = Object.assign(
+          { pon: [], wt: [], sr: [], czw: [], pt: [], sob: [], nd: [] },
+          saved.entriesByDay || {}
+        );
+      } else {
+        startHour = 8;
+        endHour = 22;
+        dayIdx = 0;
+        currentPlanMode = 'pracoplaner';
+        entriesByDay = { pon: [], wt: [], sr: [], czw: [], pt: [], sob: [], nd: [] };
+      }
+    }
+
     function syncPeopleFromVault() {
       const sess = readJson(SESSION_KEY, null);
       currentSession = sess;
       const vKey = (sess && sess.vault) || '061';
+      activeVaultKey = vKey;
       document.getElementById('planerVaultNumber').textContent = vKey;
       if (sess && sess.avatarSrc) {
         document.getElementById('planerAvatarImg').src = sess.avatarSrc;
       }
+
+      loadPlannerStateForVault(vKey);
 
       const admittedMap = readJson(ADMITTED_KEY, {});
       const admittedList = Array.isArray(admittedMap[vKey]) ? admittedMap[vKey] : [];
@@ -1162,8 +1211,9 @@
 
       if (!combined.length) {
         combined.push(
-          { id: 'p_0', name: 'Mieszkaniec 1', avatar: 'assets/avatar_1.jpg' },
-          { id: 'p_1', name: 'Mieszkaniec 2', avatar: 'assets/avatar_2.jpg' }
+          { id: 'p_0', name: 'Dorota', avatar: 'assets/avatar_1.jpg' },
+          { id: 'p_1', name: 'Jan', avatar: 'assets/avatar_2.jpg' },
+          { id: 'p_2', name: 'Michał', avatar: 'assets/avatar_3.jpg' }
         );
       }
 
@@ -1189,8 +1239,11 @@
       return role === 'admin' ? ADMIN_TILES : MEMBER_TILES;
     }
 
-    function getColsPerRowForTasks() {
-      return (window.innerWidth <= 760) ? 3 : 6;
+    function getGridColsCount() {
+      if (window.innerWidth <= 760) {
+        return window.matchMedia('(orientation: landscape)').matches ? 4 : 2;
+      }
+      return 4;
     }
 
     function canModifyEntry(entry) {
@@ -1211,12 +1264,19 @@
       renderAll();
     }
 
-    function switchPlanMode(mode) {
-      currentPlanMode = mode;
-      const isZarlo = mode === 'zarloplan';
+    function applyModeVisuals() {
+      const isZarlo = currentPlanMode === 'zarloplan';
+      const bannerBg = isZarlo ? "url('assets/zarloplaner_2.jpg')" : "url('assets/pracoplan_2.jpg')";
       document.getElementById('pracoplanSection').style.display = isZarlo ? 'none' : 'flex';
       document.getElementById('zarloplanerSection').classList.toggle('is-open', isZarlo);
       document.getElementById('selectedModeTitle').textContent = isZarlo ? 'ŻARŁOPLAN' : 'PRACOPLANER';
+      document.getElementById('selectedModeBanner').style.setProperty('--banner-bg-img', bannerBg);
+    }
+
+    function switchPlanMode(mode) {
+      currentPlanMode = mode;
+      applyModeVisuals();
+      savePlannerStateForVault();
       renderBottomNav();
     }
 
@@ -1243,10 +1303,10 @@
       }
     }
 
-    function expandStart() { if (startHour > 0) { startHour--; renderGrid(); } }
-    function shrinkStart() { if (startHour < 8) { startHour++; renderGrid(); } }
-    function expandEnd()   { if (endHour < 24) { endHour++; renderGrid(); } }
-    function shrinkEnd()   { if (endHour > 22) { endHour--; renderGrid(); } }
+    function expandStart() { if (startHour > 0) { startHour--; savePlannerStateForVault(); renderGrid(); } }
+    function shrinkStart() { if (startHour < 8) { startHour++; savePlannerStateForVault(); renderGrid(); } }
+    function expandEnd()   { if (endHour < 24) { endHour++; savePlannerStateForVault(); renderGrid(); } }
+    function shrinkEnd()   { if (endHour > 22) { endHour--; savePlannerStateForVault(); renderGrid(); } }
 
     function autoColon(inp) {
       const v = (inp.value || '').trim();
@@ -1284,17 +1344,20 @@
     function selectDay(idx, ev) {
       if (ev) ev.stopPropagation();
       dayIdx = idx;
+      savePlannerStateForVault();
       renderWeekRibbon();
       renderGrid();
     }
 
     function renderTasksDock() {
       const pool = getActiveTasksPool();
-      const colsPerRow = getColsPerRowForTasks();
-      const remainder = pool.length % colsPerRow;
-      const padCount = remainder === 0 ? 0 : (colsPerRow - remainder);
-
+      const cols = getGridColsCount();
       const grid = document.getElementById('tasksTilesGrid');
+      grid.style.setProperty('--cols', String(cols));
+
+      const remainder = pool.length % cols;
+      const padCount = remainder === 0 ? 0 : (cols - remainder);
+
       const tilesHtml = pool.map(function (t) {
         const picked = t.id === pickedTaskId;
         const fbAttr = JSON.stringify(t.fallbacks || []).replace(/"/g, '&quot;');
@@ -1332,18 +1395,20 @@
       editingEntryId = entry.id;
       pendingSlot = {
         personId: entry.personId,
+        personName: entry.personName,
         start: entry.start,
         end: entry.end,
         taskId: entry.taskId,
         ownerType: entry.ownerType
       };
-      document.getElementById('modalHeading').textContent = editable ? 'ZMIEŃ GODZINY WPISU' : 'WYZNACZONY TERMIN';
+      const whoSuffix = entry.personName ? (' — ' + entry.personName) : '';
+      document.getElementById('modalHeading').textContent = (editable ? 'ZMIEŃ GODZINY WPISU' : 'WYZNACZONY TERMIN') + whoSuffix;
       document.getElementById('modalTaskIcon').src = entry.iconImg || '';
       document.getElementById('modalTaskIcon').style.display = entry.iconImg ? 'block' : 'none';
       document.getElementById('modalTaskTitle').textContent = entry.name + ' (' + entry.start + '–' + entry.end + ')';
       document.getElementById('modalPermissionNote').textContent = editable
-        ? (entry.ownerType === 'admin' ? 'Uprawnienie administratora: możesz zmienić godzinę lub usunąć.' : 'Twój wpis: możesz zmienić godzinę lub usunąć.')
-        : (entry.ownerType === 'member' ? 'Wpis użytkownika — administrator nie zmienia godzin ustalonych przez użytkownika.' : 'Praca wyznaczona przez administratora — tylko podgląd terminu.');
+        ? (entry.ownerType === 'admin' ? 'Praca administratora: możesz zmienić godzinę lub usunąć.' : 'Wpis domownika: możesz zmienić godzinę lub usunąć.')
+        : (entry.ownerType === 'member' ? 'Wpis domownika — administrator nie zmienia godzin ustalonych przez użytkownika.' : 'Praca wyznaczona przez administratora — tylko podgląd terminu.');
 
       const startInp = document.getElementById('modalStart');
       const endInp = document.getElementById('modalEnd');
@@ -1372,19 +1437,21 @@
 
       const pool = getActiveTasksPool();
       const taskObj = pool.find(function (t) { return t.id === pickedTaskId; }) || pool[0];
+      const personObj = visibleColumns.find(function (p) { return p.id === personId; }) || { id: personId, name: '' };
       const hPad = String(hourNum).padStart(2, '0') + ':00';
       const nextPad = String(Math.min(24, hourNum + 1)).padStart(2, '0') + ':00';
 
       editingEntryId = null;
       pendingSlot = {
         personId: personId,
+        personName: personObj.name,
         start: hPad,
         end: nextPad,
         taskId: taskObj.id,
         ownerType: taskObj.ownerType
       };
 
-      document.getElementById('modalHeading').textContent = 'USTAW GODZINY CZYNNOŚCI';
+      document.getElementById('modalHeading').textContent = 'USTAW GODZINY CZYNNOŚCI' + (personObj.name ? (' — ' + personObj.name) : '');
       document.getElementById('modalTaskIcon').src = taskObj.iconImg || '';
       document.getElementById('modalTaskIcon').style.display = taskObj.iconImg ? 'block' : 'none';
       document.getElementById('modalTaskTitle').textContent = taskObj.name;
@@ -1434,7 +1501,9 @@
       entriesByDay[key] = entriesByDay[key].filter(function (x) { return x.id !== editingEntryId; });
       entriesByDay[key].push({
         id: editingEntryId || ('ent_' + Date.now()),
+        vaultKey: activeVaultKey,
         personId: pendingSlot.personId,
+        personName: pendingSlot.personName || '',
         taskId: taskObj.id,
         ownerType: taskObj.ownerType,
         name: taskObj.name,
@@ -1448,6 +1517,7 @@
         eMin: eMin
       });
 
+      savePlannerStateForVault();
       closeTimeModal();
       renderGrid();
     }
@@ -1461,6 +1531,7 @@
       const existing = (entriesByDay[key] || []).find(function (x) { return x.id === editingEntryId; });
       if (existing && !canModifyEntry(existing)) return;
       entriesByDay[key] = (entriesByDay[key] || []).filter(function (x) { return x.id !== editingEntryId; });
+      savePlannerStateForVault();
       closeTimeModal();
       renderGrid();
     }
@@ -1506,7 +1577,8 @@
           const isDimmed = role === 'admin' && Boolean(focusedPersonId && !isFocused);
 
           const hit = dayList.find(function (b) {
-            return b.personId === p.id && b.sMin < rEnd && b.eMin > rStart;
+            const samePerson = b.personId === p.id || (b.personName && p.name && b.personName.toLowerCase() === p.name.toLowerCase());
+            return samePerson && b.sMin < rEnd && b.eMin > rStart;
           });
 
           if (!hit) {
@@ -1535,10 +1607,12 @@
       }).join('');
     }
 
-    /* Dolny zbiór: przełączanie planerów, ewentualne uzupełnienie ślepą uliczką, a wyjście zawsze pierwsze z prawej na czerwonym tle */
+    /* Wyjście zawsze jako ostatni kafelek w rzędzie; ślepe uliczki wypełniają braki, aby ostatni rząd był pełny */
     function renderBottomNav() {
       const nav = document.getElementById('bottomNavGrid');
-      const cols = getColsPerRowForTasks();
+      const cols = getGridColsCount();
+      nav.style.setProperty('--cols', String(cols));
+
       const isZarlo = currentPlanMode === 'zarloplan';
 
       const switchTiles = [
@@ -1558,10 +1632,9 @@
           '<div class="tile-media"><img class="tile-img" src="assets/krypta_srodek_2.jpg" alt="Wyjście do Krypty" data-fallbacks=\'["assets/krypta_srodek.jpg"]\' onerror="smartImgError(this)" /></div>' +
         '</button>';
 
-      /* Liczba kafelków przed wyjściem + 1 wyjście musi dopełnić rząd do wielokrotności cols */
-      const totalBeforeExit = switchTiles.length;
-      const neededTotalInRow = ((Math.floor((totalBeforeExit + 1 + cols - 1) / cols)) * cols);
-      const deadCount = Math.max(0, neededTotalInRow - (totalBeforeExit + 1));
+      const totalItemsWithExit = switchTiles.length + 1;
+      const remainder = totalItemsWithExit % cols;
+      const deadCount = remainder === 0 ? 0 : (cols - remainder);
 
       const deadTiles = [];
       for (let i = 0; i < deadCount; i++) {
@@ -1578,6 +1651,7 @@
     }
 
     function renderAll() {
+      applyModeVisuals();
       renderWeekRibbon();
       renderTasksDock();
       renderGrid();
