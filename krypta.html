@@ -21,6 +21,7 @@
       --exit-bg: #6b1d26;
       --exit-bg-hover: #83242f;
       --exit-border: #d95363;
+      --siren-red: #ff2a3c;
       --tile-aspect: 6 / 5;
       --tile-shadow: 0 8px 18px rgba(6, 11, 22, 0.55);
       --font-display: 'Futura Condensed ExtraBold', 'Futura Condensed', Futura, 'Arial Narrow', Impact, sans-serif;
@@ -28,6 +29,16 @@
     }
 
     * { box-sizing: border-box; }
+
+    @keyframes spinBeacon {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    @keyframes sirenFlash {
+      0%, 100% { box-shadow: 0 0 24px rgba(255, 42, 60, 0.35), inset 0 0 24px rgba(255, 42, 60, 0.14); }
+      50% { box-shadow: 0 0 44px rgba(255, 42, 60, 0.85), inset 0 0 42px rgba(255, 42, 60, 0.32); }
+    }
 
     body {
       margin: 0;
@@ -43,6 +54,7 @@
     }
 
     .vault-shell {
+      position: relative;
       display: flex;
       flex-direction: column;
       gap: 14px;
@@ -51,6 +63,101 @@
       border: 1.5px solid var(--border);
       border-radius: 16px;
       box-shadow: 0 14px 32px rgba(5, 10, 20, 0.65);
+      overflow: hidden;
+    }
+
+    .vault-shell.is-siren-active {
+      border-color: var(--siren-red);
+      animation: sirenFlash 1.1s ease-in-out infinite;
+    }
+
+    .siren-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: rgba(24, 6, 10, 0.78);
+      backdrop-filter: blur(3px);
+      padding: 16px;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .siren-overlay.is-open { display: flex; }
+
+    .siren-panel {
+      width: 100%;
+      max-width: 460px;
+      background: #230d14;
+      border: 2px solid var(--siren-red);
+      border-radius: 16px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: 0 0 45px rgba(255, 42, 60, 0.65);
+    }
+
+    .siren-head {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .rotating-red-light {
+      position: relative;
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #ff9aa3 0%, #ff2a3c 55%, #680711 100%);
+      border: 2px solid #ffd0d5;
+      box-shadow: 0 0 22px #ff2a3c;
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+
+    .rotating-red-light::after {
+      content: '';
+      position: absolute;
+      inset: -6px;
+      background: conic-gradient(from 0deg, rgba(255, 255, 255, 0.92) 0deg 55deg, transparent 55deg 360deg);
+      animation: spinBeacon 0.9s linear infinite;
+    }
+
+    .siren-title {
+      font-family: var(--font-display);
+      font-size: 20px;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #ff7b88;
+    }
+
+    .caller-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px;
+      border-radius: 10px;
+      background: rgba(17, 28, 51, 0.85);
+      border: 1px solid rgba(255, 123, 136, 0.45);
+      flex-wrap: wrap;
+    }
+
+    .caller-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .caller-info img {
+      width: 44px;
+      height: 44px;
+      border-radius: 8px;
+      border: 2px solid var(--accent);
+      object-fit: cover;
+      object-position: 50% 22%;
     }
 
     .vault-header {
@@ -75,6 +182,7 @@
     }
 
     .side-box {
+      position: relative;
       width: var(--side-box);
       height: var(--side-box);
       border-radius: 12px;
@@ -95,14 +203,44 @@
       box-shadow: 0 0 0 2px var(--accent), var(--tile-shadow);
     }
 
-    .side-box img {
+    .side-box img.room-photo {
       width: 100%;
       height: 100%;
       object-fit: cover;
       display: block;
     }
 
-    .side-box--avatar img { object-position: 50% 22%; }
+    .side-box--avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: 50% 22%;
+      display: block;
+    }
+
+    /* Małe ikony postaci nałożone na obrazek pomieszczenia */
+    .room-occupants-overlay {
+      position: absolute;
+      left: 5px;
+      right: 5px;
+      bottom: 5px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 3px;
+      justify-content: flex-start;
+      pointer-events: none;
+    }
+
+    .room-occupant-icon {
+      width: 22px;
+      height: 22px;
+      border-radius: 5px;
+      border: 1.5px solid var(--accent);
+      object-fit: cover;
+      object-position: 50% 22%;
+      background: var(--bg);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.75);
+    }
 
     .side-caption {
       font-size: 11px;
@@ -179,27 +317,30 @@
     .residents-chips {
       display: flex;
       flex-wrap: wrap;
-      gap: 6px;
+      gap: 8px;
     }
 
     .res-chip {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      padding: 4px 10px;
-      border-radius: 999px;
+      gap: 7px;
+      padding: 4px 10px 4px 4px;
+      border-radius: 8px;
       background: var(--tile-bg);
       border: 1px solid var(--border);
       font-size: 11px;
       font-weight: 700;
     }
 
-    .res-chip img {
-      width: 18px;
-      height: 18px;
-      border-radius: 50%;
+    .res-chip-square {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      border: 1.5px solid var(--accent);
       object-fit: cover;
       object-position: 50% 22%;
+      display: block;
+      flex-shrink: 0;
     }
 
     .tiles-grid {
@@ -275,6 +416,7 @@
     }
 
     .tile-media {
+      position: relative;
       width: 100%;
       flex: 1 1 auto;
       min-height: 0;
@@ -419,6 +561,12 @@
       text-transform: uppercase;
     }
 
+    .ui-btn--admit {
+      background: #1b5e3a;
+      border-color: #4ade80;
+      color: #fff;
+    }
+
     .ui-btn--danger {
       background: var(--exit-bg);
       border-color: var(--exit-border);
@@ -445,16 +593,18 @@
       .gear-emblem { height: 76px; }
       .gear-number { font-size: 22px; }
       .vault-title { font-size: 15px; }
+      .room-occupant-icon { width: 18px; height: 18px; }
     }
   </style>
 </head>
 <body>
   <main class="app-wrap">
-    <section class="vault-shell" aria-label="Hall główny Krypty">
+    <section id="vaultShell" class="vault-shell" aria-label="Hall główny Krypty">
       <header class="vault-header">
         <div class="side-card">
           <div class="side-box">
-            <img src="assets/krypta_srodek_2.jpg" alt="Hall główny Krypty" data-fallbacks='["assets/krypta_srodek.jpg","assets/krypata_srodek.jpg"]' onerror="smartImgError(this)" />
+            <img class="room-photo" src="assets/krypta_srodek_2.jpg" alt="Hall główny Krypty" data-fallbacks='["assets/krypta_srodek.jpg","assets/krypata_srodek.jpg"]' onerror="smartImgError(this)" />
+            <div id="hallBoxOccupants" class="room-occupants-overlay"></div>
           </div>
           <div class="side-caption">hall główny</div>
         </div>
@@ -490,6 +640,19 @@
 
     <footer class="app-credit">aplikację wykonał DESIGNER PROJEKTOWANIE i WYKONAWSTWO</footer>
   </main>
+
+  <div id="sirenOverlay" class="siren-overlay" aria-live="assertive">
+    <div class="siren-panel">
+      <div class="siren-head">
+        <div class="rotating-red-light" aria-hidden="true"></div>
+        <div>
+          <div class="siren-title">SYRENA — KTOŚ DZWONI DO KRYPTY</div>
+          <div style="font-size:12px;color:#ffb4bc;">Decyduj: wpuść lub odrzuć, aby wyłączyć syrenę.</div>
+        </div>
+      </div>
+      <div id="sirenCallersList" style="display:flex;flex-direction:column;gap:8px;"></div>
+    </div>
+  </div>
 
   <div id="profileModal" class="modal-backdrop" onclick="if(event.target===this)closeProfileModal()">
     <div class="modal-card" onclick="event.stopPropagation()">
@@ -533,6 +696,8 @@
     const PRESENCE_KEY = 'fs_vault_presence_v1';
     const ADMITTED_KEY = 'fs_admitted_residents_v1';
     const CREDENTIALS_KEY = 'fs_vault_credentials_v1';
+    const CREATORS_KEY = 'fs_vault_creators_v1';
+    const BELL_CALLS_KEY = 'fs_vault_bell_calls_v1';
     const IDLE_TIMEOUT_MS = 10 * 60 * 1000;
 
     const DEAD_STREET_IMGS = [
@@ -548,8 +713,10 @@
     let activeVaultKey = '058';
     let currentUserName = 'michal';
     let currentUserAvatar = 'assets/avatar_1.jpg';
+    let currentIsCreator = true;
     let draftAvatarSrc = 'assets/avatar_1.jpg';
     let idleTimerId = null;
+    let sirenHowlInterval = null;
 
     function smartImgError(imgEl) {
       if (!imgEl) return;
@@ -584,6 +751,129 @@
       return 4;
     }
 
+    function playSirenHowl() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(340, ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(860, ctx.currentTime + 0.45);
+        osc.frequency.exponentialRampToValueAtTime(360, ctx.currentTime + 0.95);
+        gain.gain.setValueAtTime(0.09, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.98);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 1.0);
+      } catch (e) {}
+    }
+
+    function syncSirenState() {
+      const bellMap = readJson(BELL_CALLS_KEY, {});
+      const calls = Array.isArray(bellMap[activeVaultKey]) ? bellMap[activeVaultKey] : [];
+      const pending = calls.filter(function (c) { return c && !c.approved; });
+
+      const shell = document.getElementById('vaultShell');
+      const overlay = document.getElementById('sirenOverlay');
+      const listEl = document.getElementById('sirenCallersList');
+
+      if (!pending.length) {
+        shell.classList.remove('is-siren-active');
+        overlay.classList.remove('is-open');
+        listEl.innerHTML = '';
+        if (sirenHowlInterval) {
+          clearInterval(sirenHowlInterval);
+          sirenHowlInterval = null;
+        }
+        return;
+      }
+
+      shell.classList.add('is-siren-active');
+      overlay.classList.add('is-open');
+
+      listEl.innerHTML = pending.map(function (c) {
+        const realIdx = calls.findIndex(function (x) {
+          return x && String(x.login).toLowerCase() === String(c.login).toLowerCase();
+        });
+        return (
+          '<div class="caller-card">' +
+            '<div class="caller-info">' +
+              '<img src="' + (c.avatarSrc || 'assets/avatar_1.jpg') + '" alt="" onerror="this.style.display=\'none\'" />' +
+              '<div>' +
+                '<div style="font-family:var(--font-display);font-size:16px;color:var(--accent);">' + c.login + '</div>' +
+                '<div style="font-size:11px;color:#ffb4bc;">Dzwoni do Krypty ' + activeVaultKey + '</div>' +
+              '</div>' +
+            '</div>' +
+            '<div style="display:flex;gap:6px;">' +
+              '<button type="button" class="ui-btn ui-btn--admit" onclick="admitCaller(' + realIdx + ')">Wpuść</button>' +
+              '<button type="button" class="ui-btn ui-btn--danger" onclick="rejectCaller(' + realIdx + ')">Odrzuć</button>' +
+            '</div>' +
+          '</div>'
+        );
+      }).join('');
+
+      if (!sirenHowlInterval) {
+        playSirenHowl();
+        sirenHowlInterval = setInterval(playSirenHowl, 1500);
+      }
+    }
+
+    function admitCaller(idx) {
+      if (idx < 0) return;
+      const bellMap = readJson(BELL_CALLS_KEY, {});
+      const calls = Array.isArray(bellMap[activeVaultKey]) ? bellMap[activeVaultKey].slice() : [];
+      const caller = calls[idx];
+      if (!caller) return;
+
+      calls.splice(idx, 1);
+      bellMap[activeVaultKey] = calls;
+      writeJson(BELL_CALLS_KEY, bellMap);
+
+      const admittedMap = readJson(ADMITTED_KEY, {});
+      const list = Array.isArray(admittedMap[activeVaultKey]) ? admittedMap[activeVaultKey].slice() : [];
+      const exists = list.some(function (p) {
+        return p && p.login && String(p.login).toLowerCase() === String(caller.login).toLowerCase();
+      });
+      if (!exists) {
+        list.push({ login: caller.login, avatarSrc: caller.avatarSrc || 'assets/avatar_1.jpg' });
+      }
+      admittedMap[activeVaultKey] = list;
+      writeJson(ADMITTED_KEY, admittedMap);
+
+      renderResidentsChips(list);
+      renderRoomOccupants(list);
+      syncSirenState();
+    }
+
+    function rejectCaller(idx) {
+      if (idx < 0) return;
+      const bellMap = readJson(BELL_CALLS_KEY, {});
+      const calls = Array.isArray(bellMap[activeVaultKey]) ? bellMap[activeVaultKey].slice() : [];
+      calls.splice(idx, 1);
+      bellMap[activeVaultKey] = calls;
+      writeJson(BELL_CALLS_KEY, bellMap);
+      syncSirenState();
+    }
+
+    function ensureCreatorForVault(vKey, fallbackName, fallbackAvatar) {
+      const creatorsMap = readJson(CREATORS_KEY, {});
+      if (creatorsMap[vKey]) return creatorsMap[vKey];
+      const admittedMap = readJson(ADMITTED_KEY, {});
+      const list = Array.isArray(admittedMap[vKey]) ? admittedMap[vKey] : [];
+      const creator = (list[0] && list[0].login) || fallbackName || 'michal';
+      creatorsMap[vKey] = creator;
+      writeJson(CREATORS_KEY, creatorsMap);
+
+      if (!list.length) {
+        admittedMap[vKey] = [{ login: creator, avatarSrc: fallbackAvatar || 'assets/avatar_1.jpg' }];
+        writeJson(ADMITTED_KEY, admittedMap);
+      }
+      return creator;
+    }
+
     function markActivePresence(vKey, userName, avatarSrc) {
       if (!vKey || !userName) return;
       const presenceMap = readJson(PRESENCE_KEY, {});
@@ -594,6 +884,7 @@
       filtered.push({
         login: userName,
         avatarSrc: avatarSrc,
+        room: 'hall',
         lastSeen: Date.now()
       });
       presenceMap[vKey] = filtered;
@@ -615,6 +906,8 @@
       sess.vault = activeVaultKey;
       sess.login = currentUserName;
       sess.avatarSrc = currentUserAvatar;
+      sess.isCreator = currentIsCreator;
+      sess.role = currentIsCreator ? 'admin' : 'member';
       sess.inVault = false;
       sess.exitReason = reason || 'manual';
       writeJson(SESSION_KEY, sess);
@@ -636,17 +929,26 @@
       currentUserName = (sess && sess.login) || 'michal';
       currentUserAvatar = (sess && sess.avatarSrc) || 'assets/avatar_1.jpg';
 
+      const creatorName = ensureCreatorForVault(activeVaultKey, currentUserName, currentUserAvatar);
+      currentIsCreator = Boolean(sess && sess.isCreator) || (String(creatorName).toLowerCase() === String(currentUserName).toLowerCase());
+
+      writeJson(SESSION_KEY, {
+        vault: activeVaultKey,
+        login: currentUserName,
+        avatarSrc: currentUserAvatar,
+        isCreator: currentIsCreator,
+        role: currentIsCreator ? 'admin' : 'member',
+        inVault: true,
+        exitReason: null
+      });
+
       document.getElementById('hallUserCaption').textContent = currentUserName;
       document.getElementById('hallUserAvatar').src = currentUserAvatar;
 
       const admittedMap = readJson(ADMITTED_KEY, {});
-      let admittedList = Array.isArray(admittedMap[activeVaultKey]) ? admittedMap[activeVaultKey] : [];
+      let admittedList = Array.isArray(admittedMap[activeVaultKey]) ? admittedMap[activeVaultKey].slice() : [];
       if (!admittedList.length) {
-        admittedList = [
-          { login: 'michal', avatarSrc: 'assets/avatar_1.jpg' },
-          { login: 'Dorota', avatarSrc: 'assets/avatar_2.jpg' },
-          { login: 'Jan', avatarSrc: 'assets/avatar_3.jpg' }
-        ];
+        admittedList = [{ login: creatorName, avatarSrc: currentUserAvatar }];
         admittedMap[activeVaultKey] = admittedList;
         writeJson(ADMITTED_KEY, admittedMap);
       }
@@ -654,11 +956,35 @@
       markActivePresence(activeVaultKey, currentUserName, currentUserAvatar);
       renderResidentsChips(admittedList);
       renderHallTiles();
+      renderRoomOccupants(admittedList);
+      syncSirenState();
 
+      window.addEventListener('storage', syncSirenState);
       ['click', 'keydown', 'mousemove', 'touchstart', 'scroll'].forEach(function (evName) {
         window.addEventListener(evName, resetIdleTimer, { passive: true });
       });
       resetIdleTimer();
+    }
+
+    function renderRoomOccupants(admittedList) {
+      const presenceMap = readJson(PRESENCE_KEY, {});
+      const presenceList = Array.isArray(presenceMap[activeVaultKey]) ? presenceMap[activeVaultKey] : [];
+
+      const activePeople = admittedList.filter(function (person) {
+        return presenceList.some(function (pr) {
+          return pr && pr.login && String(pr.login).toLowerCase() === String(person.login).toLowerCase();
+        });
+      });
+
+      const iconsHtml = activePeople.map(function (p) {
+        return '<img class="room-occupant-icon" src="' + (p.avatarSrc || 'assets/avatar_1.jpg') + '" alt="' + p.login + '" title="' + p.login + '" onerror="this.style.display=\'none\'" />';
+      }).join('');
+
+      const hallBox = document.getElementById('hallBoxOccupants');
+      if (hallBox) hallBox.innerHTML = iconsHtml;
+
+      const hallTileOverlay = document.getElementById('hallTileOccupants');
+      if (hallTileOverlay) hallTileOverlay.innerHTML = iconsHtml;
     }
 
     function renderResidentsChips(admittedList) {
@@ -673,7 +999,7 @@
         const stateText = isOnline ? '(w Krypcie)' : '(poza Kryptą)';
         return (
           '<span class="res-chip">' +
-            '<img src="' + (person.avatarSrc || 'assets/avatar_1.jpg') + '" alt="" onerror="this.style.display=\'none\'" />' +
+            '<img class="res-chip-square" src="' + (person.avatarSrc || 'assets/avatar_1.jpg') + '" alt="" onerror="this.style.display=\'none\'" />' +
             '<span>' + person.login + ' ' + stateText + '</span>' +
           '</span>'
         );
@@ -731,6 +1057,12 @@
       const newPass = (document.getElementById('profPassInput').value || '').trim();
       const oldName = currentUserName;
 
+      if (currentIsCreator) {
+        const creatorsMap = readJson(CREATORS_KEY, {});
+        creatorsMap[activeVaultKey] = newName;
+        writeJson(CREATORS_KEY, creatorsMap);
+      }
+
       const admittedMap = readJson(ADMITTED_KEY, {});
       const list = Array.isArray(admittedMap[activeVaultKey]) ? admittedMap[activeVaultKey].slice() : [];
       let found = false;
@@ -750,9 +1082,7 @@
       if (newPass) {
         const credsMap = readJson(CREDENTIALS_KEY, {});
         const vCreds = credsMap[activeVaultKey] || {};
-        if (oldName !== newName && vCreds[oldName]) {
-          delete vCreds[oldName];
-        }
+        if (oldName !== newName && vCreds[oldName]) delete vCreds[oldName];
         vCreds[newName] = newPass;
         credsMap[activeVaultKey] = vCreds;
         writeJson(CREDENTIALS_KEY, credsMap);
@@ -763,16 +1093,20 @@
       currentUserAvatar = draftAvatarSrc;
       markActivePresence(activeVaultKey, currentUserName, currentUserAvatar);
 
-      const sess = readJson(SESSION_KEY, null) || {};
-      sess.vault = activeVaultKey;
-      sess.login = currentUserName;
-      sess.avatarSrc = currentUserAvatar;
-      sess.inVault = true;
-      writeJson(SESSION_KEY, sess);
+      writeJson(SESSION_KEY, {
+        vault: activeVaultKey,
+        login: currentUserName,
+        avatarSrc: currentUserAvatar,
+        isCreator: currentIsCreator,
+        role: currentIsCreator ? 'admin' : 'member',
+        inVault: true,
+        exitReason: null
+      });
 
       document.getElementById('hallUserCaption').textContent = currentUserName;
       document.getElementById('hallUserAvatar').src = currentUserAvatar;
       renderResidentsChips(updatedList);
+      renderRoomOccupants(updatedList);
       closeProfileModal();
     }
 
@@ -800,10 +1134,13 @@
           '<div class="tile-sub">PRACOPLANER I ŻARŁOPLAN</div>' +
           '<div class="tile-media"><img class="tile-img" src="assets/planer.jpg" alt="Terminarz / Planer" data-fallbacks=\'["assets/PLANER.jpg"]\' onerror="smartImgError(this)" /></div>' +
         '</button>',
-        '<button type="button" class="hall-tile" onclick="window.location.href=\'planer.html\'">' +
-          '<div class="tile-title">GOTOWANIE</div>' +
-          '<div class="tile-sub">POSIŁKI I PRZEPISY KRYPTY</div>' +
-          '<div class="tile-media"><img class="tile-img" src="assets/gotuje.jpg" alt="Gotowanie" data-fallbacks=\'["assets/gotuje.JPG"]\' onerror="smartImgError(this)" /></div>' +
+        '<button type="button" class="hall-tile" onclick="window.scrollTo({top:0,behavior:\'smooth\'})">' +
+          '<div class="tile-title">HALL GŁÓWNY</div>' +
+          '<div class="tile-sub">OBECNI W KRYPCIE</div>' +
+          '<div class="tile-media">' +
+            '<img class="tile-img" src="assets/krypta_srodek_2.jpg" alt="Hall główny" data-fallbacks=\'["assets/krypta_srodek.jpg"]\' onerror="smartImgError(this)" />' +
+            '<div id="hallTileOccupants" class="room-occupants-overlay"></div>' +
+          '</div>' +
         '</button>',
         '<button type="button" class="hall-tile" onclick="window.location.href=\'zakupy.html\'">' +
           '<div class="tile-title">ZAKUPY</div>' +
@@ -846,6 +1183,8 @@
       }
 
       grid.innerHTML = baseTiles.concat(deadTiles).concat([leaveTile]).join('');
+      const admittedMap = readJson(ADMITTED_KEY, {});
+      renderRoomOccupants(Array.isArray(admittedMap[activeVaultKey]) ? admittedMap[activeVaultKey] : []);
     }
 
     window.addEventListener('resize', renderHallTiles);
