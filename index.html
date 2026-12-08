@@ -4,342 +4,47 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>FAMILY SHELTER — Wejście i Zakładanie Krypty</title>
+  <link rel="stylesheet" href="css/style.css" />
   <style>
-    :root {
-      --bg: #111c33;
-      --surface: #182747;
-      --tile-bg: #3b5f9e;
-      --tile-bg-hover: #456db3;
-      --panel-bg: #1e3159;
-      --border: #557bc2;
-      --border-sub: #3c5991;
-      --text: #f4f7ff;
-      --muted: #c8d8f8;
-      --gear-blue: #2f4d8a;
-      --accent: #f5c418;
-      --accent-ink: #111c33;
-      --alarm-bg: #6b1d26;
-      --alarm-border: #ff6b7b;
-      --ok-bg: #1b5e3a;
-      --ok-border: #4ade80;
-      --tile-aspect: 6 / 5;
-      --tile-shadow: 0 8px 18px rgba(6, 11, 22, 0.55);
-      --font-display: 'Futura Condensed ExtraBold', 'Futura Condensed', Futura, 'Arial Narrow', Impact, sans-serif;
-      --font-ui: 'Gill Sans', 'Trebuchet MS', system-ui, -apple-system, sans-serif;
-    }
-
-    * { box-sizing: border-box; }
-
     @keyframes alarmPulse {
       0%, 100% { box-shadow: 0 0 0 0 rgba(255, 107, 123, 0.65); }
       50% { box-shadow: 0 0 0 8px rgba(255, 107, 123, 0); }
     }
-
-    body {
-      margin: 0;
-      padding: 16px;
-      background: var(--bg);
-      color: var(--text);
-      font-family: var(--font-ui);
-    }
-
-    .app-wrap {
-      max-width: 980px;
-      margin: 0 auto;
-    }
-
-    .entry-shell {
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-      padding: 18px;
-      background: var(--surface);
-      border: 1.5px solid var(--border);
-      border-radius: 16px;
-      box-shadow: 0 14px 32px rgba(5, 10, 20, 0.65);
-    }
-
-    .entry-header {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 6px;
-      text-align: center;
-      padding: 14px;
-      border-radius: 12px;
-      background: var(--panel-bg);
-      border: 1.5px solid var(--border-sub);
-    }
-
-    .gear-emblem {
-      position: relative;
-      height: 108px;
-      aspect-ratio: 220 / 120;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .gear-graphic {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      object-fit: contain;
-      display: block;
-    }
-
-    .gear-number {
-      position: relative;
-      z-index: 2;
-      font-family: var(--font-display);
-      font-size: 32px;
-      font-weight: 900;
-      font-style: italic;
-      color: var(--gear-blue);
-      line-height: 1;
-    }
-
-    .entry-title {
-      font-family: var(--font-display);
-      font-size: 24px;
-      font-weight: 900;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      color: var(--accent);
-    }
-
-    .mode-switch-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
-
+    .entry-header { display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; }
+    .entry-title { font-size: 24px; }
+    .mode-switch-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .mode-tab-btn {
-      padding: 10px 12px;
-      border-radius: 10px;
-      border: 1.5px solid var(--border);
-      background: var(--panel-bg);
-      color: var(--text);
-      font-family: var(--font-display);
-      font-size: 14px;
-      font-weight: 900;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      cursor: pointer;
+      padding: 10px 12px; border-radius: 10px; border: 1.5px solid var(--border);
+      background: var(--panel-bg); color: var(--text); font-family: var(--font-display);
+      font-size: 14px; font-weight: 900; letter-spacing: 0.06em; text-transform: uppercase; cursor: pointer;
     }
-
-    .mode-tab-btn.is-active {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: var(--accent-ink);
-    }
-
+    .mode-tab-btn.is-active { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
     .quick-remembered-box {
-      display: none;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 12px 14px;
-      border-radius: 12px;
-      background: rgba(59, 95, 158, 0.35);
-      border: 1.5px solid var(--accent);
+      display: none; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 12px 14px; border-radius: 12px; background: rgba(59, 95, 158, 0.35); border: 1.5px solid var(--accent);
     }
-
     .quick-remembered-box.is-visible { display: flex; }
-
-    .quick-person {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      min-width: 0;
-    }
-
+    .quick-person { display: flex; align-items: center; gap: 12px; min-width: 0; }
     .quick-person img {
-      width: 58px;
-      height: 58px;
-      border-radius: 10px;
-      border: 2px solid var(--accent);
-      object-fit: cover;
-      object-position: 50% 22%;
-      flex-shrink: 0;
+      width: 58px; height: 58px; border-radius: 10px; border: 2px solid var(--accent);
+      object-fit: cover; object-position: 50% 22%; flex-shrink: 0;
     }
-
     .alarm-box {
-      display: none;
-      flex-direction: column;
-      gap: 10px;
-      padding: 12px 14px;
-      border-radius: 12px;
-      background: rgba(107, 29, 38, 0.42);
-      border: 1.5px solid var(--alarm-border);
-      animation: alarmPulse 1.8s infinite;
+      display: none; flex-direction: column; gap: 10px; padding: 12px 14px; border-radius: 12px;
+      background: rgba(107, 29, 38, 0.42); border: 1.5px solid #ff6b7b; animation: alarmPulse 1.8s infinite;
     }
-
     .alarm-box.is-visible { display: flex; }
-
     .alarm-call-row {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding: 8px 10px;
-      border-radius: 8px;
-      background: rgba(17, 28, 51, 0.78);
-      border: 1px solid var(--border-sub);
-      font-size: 12px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 8px 10px; border-radius: 8px; background: rgba(17, 28, 51, 0.78); border: 1px solid var(--border-sub); font-size: 12px;
     }
-
-    .form-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-      gap: 12px;
-      padding: 14px;
-      border-radius: 12px;
-      background: var(--panel-bg);
-      border: 1.5px solid var(--border-sub);
-    }
-
-    .field-label {
-      display: block;
-      font-size: 11px;
-      color: var(--muted);
-      margin-bottom: 4px;
-    }
-
-    .field-input {
-      width: 100%;
-      padding: 9px 11px;
-      border-radius: 8px;
-      border: 1px solid var(--border-sub);
-      background: var(--bg);
-      color: var(--text);
-      font-family: var(--font-ui);
-      font-size: 13px;
-    }
-
-    .avatar-grid {
-      display: grid;
-      grid-template-columns: repeat(8, minmax(0, 1fr));
-      gap: 6px;
-    }
-
-    .avatar-tile {
-      padding: 0;
-      aspect-ratio: 1 / 1;
-      border-radius: 8px;
-      border: 2px solid var(--border-sub);
-      overflow: hidden;
-      background: var(--bg);
-      cursor: pointer;
-    }
-
-    .avatar-tile.is-selected {
-      border-color: var(--accent);
-      box-shadow: 0 0 0 2px var(--accent);
-    }
-
-    .avatar-tile img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      object-position: 50% 22%;
-      display: block;
-    }
-
-    .tiles-action-row {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
-      gap: 12px;
-    }
-
-    .action-tile {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      width: 100%;
-      aspect-ratio: var(--tile-aspect);
-      padding: 12px;
-      border-radius: 12px;
-      border: 2px solid var(--accent);
-      background: var(--tile-bg);
-      color: var(--accent);
-      font-family: var(--font-display);
-      font-size: 16px;
-      font-weight: 900;
-      letter-spacing: 0.07em;
-      text-transform: uppercase;
-      text-align: center;
-      cursor: pointer;
-      box-shadow: var(--tile-shadow);
-    }
-
-    .action-tile:hover {
-      background: var(--tile-bg-hover);
-      transform: translateY(-2px);
-    }
-
-    .action-tile--ring {
-      background: #47285e;
-      border-color: #f472b6;
-      color: #ffd1ea;
-    }
-
-    .action-tile--ring:hover {
-      background: #5a3277;
-    }
-
-    .ui-btn {
-      padding: 7px 12px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: var(--tile-bg);
-      color: var(--text);
-      font-family: var(--font-ui);
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .ui-btn--accent {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: var(--accent-ink);
-      font-family: var(--font-display);
-      letter-spacing: 0.05em;
-      text-transform: uppercase;
-    }
-
-    .ui-btn--approve {
-      background: var(--ok-bg);
-      border-color: var(--ok-border);
-      color: #fff;
-    }
-
-    .ui-btn--reject {
-      background: var(--alarm-bg);
-      border-color: var(--alarm-border);
-      color: #fff;
-    }
-
-    .status-note {
-      font-size: 12px;
-      color: var(--muted);
-      text-align: center;
-      min-height: 18px;
-    }
-
-    .app-credit {
-      margin-top: 12px;
-      text-align: center;
-      font-size: 10px;
-      letter-spacing: 0.05em;
-      color: rgba(200, 216, 248, 0.52);
-    }
-
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+    .avatar-grid { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 6px; }
+    .tiles-action-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; }
+    .action-tile { aspect-ratio: var(--tile-aspect); justify-content: center; border: 2px solid var(--accent); color: var(--accent); font-family: var(--font-display); font-size: 16px; font-weight: 900; letter-spacing: 0.07em; text-transform: uppercase; }
+    .action-tile--ring { background: #47285e; border-color: #f472b6; color: #ffd1ea; }
+    .action-tile--ring:hover { background: #5a3277; }
+    .status-note { font-size: 12px; color: var(--muted); text-align: center; min-height: 18px; }
     @media (max-width: 600px) {
       .avatar-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
       .quick-remembered-box.is-visible { flex-direction: column; align-items: stretch; }
@@ -348,14 +53,14 @@
   </style>
 </head>
 <body>
-  <main class="app-wrap">
-    <section class="entry-shell" aria-label="Ekran wejścia i zakładania Krypty">
-      <header class="entry-header">
+  <main class="app-wrap app-wrap--narrow">
+    <section class="shell-card" aria-label="Ekran wejścia i zakładania Krypty">
+      <header class="entry-header panel-box">
         <div class="gear-emblem">
           <img class="gear-graphic" src="assets/logo_vault_tec_3.svg" alt="" aria-hidden="true" onerror="this.style.display='none'" />
           <span id="entryVaultNumber" class="gear-number">058</span>
         </div>
-        <div id="entryHeaderTitle" class="entry-title">WEJŚCIE DO KRYPTY</div>
+        <div id="entryHeaderTitle" class="display-heading entry-title">WEJŚCIE DO KRYPTY</div>
       </header>
 
       <div class="mode-switch-row">
@@ -381,7 +86,7 @@
         <div id="alarmCallsList" style="display:flex;flex-direction:column;gap:6px;"></div>
       </div>
 
-      <div class="form-grid">
+      <div class="form-grid panel-box">
         <div>
           <label class="field-label" for="vaultInput">Numer Krypty</label>
           <input id="vaultInput" class="field-input" type="text" value="058" oninput="onFormChange()" />
@@ -402,12 +107,12 @@
       </div>
 
       <div id="enterActionsRow" class="tiles-action-row">
-        <button type="button" class="action-tile" onclick="handleEnterClick()">Wejdź do Krypty</button>
-        <button type="button" class="action-tile action-tile--ring" onclick="ringVaultBell()">🔔 Zadzwoń (Domownik)</button>
+        <button type="button" class="tile-card action-tile" onclick="handleEnterClick()">Wejdź do Krypty</button>
+        <button type="button" class="tile-card action-tile action-tile--ring" onclick="ringVaultBell()">🔔 Zadzwoń (Domownik)</button>
       </div>
 
-      <div id="createActionsRow" class="tiles-action-row" style="display:none;">
-        <button type="button" class="action-tile" onclick="handleCreateVaultClick()">Załóż Kryptę i wejdź</button>
+      <div id="createActionsRow" class="tiles-action-row hidden">
+        <button type="button" class="tile-card action-tile" onclick="handleCreateVaultClick()">Załóż Kryptę i wejdź</button>
       </div>
 
       <div id="entryStatusNote" class="status-note"></div>
@@ -416,27 +121,14 @@
     <footer class="app-credit">aplikację wykonał DESIGNER PROJEKTOWANIE i WYKONAWSTWO</footer>
   </main>
 
+  <script src="js/shared.js"></script>
   <script>
-    const SESSION_KEY = 'fs_vault_session_v1';
-    const PRESENCE_KEY = 'fs_vault_presence_v1';
-    const ADMITTED_KEY = 'fs_admitted_residents_v1';
-    const CREDENTIALS_KEY = 'fs_vault_credentials_v1';
-    const BELL_CALLS_KEY = 'fs_vault_bell_calls_v1';
-    const CREATORS_KEY = 'fs_vault_creators_v1';
+    const K = window.VaultCore.keys;
+    const readJson = window.VaultCore.readJson;
+    const writeJson = window.VaultCore.writeJson;
 
     let entryMode = 'enter';
     let selectedAvatar = 'assets/avatar_1.jpg';
-
-    function readJson(key, fallback) {
-      try {
-        const raw = localStorage.getItem(key);
-        return raw ? JSON.parse(raw) : fallback;
-      } catch (e) { return fallback; }
-    }
-
-    function writeJson(key, value) {
-      try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) {}
-    }
 
     function playBellAlarmBeep() {
       try {
@@ -458,18 +150,7 @@
     }
 
     function renderAvatarGrid() {
-      const grid = document.getElementById('avatarGrid');
-      const items = Array.from({ length: 16 }, function (_, i) {
-        return 'assets/avatar_' + (i + 1) + '.jpg';
-      });
-      grid.innerHTML = items.map(function (src) {
-        const sel = src === selectedAvatar ? 'is-selected' : '';
-        return (
-          '<button type="button" class="avatar-tile ' + sel + '" onclick="selectAvatar(\'' + src + '\')">' +
-            '<img src="' + src + '" alt="" onerror="this.style.display=\'none\'" />' +
-          '</button>'
-        );
-      }).join('');
+      window.VaultCore.renderAvatarPicker('avatarGrid', selectedAvatar, 'selectAvatar');
     }
 
     function selectAvatar(src) {
@@ -485,14 +166,14 @@
       document.getElementById('passLabel').textContent = entryMode === 'create'
         ? 'Hasło twórcy (administratora Krypty)'
         : 'Hasło (wymagane dla administratora)';
-      document.getElementById('enterActionsRow').style.display = entryMode === 'enter' ? 'grid' : 'none';
-      document.getElementById('createActionsRow').style.display = entryMode === 'create' ? 'grid' : 'none';
+      document.getElementById('enterActionsRow').classList.toggle('hidden', entryMode !== 'enter');
+      document.getElementById('createActionsRow').classList.toggle('hidden', entryMode !== 'create');
       refreshEntryUi();
     }
 
     function isPersonAdmitted(vKey, loginName) {
       if (!loginName) return false;
-      const admittedMap = readJson(ADMITTED_KEY, {});
+      const admittedMap = readJson(K.admitted, {});
       const list = Array.isArray(admittedMap[vKey]) ? admittedMap[vKey] : [];
       return list.some(function (p) {
         return p && p.login && String(p.login).toLowerCase() === String(loginName).toLowerCase();
@@ -501,16 +182,16 @@
 
     function isVaultCreatorLogin(vKey, loginName) {
       if (!loginName) return false;
-      const creatorsMap = readJson(CREATORS_KEY, {});
+      const creatorsMap = readJson(K.creators, {});
       const creatorName = creatorsMap[vKey];
       if (creatorName && String(creatorName).toLowerCase() === String(loginName).toLowerCase()) return true;
-      const admittedMap = readJson(ADMITTED_KEY, {});
+      const admittedMap = readJson(K.admitted, {});
       const list = Array.isArray(admittedMap[vKey]) ? admittedMap[vKey] : [];
       return Boolean(list[0] && String(list[0].login).toLowerCase() === String(loginName).toLowerCase());
     }
 
     function renderBellCalls(vKey) {
-      const bellMap = readJson(BELL_CALLS_KEY, {});
+      const bellMap = readJson(K.bellCalls, {});
       const calls = Array.isArray(bellMap[vKey]) ? bellMap[vKey] : [];
       const box = document.getElementById('alarmPendingBox');
       const listEl = document.getElementById('alarmCallsList');
@@ -532,7 +213,7 @@
             '<span><strong>' + c.login + '</strong> (Krypta ' + vKey + ') — ' + statusBadge + '</span>' +
             '<div style="display:flex;gap:6px;flex-wrap:wrap;">' +
               approveBtn +
-              '<button type="button" class="ui-btn ui-btn--reject" onclick="rejectCall(\'' + vKey + '\', ' + i + ')">Odrzuć</button>' +
+              '<button type="button" class="ui-btn ui-btn--danger" onclick="rejectCall(\'' + vKey + '\', ' + i + ')">Odrzuć</button>' +
             '</div>' +
           '</div>'
         );
@@ -549,111 +230,89 @@
         return;
       }
 
-      const bellMap = readJson(BELL_CALLS_KEY, {});
+      const bellMap = readJson(K.bellCalls, {});
       const calls = Array.isArray(bellMap[vKey]) ? bellMap[vKey].slice() : [];
       const existingIdx = calls.findIndex(function (c) {
         return c && String(c.login).toLowerCase() === loginName.toLowerCase();
       });
 
-      const callRecord = {
-        login: loginName,
-        avatarSrc: selectedAvatar,
-        approved: false,
-        ts: Date.now()
-      };
-
-      if (existingIdx >= 0) {
-        calls[existingIdx] = callRecord;
-      } else {
-        calls.push(callRecord);
-      }
+      const callRecord = { login: loginName, avatarSrc: selectedAvatar, approved: false, ts: Date.now() };
+      if (existingIdx >= 0) calls[existingIdx] = callRecord;
+      else calls.push(callRecord);
 
       bellMap[vKey] = calls;
-      writeJson(BELL_CALLS_KEY, bellMap);
+      writeJson(K.bellCalls, bellMap);
       playBellAlarmBeep();
       note.textContent = '🔔 Dzwonek i alarm wysłany do Krypty ' + vKey + '. Oczekiwanie na zgodę administratora.';
       renderBellCalls(vKey);
     }
 
     function adminApproveCall(vKey, idx) {
-      const bellMap = readJson(BELL_CALLS_KEY, {});
+      const bellMap = readJson(K.bellCalls, {});
       const calls = Array.isArray(bellMap[vKey]) ? bellMap[vKey].slice() : [];
       if (!calls[idx]) return;
       calls[idx].approved = true;
       bellMap[vKey] = calls;
-      writeJson(BELL_CALLS_KEY, bellMap);
+      writeJson(K.bellCalls, bellMap);
 
-      const admittedMap = readJson(ADMITTED_KEY, {});
-      const admList = Array.isArray(admittedMap[vKey]) ? admListOrDefault(admittedMap[vKey]) : [];
+      const admittedMap = readJson(K.admitted, {});
+      const admList = Array.isArray(admittedMap[vKey]) ? admittedMap[vKey].slice() : [];
       const exists = admList.some(function (p) {
-        return p && String(p.login).toLowerCase() === String(calls[idx].login).toLowerCase();
+        return p && p.login && String(p.login).toLowerCase() === String(calls[idx].login).toLowerCase();
       });
-      if (!exists) {
-        admList.push({ login: calls[idx].login, avatarSrc: calls[idx].avatarSrc || selectedAvatar });
-      }
+      if (!exists) admList.push({ login: calls[idx].login, avatarSrc: calls[idx].avatarSrc || selectedAvatar });
       admittedMap[vKey] = admList;
-      writeJson(ADMITTED_KEY, admittedMap);
+      writeJson(K.admitted, admittedMap);
 
       document.getElementById('entryStatusNote').textContent = 'Administrator wyraził zgodę dla domownika: ' + calls[idx].login + '.';
       renderBellCalls(vKey);
       refreshEntryUi();
     }
 
-    function admListOrDefault(arr) {
-      return Array.isArray(arr) ? arr.slice() : [];
-    }
-
     function rejectCall(vKey, idx) {
-      const bellMap = readJson(BELL_CALLS_KEY, {});
+      const bellMap = readJson(K.bellCalls, {});
       const calls = Array.isArray(bellMap[vKey]) ? bellMap[vKey].slice() : [];
       calls.splice(idx, 1);
       bellMap[vKey] = calls;
-      writeJson(BELL_CALLS_KEY, bellMap);
+      writeJson(K.bellCalls, bellMap);
       renderBellCalls(vKey);
     }
 
     function enterApprovedMember(vKey, idx) {
-      const bellMap = readJson(BELL_CALLS_KEY, {});
+      const bellMap = readJson(K.bellCalls, {});
       const calls = Array.isArray(bellMap[vKey]) ? bellMap[vKey].slice() : [];
       const item = calls[idx];
       if (!item || !item.approved) return;
       calls.splice(idx, 1);
       bellMap[vKey] = calls;
-      writeJson(BELL_CALLS_KEY, bellMap);
+      writeJson(K.bellCalls, bellMap);
       completeVaultEntry(vKey, item.login, item.avatarSrc || selectedAvatar, false);
     }
 
     function completeVaultEntry(vKey, loginName, avatarSrc, isCreator) {
-      const admittedMap = readJson(ADMITTED_KEY, {});
+      const admittedMap = readJson(K.admitted, {});
       const list = Array.isArray(admittedMap[vKey]) ? admittedMap[vKey].slice() : [];
       const idx = list.findIndex(function (p) {
         return p && p.login && String(p.login).toLowerCase() === String(loginName).toLowerCase();
       });
-      if (idx >= 0) {
-        list[idx] = { login: loginName, avatarSrc: avatarSrc || list[idx].avatarSrc };
-      } else {
-        list.push({ login: loginName, avatarSrc: avatarSrc });
-      }
+      if (idx >= 0) list[idx] = { login: loginName, avatarSrc: avatarSrc || list[idx].avatarSrc };
+      else list.push({ login: loginName, avatarSrc: avatarSrc });
       admittedMap[vKey] = list;
-      writeJson(ADMITTED_KEY, admittedMap);
+      writeJson(K.admitted, admittedMap);
 
-      const presenceMap = readJson(PRESENCE_KEY, {});
+      const presenceMap = readJson(K.presence, {});
       const pList = Array.isArray(presenceMap[vKey]) ? presenceMap[vKey].slice() : [];
       const filtered = pList.filter(function (p) {
         return p && p.login && String(p.login).toLowerCase() !== String(loginName).toLowerCase();
       });
       filtered.push({ login: loginName, avatarSrc: avatarSrc, lastSeen: Date.now() });
       presenceMap[vKey] = filtered;
-      writeJson(PRESENCE_KEY, presenceMap);
+      writeJson(K.presence, presenceMap);
 
-      writeJson(SESSION_KEY, {
-        vault: vKey,
-        login: loginName,
-        avatarSrc: avatarSrc,
-        isCreator: Boolean(isCreator),
-        role: isCreator ? 'admin' : 'member',
-        inVault: true,
-        exitReason: null
+      writeJson(K.session, {
+        vault: vKey, login: loginName, avatarSrc: avatarSrc,
+        isCreator: Boolean(isCreator), role: isCreator ? 'admin' : 'member',
+        inVault: true, exitReason: null
       });
 
       window.location.href = 'krypta.html';
@@ -670,16 +329,16 @@
         return;
       }
 
-      const creatorsMap = readJson(CREATORS_KEY, {});
+      const creatorsMap = readJson(K.creators, {});
       creatorsMap[vKey] = loginName;
-      writeJson(CREATORS_KEY, creatorsMap);
+      writeJson(K.creators, creatorsMap);
 
       if (passVal) {
-        const credsMap = readJson(CREDENTIALS_KEY, {});
+        const credsMap = readJson(K.credentials, {});
         const vCreds = credsMap[vKey] || {};
         vCreds[loginName] = passVal;
         credsMap[vKey] = vCreds;
-        writeJson(CREDENTIALS_KEY, credsMap);
+        writeJson(K.credentials, credsMap);
       }
 
       completeVaultEntry(vKey, loginName, selectedAvatar, true);
@@ -698,7 +357,7 @@
 
       const isCreator = isVaultCreatorLogin(vKey, loginName);
       const admitted = isPersonAdmitted(vKey, loginName);
-      const credsMap = readJson(CREDENTIALS_KEY, {});
+      const credsMap = readJson(K.credentials, {});
       const vCreds = credsMap[vKey] || {};
 
       if (isCreator) {
@@ -709,7 +368,7 @@
         if (passVal) {
           vCreds[loginName] = passVal;
           credsMap[vKey] = vCreds;
-          writeJson(CREDENTIALS_KEY, credsMap);
+          writeJson(K.credentials, credsMap);
         }
         completeVaultEntry(vKey, loginName, selectedAvatar, true);
         return;
@@ -730,16 +389,12 @@
     function enterQuickRemembered() {
       const vKey = (document.getElementById('vaultInput').value || '058').trim() || '058';
       const loginVal = (document.getElementById('loginInput').value || '').trim();
-      const admittedMap = readJson(ADMITTED_KEY, {});
+      const admittedMap = readJson(K.admitted, {});
       const list = Array.isArray(admittedMap[vKey]) ? admittedMap[vKey] : [];
       if (!list.length) return;
-
-      const match = loginVal
-        ? list.find(function (p) { return p && String(p.login).toLowerCase() === loginVal.toLowerCase(); })
-        : list[0];
+      const match = loginVal ? list.find(function (p) { return p && String(p.login).toLowerCase() === loginVal.toLowerCase(); }) : list[0];
       const target = match || list[0];
-      const isCreator = isVaultCreatorLogin(vKey, target.login);
-      completeVaultEntry(vKey, target.login, target.avatarSrc || selectedAvatar, isCreator);
+      completeVaultEntry(vKey, target.login, target.avatarSrc || selectedAvatar, isVaultCreatorLogin(vKey, target.login));
     }
 
     function refreshEntryUi() {
@@ -747,8 +402,8 @@
       const loginVal = (document.getElementById('loginInput').value || '').trim();
       document.getElementById('entryVaultNumber').textContent = vKey;
 
-      const sess = readJson(SESSION_KEY, null);
-      const admittedMap = readJson(ADMITTED_KEY, {});
+      const sess = readJson(K.session, null);
+      const admittedMap = readJson(K.admitted, {});
       const list = Array.isArray(admittedMap[vKey]) ? admittedMap[vKey] : [];
       const remembered = loginVal
         ? list.find(function (p) { return p && String(p.login).toLowerCase() === loginVal.toLowerCase(); })
@@ -764,27 +419,18 @@
       }
 
       renderBellCalls(vKey);
-
       const note = document.getElementById('entryStatusNote');
       if (sess && sess.exitReason === 'idle_10m' && !note.textContent) {
         note.textContent = 'Wylogowano po 10 minutach bezczynności. Możesz wejść ponownie jednym kliknięciem.';
       }
     }
 
-    function onFormChange() {
-      refreshEntryUi();
-    }
+    function onFormChange() { refreshEntryUi(); }
 
-    const initialSess = readJson(SESSION_KEY, null);
-    if (initialSess && initialSess.vault) {
-      document.getElementById('vaultInput').value = initialSess.vault;
-    }
-    if (initialSess && initialSess.login) {
-      document.getElementById('loginInput').value = initialSess.login;
-    }
-    if (initialSess && initialSess.avatarSrc) {
-      selectedAvatar = initialSess.avatarSrc;
-    }
+    const initialSess = readJson(K.session, null);
+    if (initialSess && initialSess.vault) document.getElementById('vaultInput').value = initialSess.vault;
+    if (initialSess && initialSess.login) document.getElementById('loginInput').value = initialSess.login;
+    if (initialSess && initialSess.avatarSrc) selectedAvatar = initialSess.avatarSrc;
 
     renderAvatarGrid();
     refreshEntryUi();

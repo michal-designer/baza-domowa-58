@@ -7,881 +7,123 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
   <style>
-    :root {
-      --bg: #111c33;
-      --surface: #182747;
-      --tile-bg: #3b5f9e;
-      --tile-bg-hover: #456db3;
-      --panel-bg: #1e3159;
-      --border: #557bc2;
-      --border-sub: #3c5991;
-      --text: #f4f7ff;
-      --muted: #c8d8f8;
-      --gear-blue: #2f4d8a;
-      --accent: #f5c418;
-      --vt-green: #39ff5a;
-      --exit-bg: #6b1d26;
-      --exit-bg-hover: #83242f;
-      --exit-border: #d95363;
-      --accent-ink: #111c33;
-      --tile-aspect: 6 / 5;
-      --tile-shadow: 0 8px 18px rgba(6, 11, 22, 0.55);
-      --font-display: 'Futura Condensed ExtraBold', 'Futura Condensed', Futura, 'Arial Narrow', Impact, sans-serif;
-      --font-ui: 'Gill Sans', 'Trebuchet MS', system-ui, -apple-system, sans-serif;
-      --font-vt: 'VT323', 'Courier New', monospace;
-    }
-
-    * { box-sizing: border-box; }
-
-    body {
-      margin: 0;
-      padding: 16px;
-      background: var(--bg);
-      color: var(--text);
-      font-family: var(--font-ui);
-    }
-
-    .app-wrap {
-      max-width: 1120px;
-      margin: 0 auto;
-    }
-
-    @keyframes activeDayFlow {
-      0%   { background-position: 0% 50%; }
-      50%  { background-position: 100% 50%; }
-      100% { background-position: 0% 50%; }
-    }
-
-    @keyframes dayRippleWave {
-      0% {
-        transform: translate(-50%, -50%) scale(0.15);
-        opacity: 0.75;
-      }
-      100% {
-        transform: translate(-50%, -50%) scale(3.8);
-        opacity: 0;
-      }
-    }
-
-    .planner-shell {
-      position: relative;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-      padding: 16px;
-      background: var(--surface);
-      border: 1.5px solid var(--border);
-      border-radius: 16px;
-      box-shadow: 0 14px 32px rgba(5, 10, 20, 0.65);
-      overflow: hidden;
-    }
-
+    @keyframes activeDayFlow { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
+    @keyframes dayRippleWave { 0% { transform: translate(-50%, -50%) scale(0.15); opacity: 0.75; } 100% { transform: translate(-50%, -50%) scale(3.8); opacity: 0; } }
     .planner-header {
-      --side-box: 108px;
-      position: relative;
-      display: grid;
-      grid-template-columns: var(--side-box) minmax(0, 1fr) var(--side-box);
-      align-items: center;
-      gap: 14px;
-      padding: 12px 16px;
+      --side-box: 108px; position: relative; display: grid;
+      grid-template-columns: var(--side-box) minmax(0, 1fr) var(--side-box); align-items: center; gap: 14px; padding: 12px 16px;
       background-color: var(--panel-bg);
-      background-image:
-        linear-gradient(180deg, rgba(24, 39, 71, 0.84) 0%, rgba(30, 49, 89, 0.88) 100%),
-        var(--header-bg-img, url('assets/planer.jpg'));
-      background-size: 100% 100%, 135% auto;
-      background-position: center, 50% 42%;
-      background-repeat: no-repeat;
-      border: 1.5px solid var(--border-sub);
-      border-radius: 12px;
-      box-shadow: var(--tile-shadow);
-      overflow: hidden;
+      background-image: linear-gradient(180deg, rgba(24, 39, 71, 0.84) 0%, rgba(30, 49, 89, 0.88) 100%), var(--header-bg-img, url('assets/planer.jpg'));
+      background-size: 100% 100%, 135% auto; background-position: center, 50% 42%; background-repeat: no-repeat; overflow: hidden;
     }
-
-    .planner-header > * {
-      position: relative;
-      z-index: 1;
-    }
-
-    .side-card {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 5px;
-      min-width: 0;
-    }
-
-    .side-box {
-      width: var(--side-box);
-      height: var(--side-box);
-      border-radius: 12px;
-      border: 2px solid var(--accent);
-      overflow: hidden;
-      background: var(--tile-bg);
-      box-shadow: var(--tile-shadow);
-      flex-shrink: 0;
-    }
-
-    .side-box--clickable {
-      cursor: pointer;
-      transition: transform 0.14s ease, box-shadow 0.14s ease;
-    }
-
-    .side-box--clickable:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 0 0 2px var(--accent), var(--tile-shadow);
-    }
-
-    .side-box img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
-
-    .side-box--avatar img { object-position: 50% 22%; }
-
-    .side-caption {
-      font-size: 11px;
-      color: var(--muted);
-      text-align: center;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      max-width: 100%;
-    }
-
-    .header-center {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      gap: 6px;
-      min-width: 0;
-    }
-
-    .gear-emblem {
-      position: relative;
-      height: 108px;
-      aspect-ratio: 220 / 120;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .gear-graphic {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      object-fit: contain;
-      display: block;
-    }
-
-    .gear-number {
-      position: relative;
-      z-index: 2;
-      font-family: var(--font-display);
-      font-size: 32px;
-      font-weight: 900;
-      font-style: italic;
-      color: var(--gear-blue);
-      line-height: 1;
-    }
-
-    .page-title {
-      font-family: var(--font-display);
-      font-size: 22px;
-      font-weight: 900;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      color: var(--accent);
-      line-height: 1.05;
-    }
-
-    .mini-btn {
-      padding: 5px 10px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: var(--tile-bg);
-      color: var(--text);
-      font-family: var(--font-ui);
-      font-size: 11px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .mini-btn:hover {
-      border-color: var(--accent);
-      background: var(--tile-bg-hover);
-    }
-
-    .mini-btn--accent {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: var(--accent-ink);
-      font-family: var(--font-display);
-      font-size: 12px;
-      font-weight: 900;
-      letter-spacing: 0.05em;
-      text-transform: uppercase;
-    }
-
+    .planner-header > * { position: relative; z-index: 1; }
+    .header-center { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 6px; min-width: 0; }
+    .page-title { font-size: 22px; }
     .selected-mode-banner {
-      position: relative;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      min-height: 110px;
-      padding: 14px 18px;
-      border-radius: 12px;
-      border: 1.5px solid var(--accent);
-      background-color: #101b32;
-      background-image:
-        linear-gradient(90deg, rgba(16, 27, 50, 0.68) 0%, rgba(16, 27, 50, 0.36) 50%, rgba(16, 27, 50, 0.68) 100%),
-        var(--banner-bg-img, url('assets/pracoplan_2.jpg'));
-      background-size: 100% 100%, cover;
-      background-position: center, center 45%;
-      background-repeat: no-repeat;
-      box-shadow: var(--tile-shadow);
-      overflow: hidden;
+      position: relative; display: flex; align-items: center; justify-content: center; min-height: 110px; padding: 14px 18px;
+      border-radius: 12px; border: 1.5px solid var(--accent); background-color: #101b32;
+      background-image: linear-gradient(90deg, rgba(16, 27, 50, 0.68) 0%, rgba(16, 27, 50, 0.36) 50%, rgba(16, 27, 50, 0.68) 100%), var(--banner-bg-img, url('assets/pracoplan_2.jpg'));
+      background-size: 100% 100%, cover; background-position: center, center 45%; box-shadow: var(--tile-shadow); overflow: hidden;
     }
-
     .selected-mode-title {
-      position: relative;
-      z-index: 2;
-      padding: 4px 16px;
-      border-radius: 999px;
-      background: rgba(16, 27, 50, 0.72);
-      font-family: var(--font-display);
-      font-size: 26px;
-      font-weight: 900;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      color: var(--accent);
-      text-align: center;
-      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.9);
+      position: relative; z-index: 2; padding: 4px 16px; border-radius: 999px; background: rgba(16, 27, 50, 0.72);
+      font-family: var(--font-display); font-size: 26px; font-weight: 900; letter-spacing: 0.14em; text-transform: uppercase;
+      color: var(--accent); text-align: center; text-shadow: 0 2px 10px rgba(0, 0, 0, 0.9);
     }
-
     .continuous-section-wrap {
-      position: relative;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      padding: 14px;
-      border-radius: 14px;
-      border: 1.5px solid var(--border);
-      background-color: #162544;
-      background-image:
-        linear-gradient(180deg, rgba(17, 28, 51, 0.80) 0%, rgba(24, 39, 71, 0.76) 50%, rgba(17, 28, 51, 0.84) 100%),
-        var(--section-bg-img, url('assets/pracoplan_2.jpg'));
-      background-size: 100% 100%, cover;
-      background-position: center, center;
-      background-repeat: no-repeat;
-      box-shadow: var(--tile-shadow);
-      overflow: hidden;
+      position: relative; display: flex; flex-direction: column; gap: 12px; padding: 14px; border-radius: 14px;
+      border: 1.5px solid var(--border); background-color: #162544;
+      background-image: linear-gradient(180deg, rgba(17, 28, 51, 0.80) 0%, rgba(24, 39, 71, 0.76) 50%, rgba(17, 28, 51, 0.84) 100%), var(--section-bg-img, url('assets/pracoplan_2.jpg'));
+      background-size: 100% 100%, cover; background-position: center, center; box-shadow: var(--tile-shadow); overflow: hidden;
     }
-
-    .continuous-section-wrap > * {
-      position: relative;
-      z-index: 1;
-    }
-
-    .week-ribbon {
-      display: flex;
-      width: 100%;
-      border-radius: 999px;
-      border: 1.5px solid var(--border);
-      background: #101b32;
-      overflow: hidden;
-      box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.55);
-    }
-
+    .continuous-section-wrap > * { position: relative; z-index: 1; }
+    .week-ribbon { display: flex; width: 100%; border-radius: 999px; border: 1.5px solid var(--border); background: #101b32; overflow: hidden; }
     .week-seg {
-      position: relative;
-      flex: 0 0 var(--seg-basis, 11.67%);
-      padding: 10px 4px;
-      border: none;
-      border-right: 1px solid var(--border-sub);
-      background: rgba(59, 95, 158, 0.88);
-      color: var(--text);
-      font-family: var(--font-display);
-      font-size: 12px;
-      font-weight: 900;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
-      cursor: pointer;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      transition: flex-basis 1.6s cubic-bezier(0.22, 1, 0.36, 1),
-                  background 0.65s ease,
-                  color 0.5s ease;
+      position: relative; flex: 0 0 var(--seg-basis, 11.67%); padding: 10px 4px; border: none; border-right: 1px solid var(--border-sub);
+      background: rgba(59, 95, 158, 0.88); color: var(--text); font-family: var(--font-display); font-size: 12px; font-weight: 900;
+      letter-spacing: 0.04em; text-transform: uppercase; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      transition: flex-basis 1.6s cubic-bezier(0.22, 1, 0.36, 1), background 0.65s ease, color 0.5s ease;
     }
-
     .week-seg:last-child { border-right: none; }
-
     .week-seg.is-active {
-      flex: 0 0 var(--seg-basis, 70%);
-      background: linear-gradient(90deg, #eab308 0%, #fde047 50%, #eab308 100%);
-      background-size: 220% 100%;
-      color: var(--accent-ink);
-      animation: activeDayFlow 4.5s ease-in-out infinite;
+      flex: 0 0 var(--seg-basis, 70%); background: linear-gradient(90deg, #eab308 0%, #fde047 50%, #eab308 100%);
+      background-size: 220% 100%; color: var(--accent-ink); animation: activeDayFlow 4.5s ease-in-out infinite;
     }
-
-    .week-seg-label {
-      position: relative;
-      z-index: 2;
-      pointer-events: none;
-    }
-
+    .week-seg-label { position: relative; z-index: 2; pointer-events: none; }
     .week-ripple-ring {
-      position: absolute;
-      left: var(--rx, 50%);
-      top: var(--ry, 50%);
-      width: 48px;
-      height: 48px;
-      border-radius: 999px;
-      background: rgba(255, 255, 255, 0.72);
-      pointer-events: none;
-      z-index: 1;
-      animation: dayRippleWave 1.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      position: absolute; left: var(--rx, 50%); top: var(--ry, 50%); width: 48px; height: 48px; border-radius: 999px;
+      background: rgba(255, 255, 255, 0.72); pointer-events: none; z-index: 1; animation: dayRippleWave 1.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
-
-    .hour-step-row {
-      display: grid;
-      grid-template-columns: 68px minmax(0, 1fr);
-      gap: 8px;
-      align-items: center;
-    }
-
-    .hour-step-pair {
-      width: 68px;
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 4px;
-    }
-
+    .hour-step-row { display: grid; grid-template-columns: 68px minmax(0, 1fr); gap: 8px; align-items: center; }
+    .hour-step-pair { width: 68px; display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
     .hour-step-half {
-      height: 26px;
-      border-radius: 6px;
-      border: 1px solid var(--border);
-      background: rgba(59, 95, 158, 0.9);
-      color: var(--accent);
-      font-family: var(--font-display);
-      font-size: 15px;
-      font-weight: 900;
-      line-height: 1;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
+      height: 26px; border-radius: 6px; border: 1px solid var(--border); background: rgba(59, 95, 158, 0.9);
+      color: var(--accent); font-family: var(--font-display); font-size: 15px; font-weight: 900; line-height: 1;
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
     }
-
-    .hour-step-half:hover {
-      border-color: var(--accent);
-      background: var(--tile-bg-hover);
-    }
-
-    .grid-cols-head {
-      display: grid;
-      grid-template-columns: 68px repeat(var(--col-count, 3), minmax(0, 1fr));
-      border: 1px solid var(--border);
-      background: rgba(16, 27, 50, 0.88);
-    }
-
-    .head-hour-spacer {
-      border-right: 1px solid var(--border-sub);
-    }
-
+    .hour-step-half:hover { border-color: var(--accent); background: var(--tile-bg-hover); }
+    .grid-cols-head { display: grid; grid-template-columns: 68px repeat(var(--col-count, 3), minmax(0, 1fr)); border: 1px solid var(--border); background: rgba(16, 27, 50, 0.88); }
+    .head-hour-spacer { border-right: 1px solid var(--border-sub); }
     .head-person-col {
-      padding: 8px 4px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 5px;
-      min-width: 0;
-      border-right: 1px solid var(--border-sub);
-      border-top: 4px solid var(--col-color, #60a5fa);
-      background: var(--col-bg, rgba(96, 165, 250, 0.16));
-      cursor: pointer;
-      transition: background 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease;
+      padding: 8px 4px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; min-width: 0;
+      border-right: 1px solid var(--border-sub); border-top: 4px solid var(--col-color, #60a5fa); background: var(--col-bg, rgba(96, 165, 250, 0.16));
+      cursor: pointer; transition: background 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease;
     }
-
     .head-person-col:last-child { border-right: none; }
-
-    .head-person-col.is-focused {
-      background: rgba(250, 204, 21, 0.30);
-      box-shadow: inset 0 0 0 2px #facc15;
-    }
-
-    .head-person-col.is-dimmed {
-      opacity: 0.42;
-    }
-
-    .head-person-col img {
-      width: 48px;
-      height: 48px;
-      border-radius: 8px;
-      object-fit: cover;
-      object-position: 50% 22%;
-      border: 2px solid var(--col-color, #60a5fa);
-      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.45);
-      flex-shrink: 0;
-    }
-
-    .head-person-name {
-      font-family: var(--font-display);
-      font-size: 13px;
-      font-weight: 900;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
-      text-align: center;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      max-width: 100%;
-    }
-
-    .excel-grid {
-      border: 1px solid var(--border);
-      border-top: none;
-      border-radius: 0;
-      overflow: hidden;
-      background: rgba(17, 28, 51, 0.52);
-    }
-
-    .hour-row {
-      display: grid;
-      grid-template-columns: 68px repeat(var(--col-count, 3), minmax(0, 1fr));
-      min-height: 46px;
-      border-bottom: 1px solid var(--border-sub);
-      border-radius: 0;
-    }
-
+    .head-person-col.is-focused { background: rgba(250, 204, 21, 0.30); box-shadow: inset 0 0 0 2px #facc15; }
+    .head-person-col.is-dimmed { opacity: 0.42; }
+    .head-person-col img { width: 48px; height: 48px; border-radius: 8px; object-fit: cover; object-position: 50% 22%; border: 2px solid var(--col-color, #60a5fa); flex-shrink: 0; }
+    .head-person-name { font-family: var(--font-display); font-size: 13px; font-weight: 900; letter-spacing: 0.04em; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+    .excel-grid { border: 1px solid var(--border); border-top: none; overflow: hidden; background: rgba(17, 28, 51, 0.52); }
+    .hour-row { display: grid; grid-template-columns: 68px repeat(var(--col-count, 3), minmax(0, 1fr)); min-height: 46px; border-bottom: 1px solid var(--border-sub); }
     .hour-row:last-child { border-bottom: none; }
-
-    .hour-cell {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-family: var(--font-display);
-      font-size: 13px;
-      font-weight: 900;
-      color: var(--accent);
-      border-right: 1px solid var(--border-sub);
-      background: rgba(10, 18, 36, 0.65);
-      border-radius: 0;
-    }
-
+    .hour-cell { display: flex; align-items: center; justify-content: center; font-family: var(--font-display); font-size: 13px; font-weight: 900; color: var(--accent); border-right: 1px solid var(--border-sub); background: rgba(10, 18, 36, 0.65); }
     .bottle-cell {
-      position: relative;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 3px 6px;
-      min-width: 0;
-      border-right: 1px solid var(--border-sub);
-      border-left: 3px solid var(--col-color, #60a5fa);
-      background: var(--col-bg, rgba(96, 165, 250, 0.14));
-      cursor: pointer;
-      overflow: hidden;
-      border-radius: 0;
-      transition: background 0.15s ease, opacity 0.15s ease;
+      position: relative; display: flex; align-items: center; justify-content: center; padding: 3px 6px; min-width: 0;
+      border-right: 1px solid var(--border-sub); border-left: 3px solid var(--col-color, #60a5fa); background: var(--col-bg, rgba(96, 165, 250, 0.14));
+      cursor: pointer; overflow: hidden; transition: background 0.15s ease, opacity 0.15s ease;
     }
-
     .bottle-cell:last-child { border-right: none; }
-
-    .bottle-cell.is-focused {
-      background: rgba(250, 204, 21, 0.24);
-      box-shadow: inset 0 0 0 1.5px #facc15;
+    .bottle-cell.is-focused { background: rgba(250, 204, 21, 0.24); box-shadow: inset 0 0 0 1.5px #facc15; }
+    .bottle-cell.is-dimmed { opacity: 0.36; cursor: not-allowed; }
+    .bottle-liquid { position: absolute; inset: 0; background: var(--liquid-color, transparent); opacity: 0.78; pointer-events: none; z-index: 0; }
+    .bottle-content { position: relative; z-index: 1; display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; height: 100%; min-width: 0; }
+    .bottle-hero-icon { height: 36px; width: 36px; object-fit: contain; flex-shrink: 0; filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.85)); }
+    .bottle-vt-label { font-family: var(--font-vt); font-size: 21px; line-height: 1; letter-spacing: 0.04em; color: var(--vt-green); text-shadow: 0 0 8px rgba(0, 0, 0, 0.92); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .tile-group-frame { background: rgba(30, 49, 89, 0.92); border: 1.5px solid var(--border); border-radius: 12px; padding: 12px; box-shadow: var(--tile-shadow); }
+    .tasks-tiles-grid, .bottom-tiles-grid { display: grid; grid-template-columns: repeat(var(--cols, 4), minmax(0, 1fr)); gap: 12px; }
+    .task-icon-tile, .dead-task-tile {
+      position: relative; display: flex; align-items: flex-end; justify-content: center; aspect-ratio: var(--tile-aspect);
+      padding: 8px 6px; border-radius: 12px; overflow: hidden; box-shadow: var(--tile-shadow);
     }
-
-    .bottle-cell.is-dimmed {
-      opacity: 0.36;
-      cursor: not-allowed;
-    }
-
-    .bottle-liquid {
-      position: absolute;
-      inset: 0;
-      background: var(--liquid-color, transparent);
-      opacity: 0.78;
-      pointer-events: none;
-      z-index: 0;
-    }
-
-    .bottle-content {
-      position: relative;
-      z-index: 1;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      width: 100%;
-      height: 100%;
-      min-width: 0;
-    }
-
-    .bottle-hero-icon {
-      height: 36px;
-      width: 36px;
-      object-fit: contain;
-      flex-shrink: 0;
-      filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.85));
-    }
-
-    .bottle-vt-label {
-      font-family: var(--font-vt);
-      font-size: 21px;
-      line-height: 1;
-      letter-spacing: 0.04em;
-      color: var(--vt-green);
-      text-shadow: 0 0 8px rgba(0, 0, 0, 0.92), 0 1px 2px rgba(0, 0, 0, 0.95);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    /* Zbiory-ramki o stałych proporcjach kafelków */
-    .tile-group-frame {
-      background: rgba(30, 49, 89, 0.92);
-      border: 1.5px solid var(--border);
-      border-radius: 12px;
-      padding: 12px;
-      box-shadow: var(--tile-shadow);
-    }
-
-    .tasks-tiles-grid {
-      display: grid;
-      grid-template-columns: repeat(var(--cols, 4), minmax(0, 1fr));
-      gap: 12px;
-    }
-
-    .task-icon-tile,
-    .dead-task-tile {
-      position: relative;
-      display: flex;
-      align-items: flex-end;
-      justify-content: center;
-      aspect-ratio: var(--tile-aspect);
-      padding: 8px 6px;
-      border-radius: 12px;
-      overflow: hidden;
-      box-shadow: var(--tile-shadow);
-    }
-
-    .task-icon-tile {
-      border: 2px solid var(--border);
-      background-color: var(--tile-bg);
-      color: var(--vt-green);
-      cursor: pointer;
-      transition: transform 0.12s ease, border-color 0.12s ease;
-    }
-
-    .task-icon-tile:hover {
-      border-color: var(--vt-green);
-      transform: translateY(-2px);
-    }
-
-    .task-icon-tile.is-picked {
-      border-color: #facc15;
-      box-shadow: 0 0 0 2px #facc15, var(--tile-shadow);
-    }
-
-    .task-icon-tile img.task-photo {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-      z-index: 0;
-    }
-
+    .task-icon-tile { border: 2px solid var(--border); background-color: var(--tile-bg); color: var(--vt-green); cursor: pointer; transition: transform 0.12s ease, border-color 0.12s ease; }
+    .task-icon-tile:hover { border-color: var(--vt-green); transform: translateY(-2px); }
+    .task-icon-tile.is-picked { border-color: #facc15; box-shadow: 0 0 0 2px #facc15, var(--tile-shadow); }
+    .task-icon-tile img.task-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; z-index: 0; }
     .task-tile-caption-wrap {
-      position: relative;
-      z-index: 2;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 5px;
-      padding: 3px 8px;
-      border-radius: 999px;
-      background: radial-gradient(circle, rgba(244, 247, 255, 0.36) 0%, rgba(244, 247, 255, 0.15) 68%, rgba(244, 247, 255, 0) 100%);
-      backdrop-filter: blur(2px);
-      max-width: 100%;
+      position: relative; z-index: 2; display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+      padding: 3px 8px; border-radius: 999px; background: radial-gradient(circle, rgba(244, 247, 255, 0.36) 0%, rgba(244, 247, 255, 0.15) 68%, rgba(244, 247, 255, 0) 100%);
+      backdrop-filter: blur(2px); max-width: 100%;
     }
-
-    .task-icon-badge {
-      width: 18px;
-      height: 18px;
-      object-fit: contain;
-      flex-shrink: 0;
-      filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.9));
-    }
-
-    .task-tile-name {
-      font-family: var(--font-vt);
-      font-size: 20px;
-      line-height: 1;
-      letter-spacing: 0.04em;
-      color: var(--vt-green);
-      text-shadow: 0 0 7px rgba(0, 0, 0, 0.95), 0 1px 2px rgba(0, 0, 0, 0.95);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .dead-task-tile {
-      border: 1.5px dashed #466196;
-      background: #283c63;
-      opacity: 0.72;
-      cursor: default;
-    }
-
-    .dead-task-tile img {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      filter: grayscale(0.45) brightness(0.75);
-    }
-
+    .task-icon-badge { width: 18px; height: 18px; object-fit: contain; flex-shrink: 0; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.9)); }
+    .task-tile-name { font-family: var(--font-vt); font-size: 20px; line-height: 1; letter-spacing: 0.04em; color: var(--vt-green); text-shadow: 0 0 7px rgba(0, 0, 0, 0.95); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .dead-task-tile { border: 1.5px dashed #466196; background: #283c63; opacity: 0.72; cursor: default; }
+    .dead-task-tile img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: grayscale(0.45) brightness(0.75); }
     .menu-panel {
-      display: none;
-      flex-direction: column;
-      gap: 8px;
-      padding: 14px;
-      border-radius: 14px;
-      border: 1.5px solid var(--border);
-      background-color: #162544;
-      background-image:
-        linear-gradient(180deg, rgba(17, 28, 51, 0.82) 0%, rgba(24, 39, 71, 0.78) 50%, rgba(17, 28, 51, 0.86) 100%),
-        var(--section-bg-img, url('assets/zarloplaner_2.jpg'));
-      background-size: 100% 100%, cover;
-      background-position: center, center;
-      box-shadow: var(--tile-shadow);
+      display: none; flex-direction: column; gap: 8px; padding: 14px; border-radius: 14px; border: 1.5px solid var(--border);
+      background-color: #162544; background-image: linear-gradient(180deg, rgba(17, 28, 51, 0.82) 0%, rgba(24, 39, 71, 0.78) 50%, rgba(17, 28, 51, 0.86) 100%), var(--section-bg-img, url('assets/zarloplaner_2.jpg'));
+      background-size: 100% 100%, cover; background-position: center, center; box-shadow: var(--tile-shadow);
     }
-
     .menu-panel.is-open { display: flex; }
-
-    .menu-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 9px 12px;
-      background: rgba(59, 95, 158, 0.88);
-      border: 1px solid var(--border-sub);
-      border-radius: 8px;
-      font-size: 12px;
-    }
-
-    .bottom-tiles-grid {
-      display: grid;
-      grid-template-columns: repeat(var(--cols, 4), minmax(0, 1fr));
-      gap: 12px;
-    }
-
-    .nav-tile,
-    .dead-tile,
-    .exit-tile {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: space-between;
-      text-align: center;
-      gap: 8px;
-      aspect-ratio: var(--tile-aspect);
-      padding: 10px;
-      background: var(--tile-bg);
-      border: 1.5px solid var(--border);
-      border-radius: 12px;
-      color: var(--text);
-      cursor: pointer;
-      box-shadow: var(--tile-shadow);
-      overflow: hidden;
-    }
-
-    .nav-tile:hover {
-      border-color: var(--accent);
-      background: var(--tile-bg-hover);
-      transform: translateY(-2px);
-    }
-
-    .nav-tile.is-active-mode {
-      border-color: #facc15;
-      box-shadow: 0 0 0 2px rgba(250, 204, 21, 0.45), var(--tile-shadow);
-    }
-
-    .exit-tile {
-      background: var(--exit-bg);
-      border-color: var(--exit-border);
-    }
-
-    .exit-tile:hover {
-      background: var(--exit-bg-hover);
-      border-color: #ff7b8b;
-      transform: translateY(-2px);
-    }
-
-    .dead-tile {
-      background: #283c63;
-      border-style: dashed;
-      border-color: #466196;
-      opacity: 0.72;
-      cursor: default;
-    }
-
-    .dead-tile .tile-img { filter: grayscale(0.45) brightness(0.76) saturate(0.75); }
-
-    .tile-title {
-      font-family: var(--font-display);
-      font-size: 13px;
-      font-weight: 900;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      color: var(--accent);
-      line-height: 1.1;
-      flex-shrink: 0;
-    }
-
-    .tile-media {
-      width: 100%;
-      flex: 1 1 auto;
-      min-height: 0;
-      border-radius: 10px;
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      overflow: hidden;
-      background: var(--bg);
-    }
-
-    .tile-img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      object-position: 50% 45%;
-      display: block;
-    }
-
-    .modal-backdrop {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(6, 11, 22, 0.78);
-      z-index: 60;
-      padding: 16px;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .modal-backdrop.is-open { display: flex; }
-
-    .modal-card {
-      width: 100%;
-      max-width: 430px;
-      max-height: 90vh;
-      overflow-y: auto;
-      background: var(--surface);
-      border: 1.5px solid var(--accent);
-      border-radius: 14px;
-      padding: 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .modal-task-summary {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 8px 10px;
-      border-radius: 8px;
-      background: rgba(16, 27, 50, 0.75);
-      border: 1px solid var(--border-sub);
-    }
-
-    .modal-task-summary img {
-      width: 34px;
-      height: 34px;
-      object-fit: contain;
-    }
-
-    .modal-task-name {
-      font-family: var(--font-vt);
-      font-size: 23px;
-      color: var(--vt-green);
-      line-height: 1.05;
-    }
-
-    .field-input {
-      width: 100%;
-      padding: 8px 10px;
-      border-radius: 8px;
-      border: 1px solid var(--border-sub);
-      background: var(--bg);
-      color: var(--text);
-      font-family: var(--font-ui);
-      font-size: 13px;
-    }
-
-    .field-input[disabled] {
-      opacity: 0.65;
-      cursor: not-allowed;
-    }
-
-    .avatar-picker-grid {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 6px;
-    }
-
-    .avatar-choice {
-      padding: 0;
-      border: 2px solid var(--border-sub);
-      border-radius: 8px;
-      overflow: hidden;
-      aspect-ratio: 1 / 1;
-      background: var(--bg);
-      cursor: pointer;
-    }
-
-    .avatar-choice.is-selected {
-      border-color: var(--accent);
-      box-shadow: 0 0 0 2px var(--accent);
-    }
-
-    .avatar-choice img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      object-position: 50% 22%;
-      display: block;
-    }
-
-    .app-credit {
-      margin-top: 12px;
-      text-align: center;
-      font-size: 10px;
-      letter-spacing: 0.05em;
-      color: rgba(200, 216, 248, 0.52);
-    }
-
+    .menu-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 12px; background: rgba(59, 95, 158, 0.88); border: 1px solid var(--border-sub); border-radius: 8px; font-size: 12px; }
+    .tile-card.is-active-mode { border-color: #facc15; box-shadow: 0 0 0 2px rgba(250, 204, 21, 0.45), var(--tile-shadow); }
+    .modal-task-summary { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 8px; background: rgba(16, 27, 50, 0.75); border: 1px solid var(--border-sub); }
+    .modal-task-summary img { width: 34px; height: 34px; object-fit: contain; }
+    .modal-task-name { font-family: var(--font-vt); font-size: 23px; color: var(--vt-green); line-height: 1.05; }
     @media (max-width: 760px) and (orientation: portrait) {
-      body { padding: 10px; }
-      .planner-shell { padding: 12px; gap: 10px; }
-      .planner-header {
-        --side-box: 76px;
-        grid-template-columns: var(--side-box) minmax(0, 1fr) var(--side-box);
-        gap: 8px;
-        padding: 10px;
-      }
-      .gear-emblem { height: 76px; }
-      .gear-number { font-size: 22px; }
+      .planner-header { --side-box: 76px; gap: 8px; padding: 10px; }
       .page-title { font-size: 16px; }
       .selected-mode-banner { min-height: 82px; }
       .selected-mode-title { font-size: 20px; }
@@ -893,11 +135,11 @@
 </head>
 <body onclick="handleOutsideBackgroundClick(event)">
   <main class="app-wrap">
-    <section id="plannerShell" class="planner-shell" aria-label="Planer i kalendarz prac">
-      <header id="plannerHeader" class="planner-header" style="--header-bg-img:url('assets/planer.jpg');">
+    <section id="plannerShell" class="shell-card theme-planer" aria-label="Planer i kalendarz prac">
+      <header id="plannerHeader" class="planner-header panel-box" style="--header-bg-img:url('assets/planer.jpg');">
         <div class="side-card">
           <div class="side-box">
-            <img id="planerLeftImg" src="assets/planer.jpg" alt="Pomieszczenie Planer" data-fallbacks='["assets/PLANER.jpg"]' onerror="smartImgError(this)" />
+            <img id="planerLeftImg" src="assets/planer.jpg" alt="Pomieszczenie Planer" data-fallbacks='["assets/PLANER.jpg"]' onerror="fsSmartImgError(this)" />
           </div>
           <div class="side-caption">planer</div>
         </div>
@@ -907,12 +149,12 @@
             <img class="gear-graphic" src="assets/logo_vault_tec_3.svg" alt="" aria-hidden="true" onerror="this.style.display='none'" />
             <span id="planerVaultNumber" class="gear-number">061</span>
           </div>
-          <div class="page-title">PLANER</div>
+          <div class="display-heading page-title">PLANER</div>
         </div>
 
         <div class="side-card">
           <div class="side-box side-box--avatar side-box--clickable" title="Kliknij, aby zmienić imię, hasło lub avatar" onclick="openPlannerProfileModal(event)">
-            <img id="planerAvatarImg" src="assets/avatar_1.jpg" alt="Avatar mieszkańca" data-fallbacks='["assets/AVATAR_1.jpg"]' onerror="smartImgError(this)" />
+            <img id="planerAvatarImg" src="assets/avatar_1.jpg" alt="Avatar mieszkańca" data-fallbacks='["assets/AVATAR_1.jpg"]' onerror="fsSmartImgError(this)" />
           </div>
           <div id="planerUserCaption" class="side-caption">michal</div>
         </div>
@@ -952,7 +194,7 @@
       <section id="zarloplanerSection" class="menu-panel" style="--section-bg-img:url('assets/zarloplaner_2.jpg');">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
           <strong style="color:var(--accent);font-family:var(--font-display);letter-spacing:0.07em;">ŻARŁOPLAN — POSIŁKI DNIA</strong>
-          <button type="button" class="mini-btn" onclick="switchPlanMode('pracoplaner')">Wróć do Pracoplanera</button>
+          <button type="button" class="ui-btn" onclick="switchPlanMode('pracoplaner')">Wróć do Pracoplanera</button>
         </div>
         <div class="menu-row"><span>1. Śniadanie</span><span>🥣</span></div>
         <div class="menu-row"><span>2. II śniadanie</span><span>🥪</span></div>
@@ -972,7 +214,7 @@
 
   <div id="timeModal" class="modal-backdrop" onclick="if(event.target===this)closeTimeModal()">
     <div class="modal-card" onclick="event.stopPropagation()">
-      <div id="modalHeading" class="page-title" style="font-size:16px;">SZCZEGÓŁY WPISU</div>
+      <div id="modalHeading" class="display-heading" style="font-size:16px;">SZCZEGÓŁY WPISU</div>
       <div class="modal-task-summary">
         <img id="modalTaskIcon" src="" alt="" onerror="this.style.display='none'" />
         <div>
@@ -982,55 +224,54 @@
       </div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
         <div>
-          <label style="font-size:10px;color:var(--muted);">Start</label>
+          <label class="field-label" for="modalStart">Start</label>
           <input id="modalStart" class="field-input" type="text" onblur="autoColon(this)" />
         </div>
         <div>
-          <label style="font-size:10px;color:var(--muted);">Koniec</label>
+          <label class="field-label" for="modalEnd">Koniec</label>
           <input id="modalEnd" class="field-input" type="text" onblur="autoColon(this)" />
         </div>
       </div>
       <div id="modalActionsRow" style="display:flex;gap:6px;flex-wrap:wrap;">
-        <button id="modalSaveBtn" type="button" class="mini-btn mini-btn--accent" onclick="confirmTaskPlacement()">Zatwierdź</button>
-        <button id="modalDeleteBtn" type="button" class="mini-btn" onclick="deleteSelectedEntry()">Usuń</button>
-        <button type="button" class="mini-btn" onclick="closeTimeModal()">Zamknij</button>
+        <button id="modalSaveBtn" type="button" class="ui-btn ui-btn--accent" onclick="confirmTaskPlacement()">Zatwierdź</button>
+        <button id="modalDeleteBtn" type="button" class="ui-btn ui-btn--danger" onclick="deleteSelectedEntry()">Usuń</button>
+        <button type="button" class="ui-btn" onclick="closeTimeModal()">Zamknij</button>
       </div>
     </div>
   </div>
 
   <div id="profileModal" class="modal-backdrop" onclick="if(event.target===this)closePlannerProfileModal()">
     <div class="modal-card" onclick="event.stopPropagation()">
-      <div class="page-title" style="font-size:16px;">PROFIL MIESZKAŃCA</div>
+      <div class="display-heading" style="font-size:16px;">PROFIL MIESZKAŃCA</div>
       <div>
-        <label style="font-size:11px;color:var(--muted);">Imię / login</label>
+        <label class="field-label" for="profNameInput">Imię / login</label>
         <input id="profNameInput" class="field-input" type="text" />
       </div>
       <div>
-        <label style="font-size:11px;color:var(--muted);">Hasło</label>
+        <label class="field-label" for="profPassInput">Hasło</label>
         <input id="profPassInput" class="field-input" type="password" placeholder="Wpisz nowe lub zmienione hasło" />
       </div>
       <div>
-        <label style="font-size:11px;color:var(--muted);">Własny obraz avatara</label>
+        <label class="field-label" for="profCustomFile">Własny obraz avatara</label>
         <input id="profCustomFile" class="field-input" type="file" accept="image/*" onchange="handlePlannerCustomAvatar(event)" />
       </div>
       <div>
-        <div style="font-size:11px;color:var(--muted);margin-bottom:4px;">Wybierz gotowy avatar</div>
+        <span class="field-label">Wybierz gotowy avatar</span>
         <div id="avatarPickerGrid" class="avatar-picker-grid"></div>
       </div>
       <div style="display:flex;gap:8px;justify-content:flex-end;">
-        <button type="button" class="mini-btn" onclick="closePlannerProfileModal()">Anuluj</button>
-        <button type="button" class="mini-btn mini-btn--accent" onclick="savePlannerProfileModal()">Zapisz zmiany</button>
+        <button type="button" class="ui-btn" onclick="closePlannerProfileModal()">Anuluj</button>
+        <button type="button" class="ui-btn ui-btn--accent" onclick="savePlannerProfileModal()">Zapisz zmiany</button>
       </div>
     </div>
   </div>
 
+  <script src="js/shared.js"></script>
   <script>
-    const SESSION_KEY = 'fs_vault_session_v1';
-    const PRESENCE_KEY = 'fs_vault_presence_v1';
-    const ADMITTED_KEY = 'fs_admitted_residents_v1';
-    const CREDENTIALS_KEY = 'fs_vault_credentials_v1';
-    const PLANNER_STORE_PREFIX = 'fs_planer_store_v1_';
-    const IDLE_TIMEOUT_MS = 10 * 60 * 1000;
+    const K = window.VaultCore.keys;
+    const readJson = window.VaultCore.readJson;
+    const writeJson = window.VaultCore.writeJson;
+    const fsSmartImgError = window.VaultCore.smartImgError;
 
     const DAYS = [
       { key: 'pon', short: 'Pon', full: 'Poniedziałek' },
@@ -1049,155 +290,25 @@
       { border: '#fb923c', bg: 'rgba(251, 146, 60, 0.14)' }
     ];
 
-    const DEAD_STREET_IMGS = [
-      'assets/slepa_uliczka_2.jpg',
-      'assets/slepa_uliczka_3.jpg',
-      'assets/slepa_uliczka.jpeg'
-    ];
-
-    const AVATAR_PRESETS = Array.from({ length: 16 }, function (_, i) {
-      return 'assets/avatar_' + (i + 1) + '.jpg';
-    });
-
     const ADMIN_TILES = [
-      {
-        id: 'butelki',
-        name: 'Butelki',
-        ownerType: 'admin',
-        img: 'assets/zbieranie_butelek.jpg',
-        iconImg: 'assets/icons/icona_butelki.png',
-        fallbacks: ['assets/zbieranie_butelek.JPG'],
-        liquid: 'rgba(45, 212, 191, 0.34)'
-      },
-      {
-        id: 'mycie_okien',
-        name: 'Mycie okien',
-        ownerType: 'admin',
-        img: 'assets/mycie_okien_3.jpg',
-        iconImg: 'assets/icons/icona_mycie_okien.png',
-        fallbacks: ['assets/mycie_okien_3.JPG'],
-        liquid: 'rgba(56, 189, 248, 0.34)'
-      },
-      {
-        id: 'odkurzanie',
-        name: 'Odkurzanie',
-        ownerType: 'admin',
-        img: 'assets/odkurzanie.jpg',
-        iconImg: 'assets/icons/icona_odkurzanie.png',
-        fallbacks: ['assets/odkurzanie.JPG'],
-        liquid: 'rgba(129, 140, 248, 0.34)'
-      },
-      {
-        id: 'pranie',
-        name: 'Pranie',
-        ownerType: 'admin',
-        img: 'assets/pranie.jpg',
-        iconImg: 'assets/icons/icona_pranie.png',
-        fallbacks: ['assets/pranie.JPG'],
-        liquid: 'rgba(34, 197, 94, 0.34)'
-      },
-      {
-        id: 'suszenie',
-        name: 'Suszenie',
-        ownerType: 'admin',
-        img: 'assets/suszenie.jpg',
-        iconImg: 'assets/icons/icona_suszenie.png',
-        fallbacks: ['assets/suszenie.JPG'],
-        liquid: 'rgba(163, 230, 53, 0.34)'
-      },
-      {
-        id: 'smieci',
-        name: 'Śmieci',
-        ownerType: 'admin',
-        img: 'assets/smieci.jpg',
-        iconImg: 'assets/icons/icona_smieci.png',
-        fallbacks: ['assets/smieci.JPG'],
-        liquid: 'rgba(244, 114, 182, 0.34)'
-      },
-      {
-        id: 'zmywarka',
-        name: 'Zmywarka',
-        ownerType: 'admin',
-        img: 'assets/zmywarka.jpg',
-        iconImg: 'assets/icons/icona_zmywanie.png',
-        fallbacks: ['assets/zmywarka.JPG'],
-        liquid: 'rgba(56, 189, 248, 0.34)'
-      },
-      {
-        id: 'podlewanie',
-        name: 'Podlewanie kwiatów',
-        ownerType: 'admin',
-        img: 'assets/podlewanie.jpg',
-        iconImg: 'assets/icons/icona_podlewanie.png',
-        fallbacks: ['assets/podlewanie.JPG'],
-        liquid: 'rgba(74, 222, 128, 0.34)'
-      },
-      {
-        id: 'karmienie_kota',
-        name: 'Karmienie kota',
-        ownerType: 'admin',
-        img: 'assets/karmienie_kota.jpg',
-        iconImg: 'assets/icons/icona_karmic_kota.png',
-        fallbacks: ['assets/karmienie_kota.JPG'],
-        liquid: 'rgba(251, 146, 60, 0.34)'
-      },
-      {
-        id: 'kuweta',
-        name: 'Kuweta',
-        ownerType: 'admin',
-        img: 'assets/kuweta.jpg',
-        iconImg: 'assets/icons/icona_kuweta.png',
-        fallbacks: ['assets/kuweta.JPG'],
-        liquid: 'rgba(250, 204, 21, 0.34)'
-      },
-      {
-        id: 'gotowanie',
-        name: 'Gotowanie',
-        ownerType: 'admin',
-        img: 'assets/gotowanie_2.jpg',
-        iconImg: 'assets/icons/icona_gotowanie.png',
-        fallbacks: ['assets/gotowanie_2.JPG', 'assets/gotuje.jpg', 'assets/gotuje.JPG'],
-        liquid: 'rgba(251, 146, 60, 0.34)'
-      }
+      { id: 'butelki', name: 'Butelki', ownerType: 'admin', img: 'assets/zbieranie_butelek.jpg', iconImg: 'assets/icons/icona_butelki.png', fallbacks: ['assets/zbieranie_butelek.JPG'], liquid: 'rgba(45, 212, 191, 0.34)' },
+      { id: 'mycie_okien', name: 'Mycie okien', ownerType: 'admin', img: 'assets/mycie_okien_3.jpg', iconImg: 'assets/icons/icona_mycie_okien.png', fallbacks: ['assets/mycie_okien_3.JPG'], liquid: 'rgba(56, 189, 248, 0.34)' },
+      { id: 'odkurzanie', name: 'Odkurzanie', ownerType: 'admin', img: 'assets/odkurzanie.jpg', iconImg: 'assets/icons/icona_odkurzanie.png', fallbacks: ['assets/odkurzanie.JPG'], liquid: 'rgba(129, 140, 248, 0.34)' },
+      { id: 'pranie', name: 'Pranie', ownerType: 'admin', img: 'assets/pranie.jpg', iconImg: 'assets/icons/icona_pranie.png', fallbacks: ['assets/pranie.JPG'], liquid: 'rgba(34, 197, 94, 0.34)' },
+      { id: 'suszenie', name: 'Suszenie', ownerType: 'admin', img: 'assets/suszenie.jpg', iconImg: 'assets/icons/icona_suszenie.png', fallbacks: ['assets/suszenie.JPG'], liquid: 'rgba(163, 230, 53, 0.34)' },
+      { id: 'smieci', name: 'Śmieci', ownerType: 'admin', img: 'assets/smieci.jpg', iconImg: 'assets/icons/icona_smieci.png', fallbacks: ['assets/smieci.JPG'], liquid: 'rgba(244, 114, 182, 0.34)' },
+      { id: 'zmywarka', name: 'Zmywarka', ownerType: 'admin', img: 'assets/zmywarka.jpg', iconImg: 'assets/icons/icona_zmywanie.png', fallbacks: ['assets/zmywarka.JPG'], liquid: 'rgba(56, 189, 248, 0.34)' },
+      { id: 'podlewanie', name: 'Podlewanie kwiatów', ownerType: 'admin', img: 'assets/podlewanie.jpg', iconImg: 'assets/icons/icona_podlewanie.png', fallbacks: ['assets/podlewanie.JPG'], liquid: 'rgba(74, 222, 128, 0.34)' },
+      { id: 'karmienie_kota', name: 'Karmienie kota', ownerType: 'admin', img: 'assets/karmienie_kota.jpg', iconImg: 'assets/icons/icona_karmic_kota.png', fallbacks: ['assets/karmienie_kota.JPG'], liquid: 'rgba(251, 146, 60, 0.34)' },
+      { id: 'kuweta', name: 'Kuweta', ownerType: 'admin', img: 'assets/kuweta.jpg', iconImg: 'assets/icons/icona_kuweta.png', fallbacks: ['assets/kuweta.JPG'], liquid: 'rgba(250, 204, 21, 0.34)' },
+      { id: 'gotowanie', name: 'Gotowanie', ownerType: 'admin', img: 'assets/gotowanie_2.jpg', iconImg: 'assets/icons/icona_gotowanie.png', fallbacks: ['assets/gotowanie_2.JPG', 'assets/gotuje.jpg', 'assets/gotuje.JPG'], liquid: 'rgba(251, 146, 60, 0.34)' }
     ];
 
     const MEMBER_TILES = [
-      {
-        id: 'szkola',
-        name: 'Szkoła',
-        ownerType: 'member',
-        img: 'assets/szkola.jpg',
-        iconImg: 'assets/icons/szkola.png',
-        fallbacks: ['assets/szkola.JPG', 'assets/planer.jpg'],
-        liquid: 'rgba(57, 255, 90, 0.24)'
-      },
-      {
-        id: 'praca',
-        name: 'Praca',
-        ownerType: 'member',
-        img: 'assets/praca.jpg',
-        iconImg: 'assets/icons/praca.png',
-        fallbacks: ['assets/praca.JPG', 'assets/pracoplan_2.jpg'],
-        liquid: 'rgba(57, 255, 90, 0.24)'
-      },
-      {
-        id: 'zajecia',
-        name: 'Zajęcia',
-        ownerType: 'member',
-        img: 'assets/impreza.jpg',
-        iconImg: 'assets/icons/rozrywka.png',
-        fallbacks: ['assets/impreza.JPG', 'assets/planer.jpg'],
-        liquid: 'rgba(57, 255, 90, 0.24)'
-      },
-      {
-        id: 'zajety',
-        name: 'Zajęty',
-        ownerType: 'member',
-        img: 'assets/zajety.jpg',
-        iconImg: 'assets/icons/zajety.png',
-        fallbacks: ['assets/zajety.JPG', 'assets/planer.jpg'],
-        liquid: 'rgba(57, 255, 90, 0.24)'
-      }
+      { id: 'szkola', name: 'Szkoła', ownerType: 'member', img: 'assets/szkola.jpg', iconImg: 'assets/icons/szkola.png', fallbacks: ['assets/szkola.JPG', 'assets/planer.jpg'], liquid: 'rgba(57, 255, 90, 0.24)' },
+      { id: 'praca', name: 'Praca', ownerType: 'member', img: 'assets/praca.jpg', iconImg: 'assets/icons/praca.png', fallbacks: ['assets/praca.JPG', 'assets/pracoplan_2.jpg'], liquid: 'rgba(57, 255, 90, 0.24)' },
+      { id: 'zajecia', name: 'Zajęcia', ownerType: 'member', img: 'assets/impreza.jpg', iconImg: 'assets/icons/rozrywka.png', fallbacks: ['assets/impreza.JPG', 'assets/planer.jpg'], liquid: 'rgba(57, 255, 90, 0.24)' },
+      { id: 'zajety', name: 'Zajęty', ownerType: 'member', img: 'assets/zajety.jpg', iconImg: 'assets/icons/zajety.png', fallbacks: ['assets/zajety.JPG', 'assets/planer.jpg'], liquid: 'rgba(57, 255, 90, 0.24)' }
     ];
 
     let activeVaultKey = '061';
@@ -1209,81 +320,21 @@
     let pickedTaskId = 'butelki';
     let currentPlanMode = 'pracoplaner';
     let draftAvatarSrc = 'assets/avatar_1.jpg';
-    let idleTimerId = null;
-
+    let resetIdle = null;
     let pendingSlot = null;
     let editingEntryId = null;
-
     let currentSession = null;
     let allAdmittedPeople = [];
     let visibleColumns = [];
+    let entriesByDay = { pon: [], wt: [], sr: [], czw: [], pt: [], sob: [], nd: [] };
 
-    let entriesByDay = {
-      pon: [], wt: [], sr: [], czw: [], pt: [], sob: [], nd: []
-    };
-
-    function smartImgError(imgEl) {
-      if (!imgEl) return;
-      let list = [];
-      try {
-        list = JSON.parse(imgEl.getAttribute('data-fallbacks') || '[]');
-      } catch (e) { list = []; }
-      const idx = parseInt(imgEl.getAttribute('data-fb-idx') || '0', 10);
-      if (idx < list.length) {
-        imgEl.setAttribute('data-fb-idx', String(idx + 1));
-        imgEl.src = list[idx];
-      } else {
-        imgEl.style.display = 'none';
-      }
-    }
-
-    function readJson(key, fallback) {
-      try {
-        const raw = localStorage.getItem(key);
-        return raw ? JSON.parse(raw) : fallback;
-      } catch (e) { return fallback; }
-    }
-
-    function writeJson(key, value) {
-      try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) {}
-    }
-
-    function removeFromPresence(vKey, userName) {
-      const presenceMap = readJson(PRESENCE_KEY, {});
-      const list = Array.isArray(presenceMap[vKey]) ? presenceMap[vKey] : [];
-      presenceMap[vKey] = list.filter(function (item) {
-        return !item || !item.login || String(item.login).toLowerCase() !== String(userName).toLowerCase();
-      });
-      writeJson(PRESENCE_KEY, presenceMap);
-    }
-
-    function resetIdleTimer() {
-      if (idleTimerId) clearTimeout(idleTimerId);
-      idleTimerId = setTimeout(function () {
-        const activeName = (currentSession && currentSession.login) || 'michal';
-        removeFromPresence(activeVaultKey, activeName);
-        const sess = currentSession || {};
-        sess.vault = activeVaultKey;
-        sess.inVault = false;
-        sess.exitReason = 'idle_10m';
-        writeJson(SESSION_KEY, sess);
-        window.location.href = 'index.html';
-      }, IDLE_TIMEOUT_MS);
-    }
-
-    function getVaultPlannerStorageKey(vKey) {
-      return PLANNER_STORE_PREFIX + String(vKey || '061');
-    }
+    function getVaultPlannerStorageKey(vKey) { return K.plannerPrefix + String(vKey || '061'); }
 
     function savePlannerStateForVault() {
-      const payload = {
-        startHour: startHour,
-        endHour: endHour,
-        dayIdx: dayIdx,
-        currentPlanMode: currentPlanMode,
-        entriesByDay: entriesByDay
-      };
-      writeJson(getVaultPlannerStorageKey(activeVaultKey), payload);
+      writeJson(getVaultPlannerStorageKey(activeVaultKey), {
+        startHour: startHour, endHour: endHour, dayIdx: dayIdx,
+        currentPlanMode: currentPlanMode, entriesByDay: entriesByDay
+      });
     }
 
     function loadPlannerStateForVault(vKey) {
@@ -1293,15 +344,9 @@
         endHour = typeof saved.endHour === 'number' ? saved.endHour : 22;
         dayIdx = typeof saved.dayIdx === 'number' ? saved.dayIdx : 0;
         currentPlanMode = saved.currentPlanMode === 'zarloplan' ? 'zarloplan' : 'pracoplaner';
-        entriesByDay = Object.assign(
-          { pon: [], wt: [], sr: [], czw: [], pt: [], sob: [], nd: [] },
-          saved.entriesByDay || {}
-        );
+        entriesByDay = Object.assign({ pon: [], wt: [], sr: [], czw: [], pt: [], sob: [], nd: [] }, saved.entriesByDay || {});
       } else {
-        startHour = 8;
-        endHour = 22;
-        dayIdx = 0;
-        currentPlanMode = 'pracoplaner';
+        startHour = 8; endHour = 22; dayIdx = 0; currentPlanMode = 'pracoplaner';
         entriesByDay = { pon: [], wt: [], sr: [], czw: [], pt: [], sob: [], nd: [] };
       }
     }
@@ -1311,12 +356,11 @@
       const loginLower = String(sess.login).trim().toLowerCase();
       if (sess.isCreator === true || sess.role === 'admin') return true;
       const firstCreator = admittedList && admittedList[0] && admittedList[0].login;
-      if (firstCreator && String(firstCreator).trim().toLowerCase() === loginLower) return true;
-      return false;
+      return Boolean(firstCreator && String(firstCreator).trim().toLowerCase() === loginLower);
     }
 
     function syncPeopleFromVault() {
-      const sess = readJson(SESSION_KEY, null);
+      const sess = readJson(K.session, null);
       currentSession = sess;
       const vKey = (sess && sess.vault) || '061';
       activeVaultKey = vKey;
@@ -1324,24 +368,20 @@
 
       const userName = (sess && sess.login) || 'michal';
       document.getElementById('planerUserCaption').textContent = userName;
-      if (sess && sess.avatarSrc) {
-        document.getElementById('planerAvatarImg').src = sess.avatarSrc;
-      }
+      if (sess && sess.avatarSrc) document.getElementById('planerAvatarImg').src = sess.avatarSrc;
 
       loadPlannerStateForVault(vKey);
 
-      const admittedMap = readJson(ADMITTED_KEY, {});
+      const admittedMap = readJson(K.admitted, {});
       const admittedList = Array.isArray(admittedMap[vKey]) ? admittedMap[vKey] : [];
-      const presenceMap = readJson(PRESENCE_KEY, {});
+      const presenceMap = readJson(K.presence, {});
       const presenceList = Array.isArray(presenceMap[vKey]) ? presenceMap[vKey] : [];
-
       isCreatorAdmin = resolveRoleFromSession(sess, admittedList);
 
       const combined = [];
       const pushPerson = function (obj) {
         if (!obj || !obj.login) return;
-        const exists = combined.some(function (x) { return x.name.toLowerCase() === obj.login.toLowerCase(); });
-        if (!exists) {
+        if (!combined.some(function (x) { return x.name.toLowerCase() === obj.login.toLowerCase(); })) {
           combined.push({
             id: 'p_' + combined.length,
             name: obj.login,
@@ -1363,14 +403,12 @@
       }
 
       admittedMap[vKey] = combined.map(function (c) { return { login: c.name, avatarSrc: c.avatar }; });
-      writeJson(ADMITTED_KEY, admittedMap);
+      writeJson(K.admitted, admittedMap);
 
       allAdmittedPeople = combined;
       rebuildVisibleColumns();
       const pool = getActiveTasksPool();
-      if (!pool.some(function (t) { return t.id === pickedTaskId; })) {
-        pickedTaskId = pool[0].id;
-      }
+      if (!pool.some(function (t) { return t.id === pickedTaskId; })) pickedTaskId = pool[0].id;
     }
 
     function rebuildVisibleColumns() {
@@ -1384,17 +422,7 @@
       }
     }
 
-    function getActiveTasksPool() {
-      return isCreatorAdmin ? ADMIN_TILES : MEMBER_TILES;
-    }
-
-    function getGridColsCount() {
-      if (window.innerWidth <= 760) {
-        return window.matchMedia('(orientation: landscape)').matches ? 4 : 2;
-      }
-      return 4;
-    }
-
+    function getActiveTasksPool() { return isCreatorAdmin ? ADMIN_TILES : MEMBER_TILES; }
     function canModifyEntry(entry) {
       if (!entry) return true;
       if (entry.ownerType === 'admin') return isCreatorAdmin;
@@ -1404,39 +432,19 @@
 
     function openPlannerProfileModal(ev) {
       if (ev) ev.stopPropagation();
-      resetIdleTimer();
+      if (resetIdle) resetIdle();
       const activeName = (currentSession && currentSession.login) || 'michal';
-      const activeAvatar = (currentSession && currentSession.avatarSrc) || 'assets/avatar_1.jpg';
-      draftAvatarSrc = activeAvatar;
+      draftAvatarSrc = (currentSession && currentSession.avatarSrc) || 'assets/avatar_1.jpg';
       document.getElementById('profNameInput').value = activeName;
-      const credsMap = readJson(CREDENTIALS_KEY, {});
-      const vCreds = credsMap[activeVaultKey] || {};
-      document.getElementById('profPassInput').value = vCreds[activeName] || '';
+      const credsMap = readJson(K.credentials, {});
+      document.getElementById('profPassInput').value = (credsMap[activeVaultKey] || {})[activeName] || '';
       document.getElementById('profCustomFile').value = '';
-      renderPlannerAvatarPicker();
+      window.VaultCore.renderAvatarPicker('avatarPickerGrid', draftAvatarSrc, 'pickPlannerPresetAvatar');
       document.getElementById('profileModal').classList.add('is-open');
     }
 
-    function closePlannerProfileModal() {
-      document.getElementById('profileModal').classList.remove('is-open');
-    }
-
-    function renderPlannerAvatarPicker() {
-      const grid = document.getElementById('avatarPickerGrid');
-      grid.innerHTML = AVATAR_PRESETS.map(function (src) {
-        const sel = src === draftAvatarSrc ? 'is-selected' : '';
-        return (
-          '<button type="button" class="avatar-choice ' + sel + '" onclick="pickPlannerPresetAvatar(\'' + src + '\')">' +
-            '<img src="' + src + '" alt="" onerror="this.style.display=\'none\'" />' +
-          '</button>'
-        );
-      }).join('');
-    }
-
-    function pickPlannerPresetAvatar(src) {
-      draftAvatarSrc = src;
-      renderPlannerAvatarPicker();
-    }
+    function closePlannerProfileModal() { document.getElementById('profileModal').classList.remove('is-open'); }
+    function pickPlannerPresetAvatar(src) { draftAvatarSrc = src; window.VaultCore.renderAvatarPicker('avatarPickerGrid', draftAvatarSrc, 'pickPlannerPresetAvatar'); }
 
     function handlePlannerCustomAvatar(ev) {
       const file = ev && ev.target && ev.target.files && ev.target.files[0];
@@ -1445,7 +453,7 @@
       reader.onload = function (loadEv) {
         if (loadEv && loadEv.target && typeof loadEv.target.result === 'string') {
           draftAvatarSrc = loadEv.target.result;
-          renderPlannerAvatarPicker();
+          window.VaultCore.renderAvatarPicker('avatarPickerGrid', draftAvatarSrc, 'pickPlannerPresetAvatar');
         }
       };
       reader.readAsDataURL(file);
@@ -1456,7 +464,7 @@
       const newName = (document.getElementById('profNameInput').value || '').trim() || oldName;
       const newPass = (document.getElementById('profPassInput').value || '').trim();
 
-      const admittedMap = readJson(ADMITTED_KEY, {});
+      const admittedMap = readJson(K.admitted, {});
       const list = Array.isArray(admittedMap[activeVaultKey]) ? admittedMap[activeVaultKey].slice() : [];
       let found = false;
       const updated = list.map(function (item) {
@@ -1466,28 +474,23 @@
         }
         return item;
       });
-      if (!found) {
-        updated.unshift({ login: newName, avatarSrc: draftAvatarSrc });
-      }
+      if (!found) updated.unshift({ login: newName, avatarSrc: draftAvatarSrc });
       admittedMap[activeVaultKey] = updated;
-      writeJson(ADMITTED_KEY, admittedMap);
+      writeJson(K.admitted, admittedMap);
 
       if (newPass) {
-        const credsMap = readJson(CREDENTIALS_KEY, {});
+        const credsMap = readJson(K.credentials, {});
         const vCreds = credsMap[activeVaultKey] || {};
         if (oldName !== newName && vCreds[oldName]) delete vCreds[oldName];
         vCreds[newName] = newPass;
         credsMap[activeVaultKey] = vCreds;
-        writeJson(CREDENTIALS_KEY, credsMap);
+        writeJson(K.credentials, credsMap);
       }
 
       const sess = currentSession || {};
-      sess.vault = activeVaultKey;
-      sess.login = newName;
-      sess.avatarSrc = draftAvatarSrc;
-      sess.inVault = true;
+      sess.vault = activeVaultKey; sess.login = newName; sess.avatarSrc = draftAvatarSrc; sess.inVault = true;
       currentSession = sess;
-      writeJson(SESSION_KEY, sess);
+      writeJson(K.session, sess);
 
       document.getElementById('planerUserCaption').textContent = newName;
       document.getElementById('planerAvatarImg').src = draftAvatarSrc;
@@ -1498,6 +501,9 @@
 
     function applyModeVisuals() {
       const isZarlo = currentPlanMode === 'zarloplan';
+      const shell = document.getElementById('plannerShell');
+      shell.classList.toggle('theme-planer', !isZarlo);
+      shell.classList.toggle('theme-zarloplan', isZarlo);
       const bannerBg = isZarlo ? "url('assets/zarloplaner_2.jpg')" : "url('assets/pracoplan_2.jpg')";
       document.getElementById('pracoplanSection').style.display = isZarlo ? 'none' : 'flex';
       document.getElementById('zarloplanerSection').classList.toggle('is-open', isZarlo);
@@ -1521,18 +527,8 @@
 
     function handleOutsideBackgroundClick(ev) {
       if (!isCreatorAdmin) return;
-      if (
-        ev.target.closest('.head-person-col') ||
-        ev.target.closest('.bottle-cell') ||
-        ev.target.closest('.task-icon-tile') ||
-        ev.target.closest('.modal-card')
-      ) {
-        return;
-      }
-      if (focusedPersonId !== null) {
-        focusedPersonId = null;
-        renderGrid();
-      }
+      if (ev.target.closest('.head-person-col') || ev.target.closest('.bottle-cell') || ev.target.closest('.task-icon-tile') || ev.target.closest('.modal-card')) return;
+      if (focusedPersonId !== null) { focusedPersonId = null; renderGrid(); }
     }
 
     function expandStart() { if (startHour > 0) { startHour--; savePlannerStateForVault(); renderGrid(); } }
@@ -1551,8 +547,7 @@
     function parseMinutes(val) {
       const m = /^(\d{1,2}):(\d{2})$/.exec((val || '').trim());
       if (!m) return null;
-      const h = parseInt(m[1], 10);
-      const min = parseInt(m[2], 10);
+      const h = parseInt(m[1], 10); const min = parseInt(m[2], 10);
       if (h < 0 || h > 24 || min < 0 || min > 59 || (h === 24 && min > 0)) return null;
       return h * 60 + min;
     }
@@ -1561,11 +556,7 @@
       const ribbon = document.getElementById('weekRibbon');
       if (ribbon.children.length === DAYS.length) return;
       ribbon.innerHTML = DAYS.map(function (d, idx) {
-        return (
-          '<button type="button" data-day-idx="' + idx + '" class="week-seg" onclick="selectDay(' + idx + ', event)">' +
-            '<span class="week-seg-label">' + d.short.toUpperCase() + '</span>' +
-          '</button>'
-        );
+        return '<button type="button" data-day-idx="' + idx + '" class="week-seg" onclick="selectDay(' + idx + ', event)"><span class="week-seg-label">' + d.short.toUpperCase() + '</span></button>';
       }).join('');
     }
 
@@ -1573,15 +564,12 @@
       buildWeekRibbonOnce();
       const ribbon = document.getElementById('weekRibbon');
       const inactiveBasis = (30 / (DAYS.length - 1)).toFixed(2) + '%';
-      const buttons = ribbon.querySelectorAll('.week-seg');
-      buttons.forEach(function (btn, idx) {
+      ribbon.querySelectorAll('.week-seg').forEach(function (btn, idx) {
         const active = idx === dayIdx;
         btn.classList.toggle('is-active', active);
         btn.style.setProperty('--seg-basis', active ? '70%' : inactiveBasis);
         const label = btn.querySelector('.week-seg-label');
-        if (label) {
-          label.textContent = active ? DAYS[idx].full.toUpperCase() : DAYS[idx].short.toUpperCase();
-        }
+        if (label) label.textContent = active ? DAYS[idx].full.toUpperCase() : DAYS[idx].short.toUpperCase();
       });
     }
 
@@ -1590,15 +578,12 @@
       const rect = btnEl.getBoundingClientRect();
       const rx = ev && typeof ev.clientX === 'number' ? (ev.clientX - rect.left) + 'px' : '50%';
       const ry = ev && typeof ev.clientY === 'number' ? (ev.clientY - rect.top) + 'px' : '50%';
-
       const ring = document.createElement('span');
       ring.className = 'week-ripple-ring';
       ring.style.setProperty('--rx', rx);
       ring.style.setProperty('--ry', ry);
       btnEl.appendChild(ring);
-      setTimeout(function () {
-        if (ring && ring.parentNode) ring.parentNode.removeChild(ring);
-      }, 1650);
+      setTimeout(function () { if (ring && ring.parentNode) ring.parentNode.removeChild(ring); }, 1650);
     }
 
     function selectDay(idx, ev) {
@@ -1613,10 +598,9 @@
 
     function renderTasksDock() {
       const pool = getActiveTasksPool();
-      const cols = getGridColsCount();
+      const cols = window.VaultCore.getGridCols();
       const grid = document.getElementById('tasksTilesGrid');
       grid.style.setProperty('--cols', String(cols));
-
       const remainder = pool.length % cols;
       const padCount = remainder === 0 ? 0 : (cols - remainder);
 
@@ -1625,7 +609,7 @@
         const fbAttr = JSON.stringify(t.fallbacks || []).replace(/"/g, '&quot;');
         return (
           '<button type="button" class="task-icon-tile ' + (picked ? 'is-picked' : '') + '" onclick="pickTaskTile(\'' + t.id + '\', event)">' +
-            '<img class="task-photo" src="' + t.img + '" alt="' + t.name + '" data-fallbacks="' + fbAttr + '" onerror="smartImgError(this)" />' +
+            '<img class="task-photo" src="' + t.img + '" alt="' + t.name + '" data-fallbacks="' + fbAttr + '" onerror="fsSmartImgError(this)" />' +
             '<span class="task-tile-caption-wrap">' +
               '<img class="task-icon-badge" src="' + t.iconImg + '" alt="" onerror="this.style.display=\'none\'" />' +
               '<span class="task-tile-name">' + t.name + '</span>' +
@@ -1635,49 +619,29 @@
       });
 
       for (let i = 0; i < padCount; i++) {
-        const deadImg = DEAD_STREET_IMGS[i % DEAD_STREET_IMGS.length];
-        tilesHtml.push(
-          '<div class="dead-task-tile" aria-hidden="true">' +
-            '<img src="' + deadImg + '" alt="" onerror="this.style.display=\'none\'" />' +
-          '</div>'
-        );
+        const deadImg = window.VaultCore.deadStreets[i % window.VaultCore.deadStreets.length];
+        tilesHtml.push('<div class="dead-task-tile" aria-hidden="true"><img src="' + deadImg + '" alt="" onerror="this.style.display=\'none\'" /></div>');
       }
-
       grid.innerHTML = tilesHtml.join('');
     }
 
-    function pickTaskTile(taskId, ev) {
-      if (ev) ev.stopPropagation();
-      pickedTaskId = taskId;
-      renderTasksDock();
-    }
+    function pickTaskTile(taskId, ev) { if (ev) ev.stopPropagation(); pickedTaskId = taskId; renderTasksDock(); }
 
     function openModalForEntry(entry) {
       const editable = canModifyEntry(entry);
       editingEntryId = entry.id;
-      pendingSlot = {
-        personId: entry.personId,
-        personName: entry.personName,
-        start: entry.start,
-        end: entry.end,
-        taskId: entry.taskId,
-        ownerType: entry.ownerType
-      };
+      pendingSlot = { personId: entry.personId, personName: entry.personName, start: entry.start, end: entry.end, taskId: entry.taskId, ownerType: entry.ownerType };
       const whoSuffix = entry.personName ? (' — ' + entry.personName) : '';
       document.getElementById('modalHeading').textContent = (editable ? 'ZMIEŃ GODZINY WPISU' : 'WYZNACZONY TERMIN') + whoSuffix;
       document.getElementById('modalTaskIcon').src = entry.iconImg || '';
       document.getElementById('modalTaskIcon').style.display = entry.iconImg ? 'block' : 'none';
       document.getElementById('modalTaskTitle').textContent = entry.name + ' (' + entry.start + '–' + entry.end + ')';
-      document.getElementById('modalPermissionNote').textContent = editable
-        ? 'Możesz zmienić godzinę lub usunąć ten wpis.'
-        : 'Tylko podgląd wyznaczonego terminu.';
+      document.getElementById('modalPermissionNote').textContent = editable ? 'Możesz zmienić godzinę lub usunąć ten wpis.' : 'Tylko podgląd wyznaczonego terminu.';
 
       const startInp = document.getElementById('modalStart');
       const endInp = document.getElementById('modalEnd');
-      startInp.value = entry.start;
-      endInp.value = entry.end;
-      startInp.disabled = !editable;
-      endInp.disabled = !editable;
+      startInp.value = entry.start; endInp.value = entry.end;
+      startInp.disabled = !editable; endInp.disabled = !editable;
 
       document.getElementById('modalSaveBtn').style.display = editable ? 'inline-block' : 'none';
       document.getElementById('modalDeleteBtn').style.display = editable ? 'inline-block' : 'none';
@@ -1687,16 +651,11 @@
     function onBottleCellClick(personId, hourNum, existingId, ev) {
       if (ev) ev.stopPropagation();
       if (isCreatorAdmin && focusedPersonId && focusedPersonId !== personId) return;
-
       const key = DAYS[dayIdx].key;
       if (existingId) {
         const found = (entriesByDay[key] || []).find(function (x) { return x.id === existingId; });
-        if (found) {
-          openModalForEntry(found);
-          return;
-        }
+        if (found) { openModalForEntry(found); return; }
       }
-
       const pool = getActiveTasksPool();
       const taskObj = pool.find(function (t) { return t.id === pickedTaskId; }) || pool[0];
       const personObj = visibleColumns.find(function (p) { return p.id === personId; }) || { id: personId, name: '' };
@@ -1704,15 +663,7 @@
       const nextPad = String(Math.min(24, hourNum + 1)).padStart(2, '0') + ':00';
 
       editingEntryId = null;
-      pendingSlot = {
-        personId: personId,
-        personName: personObj.name,
-        start: hPad,
-        end: nextPad,
-        taskId: taskObj.id,
-        ownerType: taskObj.ownerType
-      };
-
+      pendingSlot = { personId: personId, personName: personObj.name, start: hPad, end: nextPad, taskId: taskObj.id, ownerType: taskObj.ownerType };
       document.getElementById('modalHeading').textContent = 'USTAW GODZINY CZYNNOŚCI' + (personObj.name ? (' — ' + personObj.name) : '');
       document.getElementById('modalTaskIcon').src = taskObj.iconImg || '';
       document.getElementById('modalTaskIcon').style.display = taskObj.iconImg ? 'block' : 'none';
@@ -1721,21 +672,15 @@
 
       const startInp = document.getElementById('modalStart');
       const endInp = document.getElementById('modalEnd');
-      startInp.value = hPad;
-      endInp.value = nextPad;
-      startInp.disabled = false;
-      endInp.disabled = false;
+      startInp.value = hPad; endInp.value = nextPad;
+      startInp.disabled = false; endInp.disabled = false;
 
       document.getElementById('modalSaveBtn').style.display = 'inline-block';
       document.getElementById('modalDeleteBtn').style.display = 'none';
       document.getElementById('timeModal').classList.add('is-open');
     }
 
-    function closeTimeModal() {
-      pendingSlot = null;
-      editingEntryId = null;
-      document.getElementById('timeModal').classList.remove('is-open');
-    }
+    function closeTimeModal() { pendingSlot = null; editingEntryId = null; document.getElementById('timeModal').classList.remove('is-open'); }
 
     function confirmTaskPlacement() {
       if (!pendingSlot) return;
@@ -1743,40 +688,24 @@
         const existing = (entriesByDay[DAYS[dayIdx].key] || []).find(function (x) { return x.id === editingEntryId; });
         if (existing && !canModifyEntry(existing)) return;
       }
-
       autoColon(document.getElementById('modalStart'));
       autoColon(document.getElementById('modalEnd'));
       const sStr = document.getElementById('modalStart').value.trim();
       const eStr = document.getElementById('modalEnd').value.trim();
-      const sMin = parseMinutes(sStr);
-      const eMin = parseMinutes(eStr);
-      if (sMin === null || eMin === null || eMin <= sMin) {
-        alert('Podaj poprawny czas końca (późniejszy niż start).');
-        return;
-      }
+      const sMin = parseMinutes(sStr); const eMin = parseMinutes(eStr);
+      if (sMin === null || eMin === null || eMin <= sMin) { alert('Podaj poprawny czas końca (późniejszy niż start).'); return; }
 
       const allTasks = ADMIN_TILES.concat(MEMBER_TILES);
       const taskObj = allTasks.find(function (t) { return t.id === pendingSlot.taskId; }) || ADMIN_TILES[0];
       const key = DAYS[dayIdx].key;
       if (!entriesByDay[key]) entriesByDay[key] = [];
-
       entriesByDay[key] = entriesByDay[key].filter(function (x) { return x.id !== editingEntryId; });
       entriesByDay[key].push({
-        id: editingEntryId || ('ent_' + Date.now()),
-        vaultKey: activeVaultKey,
-        personId: pendingSlot.personId,
-        personName: pendingSlot.personName || '',
-        taskId: taskObj.id,
-        ownerType: taskObj.ownerType,
-        name: taskObj.name,
-        img: taskObj.img,
-        iconImg: taskObj.iconImg,
-        fallbacks: taskObj.fallbacks || [],
-        liquid: taskObj.liquid,
-        start: sStr,
-        end: eStr,
-        sMin: sMin,
-        eMin: eMin
+        id: editingEntryId || ('ent_' + Date.now()), vaultKey: activeVaultKey,
+        personId: pendingSlot.personId, personName: pendingSlot.personName || '',
+        taskId: taskObj.id, ownerType: taskObj.ownerType, name: taskObj.name,
+        img: taskObj.img, iconImg: taskObj.iconImg, fallbacks: taskObj.fallbacks || [], liquid: taskObj.liquid,
+        start: sStr, end: eStr, sMin: sMin, eMin: eMin
       });
 
       savePlannerStateForVault();
@@ -1785,10 +714,7 @@
     }
 
     function deleteSelectedEntry() {
-      if (!editingEntryId) {
-        closeTimeModal();
-        return;
-      }
+      if (!editingEntryId) { closeTimeModal(); return; }
       const key = DAYS[dayIdx].key;
       const existing = (entriesByDay[key] || []).find(function (x) { return x.id === editingEntryId; });
       if (existing && !canModifyEntry(existing)) return;
@@ -1804,9 +730,7 @@
       document.getElementById('excelGrid').style.setProperty('--col-count', String(colCount));
 
       const d = DAYS[dayIdx];
-      const sPad = String(startHour).padStart(2, '0') + ':00';
-      const ePad = String(endHour).padStart(2, '0') + ':00';
-      document.getElementById('rangeInfo').textContent = sPad + '–' + ePad;
+      document.getElementById('rangeInfo').textContent = String(startHour).padStart(2, '0') + ':00–' + String(endHour).padStart(2, '0') + ':00';
 
       document.getElementById('gridColsHead').innerHTML =
         '<div class="head-hour-spacer"></div>' +
@@ -1816,9 +740,8 @@
           const isDimmed = isCreatorAdmin && Boolean(focusedPersonId && !isFocused);
           return (
             '<div class="head-person-col ' + (isFocused ? 'is-focused' : '') + ' ' + (isDimmed ? 'is-dimmed' : '') + '" ' +
-              'style="--col-color:' + pal.border + ';--col-bg:' + pal.bg + ';" ' +
-              'onclick="focusPerson(\'' + p.id + '\', event)">' +
-              '<img src="' + p.avatar + '" alt="' + p.name + '" onerror="smartImgError(this)" />' +
+              'style="--col-color:' + pal.border + ';--col-bg:' + pal.bg + ';" onclick="focusPerson(\'' + p.id + '\', event)">' +
+              '<img src="' + p.avatar + '" alt="' + p.name + '" onerror="fsSmartImgError(this)" />' +
               '<span class="head-person-name">' + p.name + '</span>' +
             '</div>'
           );
@@ -1829,33 +752,20 @@
       for (let h = startHour; h <= endHour; h++) hours.push(h);
 
       document.getElementById('excelGrid').innerHTML = hours.map(function (h) {
-        const rStart = h * 60;
-        const rEnd = (h + 1) * 60;
-        const labelHour = String(h).padStart(2, '0') + ':00';
-
+        const rStart = h * 60; const rEnd = (h + 1) * 60;
         const cellsHtml = visibleColumns.map(function (p, idx) {
           const pal = COLUMN_PALETTE[idx % COLUMN_PALETTE.length];
           const isFocused = isCreatorAdmin && focusedPersonId === p.id;
           const isDimmed = isCreatorAdmin && Boolean(focusedPersonId && !isFocused);
-
           const hit = dayList.find(function (b) {
             const samePerson = b.personId === p.id || (b.personName && p.name && b.personName.toLowerCase() === p.name.toLowerCase());
             return samePerson && b.sMin < rEnd && b.eMin > rStart;
           });
-
           if (!hit) {
-            return (
-              '<div class="bottle-cell ' + (isFocused ? 'is-focused' : '') + ' ' + (isDimmed ? 'is-dimmed' : '') + '" ' +
-                'style="--col-color:' + pal.border + ';--col-bg:' + pal.bg + ';" ' +
-                'onclick="onBottleCellClick(\'' + p.id + '\', ' + h + ', null, event)">' +
-              '</div>'
-            );
+            return '<div class="bottle-cell ' + (isFocused ? 'is-focused' : '') + ' ' + (isDimmed ? 'is-dimmed' : '') + '" style="--col-color:' + pal.border + ';--col-bg:' + pal.bg + ';" onclick="onBottleCellClick(\'' + p.id + '\', ' + h + ', null, event)"></div>';
           }
-
           return (
-            '<div class="bottle-cell ' + (isFocused ? 'is-focused' : '') + ' ' + (isDimmed ? 'is-dimmed' : '') + '" ' +
-              'style="--col-color:' + pal.border + ';--col-bg:' + pal.bg + ';" ' +
-              'onclick="onBottleCellClick(\'' + p.id + '\', ' + h + ', \'' + hit.id + '\', event)">' +
+            '<div class="bottle-cell ' + (isFocused ? 'is-focused' : '') + ' ' + (isDimmed ? 'is-dimmed' : '') + '" style="--col-color:' + pal.border + ';--col-bg:' + pal.bg + ';" onclick="onBottleCellClick(\'' + p.id + '\', ' + h + ', \'' + hit.id + '\', event)">' +
               '<div class="bottle-liquid" style="--liquid-color:' + hit.liquid + ';"></div>' +
               '<div class="bottle-content">' +
                 '<img class="bottle-hero-icon" src="' + hit.iconImg + '" alt="" onerror="this.style.display=\'none\'" />' +
@@ -1864,48 +774,39 @@
             '</div>'
           );
         }).join('');
-
-        return '<div class="hour-row"><div class="hour-cell">' + labelHour + '</div>' + cellsHtml + '</div>';
+        return '<div class="hour-row"><div class="hour-cell">' + String(h).padStart(2, '0') + ':00</div>' + cellsHtml + '</div>';
       }).join('');
     }
 
     function renderBottomNav() {
       const nav = document.getElementById('bottomNavGrid');
-      const cols = getGridColsCount();
+      const cols = window.VaultCore.getGridCols();
       nav.style.setProperty('--cols', String(cols));
-
       const isZarlo = currentPlanMode === 'zarloplan';
 
       const switchTiles = [
-        '<button type="button" class="nav-tile ' + (!isZarlo ? 'is-active-mode' : '') + '" onclick="switchPlanMode(\'pracoplaner\')">' +
+        '<button type="button" class="tile-card ' + (!isZarlo ? 'is-active-mode' : '') + '" onclick="switchPlanMode(\'pracoplaner\')">' +
           '<div class="tile-title">PRACOPLANER</div>' +
-          '<div class="tile-media"><img class="tile-img" src="assets/pracoplan_2.jpg" alt="Pracoplaner" data-fallbacks=\'["assets/pracoplaner.jpg","assets/pracoplan.jpg"]\' onerror="smartImgError(this)" /></div>' +
+          '<div class="tile-media"><img class="tile-img" src="assets/pracoplan_2.jpg" alt="Pracoplaner" data-fallbacks=\'[\"assets/pracoplaner.jpg\",\"assets/pracoplan.jpg\"]\' onerror="fsSmartImgError(this)" /></div>' +
         '</button>',
-        '<button type="button" class="nav-tile ' + (isZarlo ? 'is-active-mode' : '') + '" onclick="switchPlanMode(\'zarloplan\')">' +
+        '<button type="button" class="tile-card ' + (isZarlo ? 'is-active-mode' : '') + '" onclick="switchPlanMode(\'zarloplan\')">' +
           '<div class="tile-title">ŻARŁOPLAN</div>' +
-          '<div class="tile-media"><img class="tile-img" src="assets/zarloplaner_2.jpg" alt="Żarłoplan" data-fallbacks=\'["assets/zarloplaner_2.jpg","assets/zarloplan.jpg"]\' onerror="smartImgError(this)" /></div>' +
+          '<div class="tile-media"><img class="tile-img" src="assets/zarloplaner_2.jpg" alt="Żarłoplan" data-fallbacks=\'[\"assets/zarloplaner_2.jpg\",\"assets/zarloplan.jpg\"]\' onerror="fsSmartImgError(this)" /></div>' +
         '</button>'
       ];
 
       const exitTile =
         '<button type="button" class="exit-tile" onclick="window.location.href=\'krypta.html\'">' +
           '<div class="tile-title">WYJŚCIE DO KRYPTY</div>' +
-          '<div class="tile-media"><img class="tile-img" src="assets/krypta_srodek_2.jpg" alt="Wyjście do Krypty" data-fallbacks=\'["assets/krypta_srodek.jpg"]\' onerror="smartImgError(this)" /></div>' +
+          '<div class="tile-media"><img class="tile-img" src="assets/krypta_srodek_2.jpg" alt="Wyjście do Krypty" data-fallbacks=\'[\"assets/krypta_srodek.jpg\"]\' onerror="fsSmartImgError(this)" /></div>' +
         '</button>';
 
-      const totalItemsWithExit = switchTiles.length + 1;
-      const remainder = totalItemsWithExit % cols;
+      const remainder = (switchTiles.length + 1) % cols;
       const deadCount = remainder === 0 ? 0 : (cols - remainder);
-
       const deadTiles = [];
       for (let i = 0; i < deadCount; i++) {
-        const imgSrc = DEAD_STREET_IMGS[i % DEAD_STREET_IMGS.length];
-        deadTiles.push(
-          '<div class="dead-tile" aria-hidden="true">' +
-            '<div class="tile-title">ŚLEPA ULICZKA</div>' +
-            '<div class="tile-media"><img class="tile-img" src="' + imgSrc + '" alt="" onerror="this.style.display=\'none\'" /></div>' +
-          '</div>'
-        );
+        const imgSrc = window.VaultCore.deadStreets[i % window.VaultCore.deadStreets.length];
+        deadTiles.push('<div class="dead-tile" aria-hidden="true"><div class="tile-title">ŚLEPA ULICZKA</div><div class="tile-media"><img class="tile-img" src="' + imgSrc + '" alt="" onerror="this.style.display=\'none\'" /></div></div>');
       }
 
       nav.innerHTML = switchTiles.concat(deadTiles).concat([exitTile]).join('');
@@ -1914,23 +815,16 @@
     function renderAll() {
       applyModeVisuals();
       syncWeekRibbonState();
-      requestAnimationFrame(function () {
-        syncWeekRibbonState();
-      });
+      requestAnimationFrame(syncWeekRibbonState);
       renderTasksDock();
       renderGrid();
       renderBottomNav();
     }
 
-    window.addEventListener('resize', function () {
-      renderTasksDock();
-      renderBottomNav();
+    window.addEventListener('resize', function () { renderTasksDock(); renderBottomNav(); });
+    resetIdle = window.VaultCore.startIdleLogout(10 * 60 * 1000, function () {
+      return { vaultKey: activeVaultKey, userName: (currentSession && currentSession.login) || 'michal', avatarSrc: (currentSession && currentSession.avatarSrc) || 'assets/avatar_1.jpg' };
     });
-
-    ['click', 'keydown', 'mousemove', 'touchstart', 'scroll'].forEach(function (evName) {
-      window.addEventListener(evName, resetIdleTimer, { passive: true });
-    });
-    resetIdleTimer();
 
     syncPeopleFromVault();
     renderAll();
