@@ -69,6 +69,7 @@
       flex-direction: column;
       align-items: center;
       gap: 5px;
+      min-width: 0;
     }
 
     .side-box {
@@ -79,6 +80,7 @@
       overflow: hidden;
       background: var(--tile-bg);
       box-shadow: var(--tile-shadow);
+      flex-shrink: 0;
     }
 
     .side-box img {
@@ -107,9 +109,9 @@
       justify-content: center;
       gap: 6px;
       text-align: center;
+      min-width: 0;
     }
 
-    /* Powiększone koło zębate dopasowane wysokością do pobocznych ramek */
     .gear-emblem {
       position: relative;
       height: 92px;
@@ -141,7 +143,7 @@
 
     .vault-title {
       font-family: var(--font-display);
-      font-size: 20px;
+      font-size: 22px;
       font-weight: 900;
       letter-spacing: 0.14em;
       text-transform: uppercase;
@@ -315,9 +317,9 @@
       <header class="vault-header">
         <div class="side-card">
           <div class="side-box">
-            <img src="assets/krypta_srodek_2.jpg" alt="Wnętrze Krypty" data-fallbacks='["assets/krypta_srodek.jpg","assets/krypata_srodek.jpg"]' onerror="smartImgError(this)" />
+            <img src="assets/krypta_srodek_2.jpg" alt="Hall główny Krypty" data-fallbacks='["assets/krypta_srodek.jpg","assets/krypata_srodek.jpg"]' onerror="smartImgError(this)" />
           </div>
-          <div class="side-caption">wnętrze krypty</div>
+          <div class="side-caption">hall główny</div>
         </div>
 
         <div class="center-brand">
@@ -332,7 +334,7 @@
           <div class="side-box side-box--avatar">
             <img id="hallUserAvatar" src="assets/avatar_1.jpg" alt="Mieszkaniec" onerror="smartImgError(this)" />
           </div>
-          <div id="hallUserCaption" class="side-caption">mieszkaniec</div>
+          <div id="hallUserCaption" class="side-caption">michal</div>
         </div>
       </header>
 
@@ -401,7 +403,7 @@
       const vKey = (sess && sess.vault) || '058';
       document.getElementById('hallVaultNumber').textContent = vKey;
 
-      const userName = (sess && sess.login) || 'mieszkaniec';
+      const userName = (sess && sess.login) || 'michal';
       const userAvatar = (sess && sess.avatarSrc) || 'assets/avatar_1.jpg';
       document.getElementById('hallUserCaption').textContent = userName;
       document.getElementById('hallUserAvatar').src = userAvatar;
@@ -410,9 +412,9 @@
       let admittedList = Array.isArray(admittedMap[vKey]) ? admittedMap[vKey] : [];
       if (!admittedList.length) {
         admittedList = [
-          { login: 'Dorota', avatarSrc: 'assets/avatar_1.jpg' },
-          { login: 'Jan', avatarSrc: 'assets/avatar_2.jpg' },
-          { login: 'Michał', avatarSrc: 'assets/avatar_3.jpg' }
+          { login: 'michal', avatarSrc: 'assets/avatar_1.jpg' },
+          { login: 'Dorota', avatarSrc: 'assets/avatar_2.jpg' },
+          { login: 'Jan', avatarSrc: 'assets/avatar_3.jpg' }
         ];
         admittedMap[vKey] = admittedList;
         writeJson(ADMITTED_KEY, admittedMap);
