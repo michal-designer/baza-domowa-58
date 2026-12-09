@@ -284,7 +284,7 @@
       grid.innerHTML = list.map(function (src) {
         const sel = src === selectedAvatar ? 'is-selected' : '';
         return (
-          '<button type="button" class="avatar-choice ' + sel + '" onclick="pickStudioAvatar('" + src + "')">' +
+          '<button type="button" class="avatar-choice ' + sel + '" onclick="pickStudioAvatar(' + src + ')">' +
             '<img src="' + src + '" alt="" onerror="this.style.display=\'none\'" />' +
           '</button>'
         );
