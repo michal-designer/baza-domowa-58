@@ -13,44 +13,7 @@
       0%, 100% { box-shadow: 0 0 0 0 rgba(255, 107, 123, 0.65); }
       50% { box-shadow: 0 0 0 8px rgba(255, 107, 123, 0); }
     }
-    .wasteland-banner-band {
-      position: relative;
-      min-height: 82px;
-      border-radius: 10px;
-      border: 1.5px solid var(--accent);
-      overflow: hidden;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background: var(--bg);
-    }
-    .wasteland-banner-band img {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
-    .wasteland-banner-label {
-      position: relative;
-      z-index: 2;
-      padding: 4px 14px;
-      font-family: var(--font-display);
-      font-size: 34px;
-      font-weight: 700;
-      font-style: italic;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      color: var(--vt-gold);
-      -webkit-text-stroke: 1.5px #071429;
-      paint-order: stroke fill;
-      text-shadow:
-        0 2px 0 #071429,
-        2px 3px 0 #071429,
-        -1px 2px 0 #071429,
-        0 7px 14px rgba(4, 10, 22, 0.96);
-    }
+
     .alarm-box {
       display: none; flex-direction: column; gap: 10px; padding: 12px 14px; border-radius: 12px;
       background: rgba(107, 29, 38, 0.42); border: 1.5px solid #ff6b7b; animation: alarmPulse 1.8s infinite;
@@ -96,7 +59,7 @@
     }
     @media (max-width: 600px) {
       .avatar-grid-all { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-      .wasteland-banner-label { font-size: 18px; }
+      .hero-title-text { font-size: 24px; }
     }
   </style>
 </head>
@@ -129,9 +92,8 @@
 
         <div class="hero-divider"></div>
 
-        <div class="wasteland-banner-band">
-          <img id="wastelandPanoramaImg" src="assets/wasteland_pano_day.jpg" alt="Panorama Wasteland" onerror="this.style.display=\'none\'" />
-          <div id="heroTitleDisplay" class="wasteland-banner-label">WASTELAND</div>
+        <div class="hero-title-band">
+          <div id="heroTitleDisplay" class="hero-title-text">WASTELAND</div>
         </div>
       </header>
 
@@ -248,11 +210,6 @@
 
     function syncWastelandPanorama() {
       const bannerSrc = window.VaultCore.getWastelandBannerSrc();
-      const img = document.getElementById('wastelandPanoramaImg');
-      if (img) {
-        img.style.display = 'block';
-        img.src = bannerSrc;
-      }
       window.VaultCore.applyHeaderBg(document.querySelector('.hero-header'), bannerSrc);
     }
 

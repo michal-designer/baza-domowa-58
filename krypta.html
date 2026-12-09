@@ -404,9 +404,9 @@
       const list = Array.isArray(admittedMap[activeVaultKey]) ? admittedMap[activeVaultKey] : [];
 
       if (!currentIsCreator) {
-        hint.textContent = 'Tylko administrator Krypty może usuwać avatary mieszkańców i nadawać uprawnienia administratora.';
+        hint.textContent = 'Tylko administrator Krypty może usuwać błędnie utworzone postacie i zarządzać uprawnieniami administratora.';
       } else {
-        hint.textContent = 'Zarządzaj avatarami mieszkańców oraz uprawnieniami administratora Krypty ' + activeVaultKey + '.';
+        hint.textContent = 'Usuwanie postaci służy do kasowania błędnie utworzonych mieszkańców Krypty ' + activeVaultKey + ' oraz zarządzania rolą admina.';
       }
 
       const peopleMap = new Map();
@@ -453,48 +453,36 @@
       document.getElementById('vaultSettingsModal').classList.remove('is-open');
     }
 
-    function resetResidentAvatar(targetLogin) {
+    function removeResidentCharacter(targetLogin) {
       if (!currentIsCreator || !targetLogin) return;
-      const resetSrc = window.VaultCore.assets.whoAvatar;
+      if (String(targetLogin).toLowerCase() === String(currentUserName).toLowerCase()) return;
+
       const admittedMap = readJson(K.admitted, {});
       const list = Array.isArray(admittedMap[activeVaultKey]) ? admittedMap[activeVaultKey].slice() : [];
-      let found = false;
-      admittedMap[activeVaultKey] = list.map(function (p) {
-        if (p && p.login && String(p.login).toLowerCase() === String(targetLogin).toLowerCase()) {
-          found = true;
-          return Object.assign({}, p, { avatarSrc: resetSrc });
-        }
-        return p;
+      const filteredAdmitted = list.filter(function (p) {
+        return !(p && p.login && String(p.login).toLowerCase() === String(targetLogin).toLowerCase());
       });
-      if (!found) admittedMap[activeVaultKey].push({ login: targetLogin, avatarSrc: resetSrc });
+      admittedMap[activeVaultKey] = filteredAdmitted;
       writeJson(K.admitted, admittedMap);
 
       const presenceMap = readJson(K.presence, {});
       const pList = Array.isArray(presenceMap[activeVaultKey]) ? presenceMap[activeVaultKey].slice() : [];
-      presenceMap[activeVaultKey] = pList.map(function (p) {
-        if (p && p.login && String(p.login).toLowerCase() === String(targetLogin).toLowerCase()) {
-          return Object.assign({}, p, { avatarSrc: resetSrc });
-        }
-        return p;
+      presenceMap[activeVaultKey] = pList.filter(function (p) {
+        return !(p && p.login && String(p.login).toLowerCase() === String(targetLogin).toLowerCase());
       });
       writeJson(K.presence, presenceMap);
 
-      window.VaultCore.rememberDeviceAccount({
-        login: targetLogin,
-        avatarSrc: resetSrc,
-        vault: activeVaultKey,
-        isCreator: String(targetLogin).toLowerCase() === String(currentUserName).toLowerCase() ? currentIsCreator : false
-      });
-
-      if (String(targetLogin).toLowerCase() === String(currentUserName).toLowerCase()) {
-        currentUserAvatar = resetSrc;
-        document.getElementById('hallUserAvatar').src = resetSrc;
-        const sess = readJson(K.session, null) || {};
-        sess.avatarSrc = resetSrc;
-        writeJson(K.session, sess);
+      const credsMap = readJson(K.credentials, {});
+      if (credsMap[activeVaultKey] && typeof credsMap[activeVaultKey] === 'object') {
+        Object.keys(credsMap[activeVaultKey]).forEach(function (k) {
+          if (String(k).toLowerCase() === String(targetLogin).toLowerCase()) {
+            delete credsMap[activeVaultKey][k];
+          }
+        });
+        writeJson(K.credentials, credsMap);
       }
 
-      renderPlaceOccupants(admittedMap[activeVaultKey]);
+      renderPlaceOccupants(filteredAdmitted);
       openVaultSettingsModal();
     }
 
