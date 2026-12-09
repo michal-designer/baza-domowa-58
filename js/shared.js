@@ -61,10 +61,9 @@ const FS_AVATAR_PRESETS = Array.from({ length: 16 }, function (_, i) {
 });
 
 const FS_GIF_AVATARS = [
-  'assets/avatar_gif_1.gif',
-  'assets/avatar_gif_2.gif',
-  'assets/avatar_gif_3.gif',
-  'assets/avatar_gif_4.gif'
+  'assets/animowana_sekwencja_kowbojki.gif',
+  'assets/animowany_detektyw.gif',
+  'assets/animowany_zolnierz.gif'
 ];
 
 let fsLastConstructionIdx = -1;
