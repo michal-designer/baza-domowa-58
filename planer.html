@@ -14,8 +14,10 @@
     .continuous-section-wrap {
       position: relative; display: flex; flex-direction: column; gap: 12px; padding: 14px; border-radius: 14px;
       border: 1.5px solid var(--border); background-color: #162544;
-      background-image: linear-gradient(180deg, rgba(17, 28, 51, 0.68) 0%, rgba(24, 39, 71, 0.62) 50%, rgba(17, 28, 51, 0.74) 100%), url('assets/pracoplan_2.jpg');
-      background-size: 100% 100%, cover; background-position: center, center; box-shadow: var(--tile-shadow); overflow: hidden;
+      background-image: linear-gradient(180deg, rgba(17, 28, 51, 0.52) 0%, rgba(24, 39, 71, 0.44) 50%, rgba(17, 28, 51, 0.60) 100%), url('assets/planer_room_day.jpeg');
+      background-size: 100% 100%, 165% auto; background-position: center, 0% 50%;
+      animation: heroBandPan 24s ease-in-out infinite alternate;
+      box-shadow: var(--tile-shadow); overflow: hidden;
     }
     .continuous-section-wrap > * { position: relative; z-index: 1; }
     .week-ribbon { display: flex; width: 100%; border-radius: 999px; border: 1.5px solid var(--border); background: #101b32; overflow: hidden; }
@@ -208,7 +210,7 @@
       </header>
 
       <!-- Moduł 1: PRACOPLANER (oddzielona sekcja kalendarza i podrzędnych kafelków z opisem na dole) -->
-      <section id="pracoplanSection" class="continuous-section-wrap" style="background-image:linear-gradient(180deg, rgba(17, 28, 51, 0.68) 0%, rgba(24, 39, 71, 0.62) 50%, rgba(17, 28, 51, 0.74) 100%), url('assets/pracoplan_2.jpg');">
+      <section id="pracoplanSection" class="continuous-section-wrap">
         <div id="weekRibbon" class="week-ribbon" role="tablist" aria-label="Dni tygodnia"></div>
 
         <div class="hour-step-row">
@@ -541,12 +543,20 @@
       closePlannerProfileModal();
     }
 
+    function syncPlanerRoomBg() {
+      const sec = document.getElementById('pracoplanSection');
+      if (!sec) return;
+      const roomSrc = window.VaultCore.getPlanerRoomBgSrc('');
+      sec.style.backgroundImage = "linear-gradient(180deg, rgba(17, 28, 51, 0.52) 0%, rgba(24, 39, 71, 0.44) 50%, rgba(17, 28, 51, 0.60) 100%), url('" + roomSrc + "')";
+    }
+
     function applyModeVisuals() {
       const isZarlo = currentPlanMode === 'zarloplan';
       const shell = document.getElementById('plannerShell');
       shell.classList.toggle('theme-planer', !isZarlo);
       shell.classList.toggle('theme-zarloplan', isZarlo);
       document.getElementById('pracoplanSection').style.display = isZarlo ? 'none' : 'flex';
+      syncPlanerRoomBg();
       const zarloEl = document.getElementById('zarloplanerSection');
       zarloEl.classList.toggle('is-open', isZarlo);
       if (isZarlo) {

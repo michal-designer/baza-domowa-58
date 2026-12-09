@@ -75,11 +75,8 @@
 
         <div class="hero-divider"></div>
 
-        <div class="hero-title-band" style="--hero-band-bg:url('assets/krypta_srodek_2.jpg');">
-          <div style="display:inline-flex;align-items:center;gap:10px;">
-            <img class="center-badge-icon" src="assets/futurystyczne_centrum.png" alt="" onerror="this.style.display=\'none\'" />
-            <span class="hero-title-text">FAMILY SHELTER</span>
-          </div>
+        <div class="hero-title-band">
+          <div class="hero-title-text">FAMILY SHELTER</div>
         </div>
       </header>
 
@@ -345,7 +342,7 @@
       const sess = readJson(K.session, null);
       activeVaultKey = (sess && sess.vault) || DEFAULT_VAULT;
       document.getElementById('hallVaultNumber').textContent = activeVaultKey;
-      window.VaultCore.applyHeaderBg(document.getElementById('hallHeroHeader'), 'assets/krypta_pano_day.jpg');
+      window.VaultCore.applyHeaderBg(document.getElementById('hallHeroHeader'), window.VaultCore.getVaultHeaderBgSrc(''));
 
       currentUserName = (sess && sess.login) || 'michal';
       currentUserAvatar = (sess && sess.avatarSrc) || window.VaultCore.assets.defaultAvatar;

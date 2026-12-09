@@ -366,6 +366,19 @@ function fsApplyHeaderBg(headerEl, assetUrl) {
   }
 }
 
+
+function fsGetVaultHeaderBgSrc(prefix) {
+  const p = prefix || '';
+  const isDay = fsIsEuropeDaylight();
+  return isDay ? (p + 'assets/krypta_pano_day.jpg') : (p + 'assets/krypta_pano_night.jpeg');
+}
+
+function fsGetPlanerRoomBgSrc(prefix) {
+  const p = prefix || '';
+  const isDay = fsIsEuropeDaylight();
+  return isDay ? (p + 'assets/planer_room_day.jpeg') : (p + 'assets/planer_room_night.jpeg');
+}
+
 fsApplyTheme(fsGetActiveTheme());
 
 window.VaultCore = {
@@ -394,5 +407,7 @@ window.VaultCore = {
   renderTileItem: fsRenderTileItem,
   fillWithDeadStreets: fsFillWithDeadStreets,
   buildGridWithExitAtEnd: fsBuildGridWithExitAtEnd,
-  applyHeaderBg: fsApplyHeaderBg
+  applyHeaderBg: fsApplyHeaderBg,
+  getVaultHeaderBgSrc: fsGetVaultHeaderBgSrc,
+  getPlanerRoomBgSrc: fsGetPlanerRoomBgSrc
 };
