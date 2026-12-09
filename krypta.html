@@ -55,7 +55,7 @@
 <body>
   <main class="app-wrap">
     <section id="vaultShell" class="shell-card" aria-label="Hall główny Krypty">
-      <header class="hero-header" style="--hero-panel-bg:url('assets/krypta_srodek_2.jpg');">
+      <header id="hallHeroHeader" class="hero-header">
         <div class="hero-top-row">
           <div class="side-card">
             <div id="hallPlaceBox" class="side-box side-box--animated-place" style="--place-bg-img:url('assets/krypta_srodek_2.jpg');">
@@ -175,7 +175,7 @@
     let currentIsCreator = true;
     let draftAvatarSrc = window.VaultCore.assets.defaultAvatar;
     let sirenHowlInterval = null;
-    let resetIdle = null;
+    var resetIdle = null;
 
     function playSirenHowl() {
       try {
@@ -351,6 +351,7 @@
       const sess = readJson(K.session, null);
       activeVaultKey = (sess && sess.vault) || DEFAULT_VAULT;
       document.getElementById('hallVaultNumber').textContent = activeVaultKey;
+      window.VaultCore.applyHeaderBg(document.getElementById('hallHeroHeader'), 'assets/krypta_srodek_2.jpg');
 
       currentUserName = (sess && sess.login) || 'michal';
       currentUserAvatar = (sess && sess.avatarSrc) || window.VaultCore.assets.defaultAvatar;

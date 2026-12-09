@@ -253,10 +253,7 @@
         img.style.display = 'block';
         img.src = bannerSrc;
       }
-      const header = document.querySelector('.hero-header');
-      if (header) {
-        header.style.setProperty('--hero-panel-bg', "url('" + bannerSrc + "')");
-      }
+      window.VaultCore.applyHeaderBg(document.querySelector('.hero-header'), bannerSrc);
     }
 
     function persistAvatarOverwriteAtEntry(avatarUrl) {

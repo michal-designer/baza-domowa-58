@@ -346,12 +346,23 @@ function fsBuildGridWithExitAtEnd(mainTilesHtml, exitTileHtml, cols) {
     const src = FS_DEAD_STREETS[i % FS_DEAD_STREETS.length];
     out.push(
       '<div class="fs-dead-tile" aria-hidden="true">' +
-        '<div class="fs-tile-media"><img class="fs-tile-img" src="' + src + '" alt="" onerror="this.style.display='none'" /></div>' +
+        '<div class="fs-tile-media"><img class="fs-tile-img" src="' + src + '" alt="" onerror="this.style.display=\'none\'" /></div>' +
       '</div>'
     );
   }
   out.push(exitTileHtml);
   return out;
+}
+
+
+function fsApplyHeaderBg(headerEl, assetUrl) {
+  if (!headerEl) return;
+  const overlay = 'linear-gradient(180deg, rgba(14, 34, 64, 0.58) 0%, rgba(19, 47, 90, 0.48) 52%, rgba(14, 34, 64, 0.74) 100%)';
+  if (assetUrl) {
+    headerEl.style.backgroundImage = overlay + ", url('" + assetUrl + "')";
+  } else {
+    headerEl.style.backgroundImage = overlay;
+  }
 }
 
 fsApplyTheme(fsGetActiveTheme());
@@ -381,5 +392,6 @@ window.VaultCore = {
   readImageFileAsAvatar: fsReadImageFileAsAvatar,
   renderTileItem: fsRenderTileItem,
   fillWithDeadStreets: fsFillWithDeadStreets,
-  buildGridWithExitAtEnd: fsBuildGridWithExitAtEnd
+  buildGridWithExitAtEnd: fsBuildGridWithExitAtEnd,
+  applyHeaderBg: fsApplyHeaderBg
 };

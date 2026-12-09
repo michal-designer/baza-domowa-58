@@ -141,9 +141,7 @@ body {
   padding: 14px 16px 14px;
   border-radius: 12px;
   background-color: #0E2240;
-  background-image:
-    linear-gradient(180deg, rgba(14, 34, 64, 0.56) 0%, rgba(19, 47, 90, 0.48) 52%, rgba(14, 34, 64, 0.72) 100%),
-    var(--hero-panel-bg, var(--hero-band-bg, linear-gradient(180deg, #183A6D 0%, #0E2240 100%)));
+  background-image: linear-gradient(180deg, rgba(14, 34, 64, 0.62) 0%, rgba(19, 47, 90, 0.54) 52%, rgba(14, 34, 64, 0.76) 100%);
   background-size: 100% 100%, 165% auto;
   background-position: center, 0% 50%;
   animation: heroBandPan 20s ease-in-out infinite alternate;
@@ -160,12 +158,11 @@ body {
 .hero-top-row {
   display: grid;
   grid-template-columns: var(--side-box) minmax(0, 1fr) var(--side-box);
-  align-items: start;
+  align-items: center;
   gap: 14px;
 }
 
 .gear-center-col {
-  height: var(--side-box);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -224,7 +221,7 @@ body {
   min-height: calc(var(--side-box) * 1.36);
   width: calc(var(--side-box) * 2.85);
   max-width: 100%;
-  margin: -10px auto;
+  margin: 0 auto;
   display: flex;
   align-items: center;
   justify-content: center;
