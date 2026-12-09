@@ -452,7 +452,7 @@
     function closeLeaveModal() { document.getElementById('leaveModal').classList.remove('is-open'); }
     function confirmLeaveVault() { performVaultExit('manual_leave'); }
 
-    /* Kafelki główne w hallu: krótki zwięzły opis na górze (żółty), w miejsce "Hall główny" wchodzi "GOTOWANIE" */
+/* Kafelki główne w hallu: krótki zwięzły opis na górze (żółty), w miejsce "Hall główny" wchodzi "GOTOWANIE" */
 function renderHallTiles() {
   const grid = document.getElementById('hallTilesGrid');
   const cols = window.VaultCore.getGridCols();
@@ -464,32 +464,32 @@ function renderHallTiles() {
       kind: 'primary',
       label: 'PLANER',
       img: A.planerTile,
-      onclick: 'window.location.href=\'planer.html\''
+      onclick: "window.location.href='planer.html'"
     }),
     window.VaultCore.renderTileItem({
       kind: 'primary',
       label: 'GOTOWANIE',
       img: A.gotowanieTile,
       fallbacks: A.gotowanieFallbacks,
-      onclick: 'window.location.href=\'rooms/gotowanie.html\''
+      onclick: "window.VaultCore.smartImgError; window.location.href='rooms/gotowanie.html'"
     }),
     window.VaultCore.renderTileItem({
       kind: 'primary',
       label: 'ZAKUPY',
       img: A.zakupyTile,
-      onclick: 'window.location.href=\'rooms/zakupy.html\''
+      onclick: "window.location.href='rooms/zakupy.html'"
     }),
     window.VaultCore.renderTileItem({
       kind: 'primary',
       label: 'UWAGI',
       img: A.uwagiTile,
-      onclick: 'window.location.href=\'rooms/uwagi.html\''
+      onclick: "window.location.href='rooms/uwagi.html'"
     }),
     window.VaultCore.renderTileItem({
       kind: 'primary',
       label: 'THERMOMIX',
       img: A.thermomixTile,
-      onclick: 'window.location.href=\'rooms/thermomix.html\''
+      onclick: "window.location.href='rooms/thermomix.html'"
     })
   ];
 
