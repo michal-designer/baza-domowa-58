@@ -13,10 +13,7 @@
     @keyframes dayRippleWave { 0% { transform: translate(-50%, -50%) scale(0.15); opacity: 0.75; } 100% { transform: translate(-50%, -50%) scale(3.8); opacity: 0; } }
     .continuous-section-wrap {
       position: relative; display: flex; flex-direction: column; gap: 12px; padding: 14px; border-radius: 14px;
-      border: 1.5px solid var(--border); background-color: #162544;
-      background-image: linear-gradient(180deg, rgba(17, 28, 51, 0.45) 0%, rgba(24, 39, 71, 0.38) 50%, rgba(17, 28, 51, 0.52) 100%), var(--section-bg-img, url('assets/planer_room_day.jpeg'));
-      background-size: 100% 100%, 165% auto; background-position: center, 0% 50%;
-      animation: heroBandPan 24s ease-in-out infinite alternate;
+      border: 1.5px solid var(--border); background: linear-gradient(180deg, #111c33 0%, #182747 100%);
       box-shadow: var(--tile-shadow); overflow: hidden;
     }
     .continuous-section-wrap > * { position: relative; z-index: 1; }
@@ -210,7 +207,7 @@
       </header>
 
       <!-- Moduł 1: PRACOPLANER (oddzielona sekcja kalendarza i podrzędnych kafelków z opisem na dole) -->
-      <section id="pracoplanSection" class="continuous-section-wrap" style="--section-bg-img:url('assets/planer_room_day.jpeg');">
+      <section id="pracoplanSection" class="continuous-section-wrap">
         <div id="weekRibbon" class="week-ribbon" role="tablist" aria-label="Dni tygodnia"></div>
 
         <div class="hour-step-row">
@@ -544,10 +541,10 @@
     }
 
     function syncPlanerRoomBg() {
-      const sec = document.getElementById('pracoplanSection');
-      if (!sec) return;
+      const hdr = document.getElementById('planerHeroHeader');
+      if (!hdr) return;
       const roomSrc = window.VaultCore.getPlanerRoomBgSrc('');
-      sec.style.setProperty('--section-bg-img', "url('" + roomSrc + "')");
+      window.VaultCore.applyHeaderBg(hdr, roomSrc);
     }
 
     function applyModeVisuals() {
