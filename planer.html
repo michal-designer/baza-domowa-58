@@ -14,7 +14,7 @@
     .continuous-section-wrap {
       position: relative; display: flex; flex-direction: column; gap: 12px; padding: 14px; border-radius: 14px;
       border: 1.5px solid var(--border); background-color: #162544;
-      background-image: linear-gradient(180deg, rgba(17, 28, 51, 0.52) 0%, rgba(24, 39, 71, 0.44) 50%, rgba(17, 28, 51, 0.60) 100%), url('assets/planer_room_day.jpeg');
+      background-image: linear-gradient(180deg, rgba(17, 28, 51, 0.45) 0%, rgba(24, 39, 71, 0.38) 50%, rgba(17, 28, 51, 0.52) 100%), var(--section-bg-img, url('assets/planer_room_day.jpeg'));
       background-size: 100% 100%, 165% auto; background-position: center, 0% 50%;
       animation: heroBandPan 24s ease-in-out infinite alternate;
       box-shadow: var(--tile-shadow); overflow: hidden;
@@ -210,7 +210,7 @@
       </header>
 
       <!-- Moduł 1: PRACOPLANER (oddzielona sekcja kalendarza i podrzędnych kafelków z opisem na dole) -->
-      <section id="pracoplanSection" class="continuous-section-wrap">
+      <section id="pracoplanSection" class="continuous-section-wrap" style="--section-bg-img:url('assets/planer_room_day.jpeg');">
         <div id="weekRibbon" class="week-ribbon" role="tablist" aria-label="Dni tygodnia"></div>
 
         <div class="hour-step-row">
@@ -547,7 +547,7 @@
       const sec = document.getElementById('pracoplanSection');
       if (!sec) return;
       const roomSrc = window.VaultCore.getPlanerRoomBgSrc('');
-      sec.style.backgroundImage = "linear-gradient(180deg, rgba(17, 28, 51, 0.52) 0%, rgba(24, 39, 71, 0.44) 50%, rgba(17, 28, 51, 0.60) 100%), url('" + roomSrc + "')";
+      sec.style.setProperty('--section-bg-img', "url('" + roomSrc + "')");
     }
 
     function applyModeVisuals() {
