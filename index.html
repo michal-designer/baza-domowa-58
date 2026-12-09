@@ -536,6 +536,23 @@
 
       if (selectedAction === 'build') {
         const creatorsMap = readJson(K.creators, {});
+        const admittedMap = readJson(K.admitted, {});
+        const existingCreator = creatorsMap[vKey];
+        const existingMembers = Array.isArray(admittedMap[vKey]) ? admittedMap[vKey] : [];
+        const vaultAlreadyExists = Boolean(existingCreator) || existingMembers.length > 0;
+        if (vaultAlreadyExists) {
+          const sameCreator = existingCreator && String(existingCreator).toLowerCase() === loginName.toLowerCase();
+          if (!sameCreator) {
+            note.textContent = 'Krypta ' + vKey + ' już istnieje (administrator: ' + (existingCreator || 'nieznany') + '). Nie można nadpisać istniejącej Krypty — użyj trybu wejścia lub domofonu albo wybierz inny numer Krypty.';
+            return;
+          }
+          const credsMap = readJson(K.credentials, {});
+          const vCreds = credsMap[vKey] || {};
+          if (vCreds[loginName] && vCreds[loginName] !== passVal) {
+            note.textContent = 'Krypta ' + vKey + ' już istnieje — podaj poprawne hasło administratora, aby wejść jako ' + loginName + '.';
+            return;
+          }
+        }
         creatorsMap[vKey] = loginName;
         writeJson(K.creators, creatorsMap);
         if (passVal) {
