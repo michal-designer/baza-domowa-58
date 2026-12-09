@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ZAKUPY — W budowie</title>
+  <link rel="stylesheet" href="../css/style.css" />
+</head>
+<body>
+  <main class="app-wrap app-wrap--narrow">
+    <section class="shell-card" aria-label="ZAKUPY">
+      <header class="hero-header">
+        <div class="hero-top-row">
+          <div class="side-card">
+            <div class="side-box">
+              <img class="side-main-img" src="../assets/zakupy.jpg" alt="zakupy" onerror="this.style.display='none'" />
+            </div>
+            <div class="side-caption side-caption--place">zakupy</div>
+          </div>
+
+          <div class="side-card">
+            <div class="gear-emblem" aria-label="Numer Krypty">
+              <img class="gear-graphic" src="../assets/logo_vault_tec_3.svg" alt="" aria-hidden="true" onerror="this.style.display='none'" />
+              <span id="roomVaultNum" class="gear-number">058</span>
+            </div>
+          </div>
+
+          <div class="side-card">
+            <div class="side-box side-box--avatar">
+              <img id="roomUserAvatar" class="side-main-img" src="../assets/who.jpg" alt="Mieszkaniec" onerror="this.style.display='none'" />
+            </div>
+            <div id="roomUserCaption" class="side-caption side-caption--avatar">mieszkaniec</div>
+          </div>
+        </div>
+
+        <div class="hero-divider"></div>
+
+        <div class="hero-title-band">
+          <div class="hero-title-text">ZAKUPY</div>
+        </div>
+      </header>
+
+      <div class="under-construction-box">
+        <div class="modal-title">W BUDOWIE — PRZEPRASZAMY</div>
+        <p style="margin:0;font-size:13px;color:var(--muted);">Ten pokój jest w budowie — przepraszamy. Osobny moduł pokoju będzie rozwijany niezależnie od halla głównego i wejścia.</p>
+        <img id="constructionArt" class="under-construction-img" src="../assets/nieczynne_1.jpg" alt="W budowie" />
+        <button type="button" class="ui-btn ui-btn--accent" onclick="window.location.href='../krypta.html'">Wróć do hallu głównego</button>
+      </div>
+    </section>
+
+    <footer class="app-credit">aplikację wykonał DESIGNER PROJEKTOWANIE i WYKONAWSTWO</footer>
+  </main>
+
+  <script src="../js/shared.js"></script>
+  <script>
+    const sess = window.VaultCore.readJson(window.VaultCore.keys.session, null) || {};
+    if (sess.vault) document.getElementById('roomVaultNum').textContent = sess.vault;
+    if (sess.login) document.getElementById('roomUserCaption').textContent = sess.login;
+    if (sess.avatarSrc) {
+      const av = document.getElementById('roomUserAvatar');
+      av.src = sess.avatarSrc.startsWith('data:') ? sess.avatarSrc : ('../' + sess.avatarSrc);
+    }
+    const art = document.getElementById('constructionArt');
+    art.src = '../' + window.VaultCore.pickNextConstructionImage();
+    art.onerror = function () { this.style.display = 'none'; };
+  </script>
+</body>
+</html>
