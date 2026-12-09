@@ -446,14 +446,14 @@
           ? '✅ Zgoda udzielona przez administratora (wejdź jako domownik)'
           : '🚨 Dzwoni — oczekuje na zgodę administratora wewnątrz Krypty';
         const enterBtn = c.approved
-          ? '<button type="button" class="ui-btn ui-btn--accent" onclick="enterApprovedMember('" + vKey + "', ' + i + ')">Wejdź do Krypty</button>'
+          ? '<button type="button" class="ui-btn ui-btn--accent" onclick="enterApprovedMember(' + vKey + ', ' + i + ')">Wejdź do Krypty</button>'
           : '';
         return (
           '<div class="alarm-call-row">' +
             '<span><strong>' + c.login + '</strong> (Krypta ' + vKey + ') — ' + statusBadge + '</span>' +
             '<div style="display:flex;gap:6px;flex-wrap:wrap;">' +
               enterBtn +
-              '<button type="button" class="ui-btn ui-btn--danger" onclick="cancelCall('" + vKey + "', ' + i + ')">Anuluj zgłoszenie</button>' +
+              '<button type="button" class="ui-btn ui-btn--danger" onclick="cancelCall(' + vKey + ', ' + i + ')">Anuluj zgłoszenie</button>' +
             '</div>' +
           '</div>'
         );
