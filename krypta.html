@@ -429,7 +429,7 @@
           const actions = currentIsCreator
             ? (
                 '<div style="display:flex;gap:6px;flex-wrap:wrap;">' +
-                  '<button type="button" class="ui-btn ui-btn--danger" onclick="resetResidentAvatar(' + "'" + String(person.login).replace(/'/g, "\'") + "'" + ')">Usuń avatar</button>' +
+                  '<button type="button" class="ui-btn ui-btn--danger" onclick="removeResidentCharacter(' + "'" + String(person.login).replace(/'/g, "\'") + "'" + ')">Usuń postać</button>' +
                   '<button type="button" class="ui-btn ' + (isAdm ? '' : 'ui-btn--accent') + '" onclick="toggleResidentAdmin(' + "'" + String(person.login).replace(/'/g, "\'") + "'" + ')">' + (isAdm ? 'Odbierz admina' : 'Nadaj admina') + '</button>' +
                 '</div>'
               )
