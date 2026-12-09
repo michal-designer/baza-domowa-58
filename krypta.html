@@ -63,7 +63,7 @@
 
           <div class="side-card">
             <div class="gear-emblem" aria-label="Numer Krypty">
-              <img class="gear-graphic" src="assets/logo_vault_tec_3.svg" alt="" aria-hidden="true" onerror="this.style.display='none'" />
+              <img class="gear-graphic" src="assets/logo_vault_tec_3.svg" alt="" aria-hidden="true" onerror="this.style.display=\x27none\x27" />
               <span id="hallVaultNumber" class="gear-number">058</span>
             </div>
           </div>
@@ -80,7 +80,7 @@
 
         <div class="hero-title-band">
           <div style="display:inline-flex;align-items:center;gap:10px;">
-            <img class="center-badge-icon" src="assets/futurystyczne_centrum.png" alt="" onerror="this.style.display='none'" />
+            <img class="center-badge-icon" src="assets/futurystyczne_centrum.png" alt="" onerror="this.style.display=\x27none\x27" />
             <span class="hero-title-text">FAMILY SHELTER</span>
           </div>
         </div>
@@ -209,7 +209,7 @@
         return (
           '<div class="caller-card">' +
             '<div class="caller-info">' +
-              '<img src="' + (c.avatarSrc || window.VaultCore.assets.whoAvatar) + '" alt="" onerror="this.style.display='none'" />' +
+              '<img src="' + (c.avatarSrc || window.VaultCore.assets.whoAvatar) + '" alt="" onerror="this.style.display=\x27none\x27" />' +
               '<div>' +
                 '<div style="font-family:var(--font-display);font-size:16px;color:var(--accent);">' + c.login + '</div>' +
                 '<div style="font-size:11px;color:#ffb4bc;">Dzwoni do Krypty ' + activeVaultKey + '</div>' +
@@ -311,9 +311,9 @@
         });
       });
       const badgeSrc = window.VaultCore.assets.centerBadge;
-      const badgeHtml = '<img class="side-occupant-badge" src="' + badgeSrc + '" alt="" onerror="this.style.display='none'" />';
+      const badgeHtml = '<img class="side-occupant-badge" src="' + badgeSrc + '" alt="" onerror="this.style.display=\x27none\x27" />';
       const peopleHtml = activePeople.map(function (p) {
-        return '<img class="side-occupant-badge" src="' + (p.avatarSrc || window.VaultCore.assets.defaultAvatar) + '" alt="' + p.login + '" title="' + p.login + '" onerror="this.style.display='none'" />';
+        return '<img class="side-occupant-badge" src="' + (p.avatarSrc || window.VaultCore.assets.defaultAvatar) + '" alt="' + p.login + '" title="' + p.login + '" onerror="this.style.display=\x27none\x27" />';
       }).join('');
       const el = document.getElementById('hallPlaceOccupants');
       if (el) el.innerHTML = badgeHtml + peopleHtml;

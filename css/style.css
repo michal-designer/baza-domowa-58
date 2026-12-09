@@ -140,9 +140,9 @@ body {
 
 .hero-title-text {
   font-family: var(--font-display);
-  font-size: 28px;
+  font-size: 32px;
   font-weight: 900;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
   color: var(--accent);
   line-height: 1.08;
@@ -203,7 +203,7 @@ body {
   background-color: var(--bg);
   background-image: var(--place-bg-img, none);
   background-repeat: no-repeat;
-  background-size: auto max(135%, calc(var(--side-box) * 1.45));
+  background-size: cover;
   background-position: center 0%;
   animation: hallPanVertical 16s ease-in-out infinite;
 }
