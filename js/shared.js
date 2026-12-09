@@ -1,0 +1,385 @@
+const FS_KEYS = {
+  session: 'fs_vault_session_v1',
+  presence: 'fs_vault_presence_v1',
+  admitted: 'fs_admitted_residents_v1',
+  credentials: 'fs_vault_credentials_v1',
+  creators: 'fs_vault_creators_v1',
+  bellCalls: 'fs_vault_bell_calls_v1',
+  plannerPrefix: 'fs_planer_store_v1_',
+  deviceAccounts: 'fs_device_accounts_v1',
+  theme: 'fs_active_theme_v1',
+  daylightOverride: 'fs_daylight_override_v1'
+};
+
+const FS_DEFAULT_VAULT = '058';
+
+const FS_THEMES = {
+  default: { id: 'default', label: 'Krypta (bazowy)', bodyClass: '' },
+  bordeaux: { id: 'bordeaux', label: 'Bordo + Arial Narrow', bodyClass: 'theme-bordeaux' },
+  christmas: { id: 'christmas', label: 'Świąteczny', bodyClass: 'theme-christmas' }
+};
+
+const FS_ASSETS = {
+  logo: 'assets/logo_vault_tec_3.svg',
+  hallPlace: 'assets/krypta_srodek_2.jpg',
+  hallPlaceFallbacks: ['assets/krypta_srodek.jpg', 'assets/krypata_srodek.jpg'],
+  centerBadge: 'assets/futurystyczne_centrum.png',
+  wastelandPlace: 'assets/krypta_wasteland.jpg',
+  wastelandDay: 'assets/wasteland_pano_day.jpg',
+  wastelandNight: 'assets/wasteland_pano_night_2.jpg',
+  whoAvatar: 'assets/who.jpg',
+  defaultAvatar: 'assets/avatar_1.jpg',
+  enterTile: 'assets/wchodze.jpg',
+  buildTile: 'assets/budowa.jpg',
+  intercomTile: 'assets/domofon.jpg',
+  createAvatarTile: 'assets/tworzenie_avatara_1.jpg',
+  leaveTile: 'assets/wychodze_2.jpg',
+  leaveFallbacks: ['assets/wychodze_2.JPG', 'assets/wchodze.jpg'],
+  planerTile: 'assets/planer.jpg',
+  zakupyTile: 'assets/zakupy.jpg',
+  uwagiTile: 'assets/uwagi.jpg',
+  thermomixTile: 'assets/thermomix.jpg',
+  gotowanieTile: 'assets/gotowanie_2.jpg',
+  gotowanieFallbacks: ['assets/gotowanie_2.JPG', 'assets/gotuje.jpg', 'assets/gotuje.JPG']
+};
+
+const FS_DEAD_STREETS = [
+  'assets/slepa_uliczka_2.jpg',
+  'assets/slepa_uliczka_3.jpg',
+  'assets/slepa_uliczka.jpeg'
+];
+
+const FS_UNDER_CONSTRUCTION = [
+  'assets/nieczynne_1.jpg',
+  'assets/nieczynne_2.jpg',
+  'assets/nieczynne_3.jpg',
+  'assets/nieczynne_4.jpg'
+];
+
+const FS_AVATAR_PRESETS = Array.from({ length: 16 }, function (_, i) {
+  return 'assets/avatar_' + (i + 1) + '.jpg';
+});
+
+const FS_GIF_AVATARS = [
+  'assets/animowana_sekwencja_kowbojki.gif',
+  'assets/animowany_detektyw.gif',
+  'assets/animowany_zolnierz.gif'
+];
+
+let fsLastConstructionIdx = -1;
+
+function fsReadJson(key, fallback) {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? JSON.parse(raw) : fallback;
+  } catch (e) {
+    return fallback;
+  }
+}
+
+function fsWriteJson(key, value) {
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
+  } catch (e) {}
+}
+
+function fsGetActiveTheme() {
+  const saved = localStorage.getItem(FS_KEYS.theme) || 'default';
+  return FS_THEMES[saved] ? saved : 'default';
+}
+
+function fsApplyTheme(themeId) {
+  const key = FS_THEMES[themeId] ? themeId : 'default';
+  try {
+    localStorage.setItem(FS_KEYS.theme, key);
+  } catch (e) {}
+  if (document && document.body) {
+    Object.keys(FS_THEMES).forEach(function (k) {
+      const cls = FS_THEMES[k].bodyClass;
+      if (cls) document.body.classList.remove(cls);
+    });
+    if (FS_THEMES[key].bodyClass) {
+      document.body.classList.add(FS_THEMES[key].bodyClass);
+    }
+  }
+  return key;
+}
+
+/* Wykrywanie pory dnia / jasności w Europie (z opcjonalnym podglądem auto/day/night) */
+function fsIsEuropeDaylight() {
+  const override = localStorage.getItem(FS_KEYS.daylightOverride) || 'auto';
+  if (override === 'day') return true;
+  if (override === 'night') return false;
+  try {
+    const now = new Date();
+    const parts = new Intl.DateTimeFormat('en-GB', {
+      timeZone: 'Europe/Warsaw',
+      month: 'numeric',
+      hour: 'numeric',
+      hour12: false
+    }).formatToParts(now);
+    let month = now.getMonth() + 1;
+    let hour = now.getHours();
+    parts.forEach(function (p) {
+      if (p.type === 'month') month = parseInt(p.value, 10);
+      if (p.type === 'hour') hour = parseInt(p.value, 10);
+    });
+    const isSummerHalf = month >= 4 && month <= 9;
+    const sunriseHour = isSummerHalf ? 5 : 7;
+    const sunsetHour = isSummerHalf ? 20 : 16;
+    return hour >= sunriseHour && hour < sunsetHour;
+  } catch (e) {
+    const h = new Date().getHours();
+    return h >= 7 && h < 18;
+  }
+}
+
+function fsGetWastelandBannerSrc() {
+  return fsIsEuropeDaylight() ? FS_ASSETS.wastelandDay : FS_ASSETS.wastelandNight;
+}
+
+function fsPickNextConstructionImage() {
+  const pool = FS_UNDER_CONSTRUCTION;
+  if (!pool.length) return FS_DEAD_STREETS[0];
+  let idx = Math.floor(Math.random() * pool.length);
+  if (pool.length > 1 && idx === fsLastConstructionIdx) {
+    idx = (idx + 1) % pool.length;
+  }
+  fsLastConstructionIdx = idx;
+  return pool[idx];
+}
+
+function fsRememberDeviceAccount(accountObj) {
+  if (!accountObj || !accountObj.login) return [];
+  const list = fsReadJson(FS_KEYS.deviceAccounts, []);
+  const cleanList = Array.isArray(list) ? list.slice() : [];
+  const loginClean = String(accountObj.login).trim();
+  const idx = cleanList.findIndex(function (item) {
+    return item && String(item.login).toLowerCase() === loginClean.toLowerCase();
+  });
+  const entry = {
+    login: loginClean,
+    avatarSrc: accountObj.avatarSrc || FS_ASSETS.defaultAvatar,
+    vault: accountObj.vault || FS_DEFAULT_VAULT,
+    isCreator: Boolean(accountObj.isCreator),
+    updatedAt: Date.now()
+  };
+  if (idx >= 0) cleanList[idx] = Object.assign({}, cleanList[idx], entry);
+  else cleanList.unshift(entry);
+  fsWriteJson(FS_KEYS.deviceAccounts, cleanList.slice(0, 12));
+  return cleanList;
+}
+
+function fsSmartImgError(imgEl) {
+  if (!imgEl) return;
+  let list = [];
+  try {
+    list = JSON.parse(imgEl.getAttribute('data-fallbacks') || '[]');
+  } catch (e) {
+    list = [];
+  }
+  const idx = parseInt(imgEl.getAttribute('data-fb-idx') || '0', 10);
+  if (idx < list.length) {
+    imgEl.setAttribute('data-fb-idx', String(idx + 1));
+    imgEl.src = list[idx];
+  } else {
+    imgEl.style.display = 'none';
+  }
+}
+
+function fsGetGridCols() {
+  if (window.innerWidth <= 760) {
+    return window.matchMedia('(orientation: landscape)').matches ? 4 : 2;
+  }
+  return 4;
+}
+
+function fsRemovePresence(vaultKey, userName) {
+  const map = fsReadJson(FS_KEYS.presence, {});
+  const list = Array.isArray(map[vaultKey]) ? map[vaultKey] : [];
+  map[vaultKey] = list.filter(function (item) {
+    return !item || !item.login || String(item.login).toLowerCase() !== String(userName).toLowerCase();
+  });
+  fsWriteJson(FS_KEYS.presence, map);
+}
+
+function fsStartIdleLogout(timeoutMs, getContextFn) {
+  let timerId = null;
+  const reset = function () {
+    if (timerId) clearTimeout(timerId);
+    timerId = setTimeout(function () {
+      const ctx = typeof getContextFn === 'function' ? getContextFn() : {};
+      const sess = fsReadJson(FS_KEYS.session, null) || {};
+      const vKey = ctx.vaultKey || sess.vault || FS_DEFAULT_VAULT;
+      const userName = ctx.userName || sess.login || 'michal';
+      fsRemovePresence(vKey, userName);
+      sess.vault = vKey;
+      sess.login = userName;
+      if (ctx.avatarSrc) sess.avatarSrc = ctx.avatarSrc;
+      if (typeof ctx.isCreator === 'boolean') {
+        sess.isCreator = ctx.isCreator;
+        sess.role = ctx.isCreator ? 'admin' : 'member';
+      }
+      sess.inVault = false;
+      sess.exitReason = 'idle_10m';
+      fsWriteJson(FS_KEYS.session, sess);
+      window.location.href = 'index.html';
+    }, timeoutMs);
+  };
+
+  ['click', 'keydown', 'mousemove', 'touchstart', 'scroll'].forEach(function (evName) {
+    window.addEventListener(evName, reset, { passive: true });
+  });
+  reset();
+  return reset;
+}
+
+function fsRenderAvatarPicker(containerId, selectedSrc, onPickFnName, options) {
+  const grid = document.getElementById(containerId);
+  if (!grid) return;
+  const opts = options || {};
+  const includeGifs = opts.includeGifs !== false;
+  const items = includeGifs
+    ? FS_AVATAR_PRESETS.concat(FS_GIF_AVATARS)
+    : FS_AVATAR_PRESETS.slice();
+
+  grid.innerHTML = items.map(function (src) {
+    const sel = src === selectedSrc ? 'is-selected' : '';
+    return (
+      '<button type="button" class="avatar-choice ' + sel + '" onclick="' + onPickFnName + '(\'' + src + '\')">' +
+        '<img src="' + src + '" alt="" onerror="this.style.display=\'none\'" />' +
+      '</button>'
+    );
+  }).join('');
+}
+
+function fsReadImageFileAsAvatar(file, maxSize, onDone) {
+  if (!file || typeof onDone !== 'function') return;
+  if (file.type === 'image/gif' || /\.gif$/i.test(file.name || '')) {
+    const gifReader = new FileReader();
+    gifReader.onload = function (ev) {
+      if (ev && ev.target && typeof ev.target.result === 'string') {
+        onDone(ev.target.result);
+      }
+    };
+    gifReader.readAsDataURL(file);
+    return;
+  }
+
+  const limit = maxSize || 240;
+  const reader = new FileReader();
+  reader.onload = function (loadEv) {
+    const dataUrl = loadEv && loadEv.target && loadEv.target.result;
+    if (typeof dataUrl !== 'string') return;
+    const img = new Image();
+    img.onload = function () {
+      try {
+        const canvas = document.createElement('canvas');
+        canvas.width = limit;
+        canvas.height = limit;
+        const ctx = canvas.getContext('2d');
+        const side = Math.min(img.width, img.height);
+        const sx = Math.max(0, Math.floor((img.width - side) / 2));
+        const sy = Math.max(0, Math.floor((img.height - side) / 2));
+        ctx.drawImage(img, sx, sy, side, side, 0, 0, limit, limit);
+        onDone(canvas.toDataURL('image/jpeg', 0.82));
+      } catch (e) {
+        onDone(dataUrl);
+      }
+    };
+    img.onerror = function () {
+      onDone(dataUrl);
+    };
+    img.src = dataUrl;
+  };
+  reader.readAsDataURL(file);
+}
+
+/* Wspólny renderer kafelków:
+ * kind: 'primary' (opis na górze, żółty) | 'secondary' (opis na dole, zielony)
+ * variant: 'default' | 'exit'
+ */
+function fsRenderTileItem(cfg) {
+  const kind = cfg.kind === 'secondary' ? 'secondary' : 'primary';
+  const variantClass = cfg.variant === 'exit' ? ' fs-tile--exit' : '';
+  const selectedClass = cfg.selected ? ' is-selected' : '';
+  const labelClass = kind === 'secondary' ? 'fs-tile-label--bottom' : 'fs-tile-label--top';
+  const labelHtml = '<div class="' + labelClass + '">' + (cfg.label || '') + '</div>';
+  const fbAttr = JSON.stringify(cfg.fallbacks || []).replace(/"/g, '&quot;');
+  const mediaHtml =
+    '<div class="fs-tile-media">' +
+      '<img class="fs-tile-img" src="' + (cfg.img || '') + '" alt="' + (cfg.label || '') + '" data-fallbacks="' + fbAttr + '" onerror="window.VaultCore.smartImgError(this)" />' +
+    '</div>';
+  const inner = kind === 'secondary' ? (mediaHtml + labelHtml) : (labelHtml + mediaHtml);
+  const onclickAttr = cfg.onclick ? ' onclick="' + cfg.onclick + '"' : '';
+  return '<button type="button" class="fs-tile' + variantClass + selectedClass + '"' + onclickAttr + '>' + inner + '</button>';
+}
+
+function fsFillWithDeadStreets(itemsHtml, totalExistingCount, cols) {
+  const safeCols = Math.max(1, cols || fsGetGridCols());
+  const remainder = totalExistingCount % safeCols;
+  const deadCount = remainder === 0 ? 0 : (safeCols - remainder);
+  const out = itemsHtml.slice();
+  for (let i = 0; i < deadCount; i++) {
+    const src = FS_DEAD_STREETS[i % FS_DEAD_STREETS.length];
+    out.push(
+      '<div class="fs-dead-tile" aria-hidden="true">' +
+        '<div class="fs-tile-media"><img class="fs-tile-img" src="' + src + '" alt="" onerror="this.style.display=\'none\'" /></div>' +
+      '</div>'
+    );
+  }
+  return out;
+}
+
+
+function fsBuildGridWithExitAtEnd(mainTilesHtml, exitTileHtml, cols) {
+  const safeCols = Math.max(1, cols || fsGetGridCols());
+  const list = Array.isArray(mainTilesHtml) ? mainTilesHtml.slice() : [];
+  if (!exitTileHtml) {
+    return fsFillWithDeadStreets(list, list.length, safeCols);
+  }
+  const combinedCount = list.length + 1;
+  const remainder = combinedCount % safeCols;
+  const deadCount = remainder === 0 ? 0 : (safeCols - remainder);
+  const out = list.slice();
+  for (let i = 0; i < deadCount; i++) {
+    const src = FS_DEAD_STREETS[i % FS_DEAD_STREETS.length];
+    out.push(
+      '<div class="fs-dead-tile" aria-hidden="true">' +
+        '<div class="fs-tile-media"><img class="fs-tile-img" src="' + src + '" alt="" onerror="this.style.display='none'" /></div>' +
+      '</div>'
+    );
+  }
+  out.push(exitTileHtml);
+  return out;
+}
+
+fsApplyTheme(fsGetActiveTheme());
+
+window.VaultCore = {
+  defaultVault: FS_DEFAULT_VAULT,
+  keys: FS_KEYS,
+  themes: FS_THEMES,
+  assets: FS_ASSETS,
+  deadStreets: FS_DEAD_STREETS,
+  underConstructionImages: FS_UNDER_CONSTRUCTION,
+  avatarPresets: FS_AVATAR_PRESETS,
+  gifAvatars: FS_GIF_AVATARS,
+  readJson: fsReadJson,
+  writeJson: fsWriteJson,
+  getActiveTheme: fsGetActiveTheme,
+  applyTheme: fsApplyTheme,
+  isEuropeDaylight: fsIsEuropeDaylight,
+  getWastelandBannerSrc: fsGetWastelandBannerSrc,
+  pickNextConstructionImage: fsPickNextConstructionImage,
+  rememberDeviceAccount: fsRememberDeviceAccount,
+  smartImgError: fsSmartImgError,
+  getGridCols: fsGetGridCols,
+  removePresence: fsRemovePresence,
+  startIdleLogout: fsStartIdleLogout,
+  renderAvatarPicker: fsRenderAvatarPicker,
+  readImageFileAsAvatar: fsReadImageFileAsAvatar,
+  renderTileItem: fsRenderTileItem,
+  fillWithDeadStreets: fsFillWithDeadStreets,
+  buildGridWithExitAtEnd: fsBuildGridWithExitAtEnd
+};
