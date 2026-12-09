@@ -1,0 +1,776 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PLANER — Pracoplaner i Żarłoplan</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+  <style>
+    @keyframes activeDayFlow { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
+    @keyframes dayRippleWave { 0% { transform: translate(-50%, -50%) scale(0.15); opacity: 0.75; } 100% { transform: translate(-50%, -50%) scale(3.8); opacity: 0; } }
+    .continuous-section-wrap {
+      position: relative; display: flex; flex-direction: column; gap: 12px; padding: 14px; border-radius: 14px;
+      border: 1.5px solid var(--border); background-color: #162544;
+      background-image: linear-gradient(180deg, rgba(17, 28, 51, 0.80) 0%, rgba(24, 39, 71, 0.76) 50%, rgba(17, 28, 51, 0.84) 100%), var(--section-bg-img, url('assets/pracoplan_2.jpg'));
+      background-size: 100% 100%, cover; background-position: center, center; box-shadow: var(--tile-shadow); overflow: hidden;
+    }
+    .continuous-section-wrap > * { position: relative; z-index: 1; }
+    .week-ribbon { display: flex; width: 100%; border-radius: 999px; border: 1.5px solid var(--border); background: #101b32; overflow: hidden; }
+    .week-seg {
+      position: relative; flex: 0 0 var(--seg-basis, 11.67%); padding: 10px 4px; border: none; border-right: 1px solid var(--border-sub);
+      background: rgba(59, 95, 158, 0.88); color: var(--text); font-family: var(--font-display); font-size: 12px; font-weight: 900;
+      letter-spacing: 0.04em; text-transform: uppercase; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      transition: flex-basis 1.6s cubic-bezier(0.22, 1, 0.36, 1), background 0.65s ease, color 0.5s ease;
+    }
+    .week-seg:last-child { border-right: none; }
+    .week-seg.is-active {
+      flex: 0 0 var(--seg-basis, 70%); background: linear-gradient(90deg, #eab308 0%, #fde047 50%, #eab308 100%);
+      background-size: 220% 100%; color: var(--accent-ink); animation: activeDayFlow 4.5s ease-in-out infinite;
+    }
+    .week-seg-label { position: relative; z-index: 2; pointer-events: none; }
+    .week-ripple-ring {
+      position: absolute; left: var(--rx, 50%); top: var(--ry, 50%); width: 48px; height: 48px; border-radius: 999px;
+      background: rgba(255, 255, 255, 0.72); pointer-events: none; z-index: 1; animation: dayRippleWave 1.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    .hour-step-row { display: grid; grid-template-columns: 68px minmax(0, 1fr); gap: 8px; align-items: center; }
+    .hour-step-pair { width: 68px; display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
+    .hour-step-half {
+      height: 26px; border-radius: 6px; border: 1px solid var(--border); background: rgba(59, 95, 158, 0.9);
+      color: var(--accent); font-family: var(--font-display); font-size: 15px; font-weight: 900; line-height: 1;
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+    }
+    .grid-cols-head { display: grid; grid-template-columns: 68px repeat(var(--col-count, 3), minmax(0, 1fr)); border: 1px solid var(--border); background: rgba(16, 27, 50, 0.88); }
+    .head-hour-spacer { border-right: 1px solid var(--border-sub); }
+    .head-person-col {
+      padding: 8px 4px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; min-width: 0;
+      border-right: 1px solid var(--border-sub); border-top: 4px solid var(--col-color, #60a5fa); background: var(--col-bg, rgba(96, 165, 250, 0.16));
+      cursor: pointer;
+    }
+    .head-person-col:last-child { border-right: none; }
+    .head-person-col.is-focused { background: rgba(250, 204, 21, 0.30); box-shadow: inset 0 0 0 2px #facc15; }
+    .head-person-col.is-dimmed { opacity: 0.42; }
+    .head-person-col img { width: 48px; height: 48px; border-radius: 8px; object-fit: cover; object-position: 50% 22%; border: 2px solid var(--col-color, #60a5fa); flex-shrink: 0; }
+    .head-person-name { font-family: var(--font-display); font-size: 13px; font-weight: 900; letter-spacing: 0.04em; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+    .excel-grid { border: 1px solid var(--border); border-top: none; overflow: hidden; background: rgba(17, 28, 51, 0.52); }
+    .hour-row { display: grid; grid-template-columns: 68px repeat(var(--col-count, 3), minmax(0, 1fr)); min-height: 46px; border-bottom: 1px solid var(--border-sub); }
+    .hour-row:last-child { border-bottom: none; }
+    .hour-cell { display: flex; align-items: center; justify-content: center; font-family: var(--font-display); font-size: 13px; font-weight: 900; color: var(--accent); border-right: 1px solid var(--border-sub); background: rgba(10, 18, 36, 0.65); }
+    .bottle-cell {
+      position: relative; display: flex; align-items: center; justify-content: center; padding: 3px 6px; min-width: 0;
+      border-right: 1px solid var(--border-sub); border-left: 3px solid var(--col-color, #60a5fa); background: var(--col-bg, rgba(96, 165, 250, 0.14));
+      cursor: pointer; overflow: hidden;
+    }
+    .bottle-cell:last-child { border-right: none; }
+    .bottle-cell.is-focused { background: rgba(250, 204, 21, 0.24); box-shadow: inset 0 0 0 1.5px #facc15; }
+    .bottle-cell.is-dimmed { opacity: 0.36; cursor: not-allowed; }
+    .bottle-liquid { position: absolute; inset: 0; background: var(--liquid-color, transparent); opacity: 0.78; pointer-events: none; z-index: 0; }
+    .bottle-content { position: relative; z-index: 1; display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; height: 100%; min-width: 0; }
+    .bottle-hero-icon { height: 34px; width: 34px; object-fit: contain; flex-shrink: 0; }
+    .bottle-vt-label { font-family: var(--font-vt); font-size: 21px; line-height: 1; letter-spacing: 0.04em; color: var(--vt-green); text-shadow: 0 0 8px rgba(0, 0, 0, 0.92); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .zarloplan-stage {
+      display: none; flex-direction: column; gap: 12px; padding: 14px; border-radius: 14px;
+      border: 1.5px solid var(--border); background: var(--panel-bg);
+    }
+    .zarloplan-stage.is-open { display: flex; }
+    .modal-error { font-size: 12px; color: #ff9aa6; min-height: 16px; }
+  </style>
+</head>
+<body onclick="handleOutsideBackgroundClick(event)">
+  <main class="app-wrap">
+    <section id="plannerShell" class="shell-card theme-planer" aria-label="Planer — Pracoplaner i Żarłoplan">
+      <header class="hero-header">
+        <div class="hero-top-row">
+          <div class="side-card">
+            <div class="side-box">
+              <img class="side-main-img" src="assets/planer.jpg" alt="Planer" data-fallbacks='["assets/PLANER.jpg"]' onerror="window.VaultCore.smartImgError(this)" />
+            </div>
+            <div class="side-caption side-caption--place">planer</div>
+          </div>
+
+          <div class="side-card">
+            <div class="gear-emblem" aria-label="Numer Krypty">
+              <img class="gear-graphic" src="assets/logo_vault_tec_3.svg" alt="" aria-hidden="true" onerror="this.style.display=\'none\'" />
+              <span id="planerVaultNumber" class="gear-number">058</span>
+            </div>
+          </div>
+
+          <div class="side-card">
+            <div class="side-box side-box--avatar side-box--clickable" title="Profil mieszkańca" onclick="openPlannerProfileModal(event)">
+              <img id="planerAvatarImg" class="side-main-img" src="assets/avatar_1.jpg" alt="Avatar mieszkańca" onerror="window.VaultCore.smartImgError(this)" />
+            </div>
+            <div id="planerUserCaption" class="side-caption side-caption--avatar">michal</div>
+          </div>
+        </div>
+
+        <div class="hero-divider"></div>
+
+        <div class="hero-title-band">
+          <div id="selectedModeTitle" class="hero-title-text">PRACOPLANER</div>
+        </div>
+      </header>
+
+      <!-- Moduł 1: PRACOPLANER (oddzielona sekcja kalendarza i podrzędnych kafelków z opisem na dole) -->
+      <section id="pracoplanSection" class="continuous-section-wrap" style="--section-bg-img:url('assets/pracoplan_2.jpg');">
+        <div id="weekRibbon" class="week-ribbon" role="tablist" aria-label="Dni tygodnia"></div>
+
+        <div class="hour-step-row">
+          <div class="hour-step-pair">
+            <button type="button" class="hour-step-half" title="Dodaj godzinę na górze" onclick="expandStart()">+</button>
+            <button type="button" class="hour-step-half" title="Usuń godzinę z góry" onclick="shrinkStart()">-</button>
+          </div>
+          <span style="font-size:11px;color:var(--muted);">Wybierz kafelek podrzędny, kliknij godzinę i ustaw przedział.</span>
+        </div>
+
+        <div id="gridColsHead" class="grid-cols-head"></div>
+        <div id="excelGrid" class="excel-grid"></div>
+
+        <div class="hour-step-row">
+          <div class="hour-step-pair">
+            <button type="button" class="hour-step-half" title="Dodaj godzinę na dole" onclick="expandEnd()">+</button>
+            <button type="button" class="hour-step-half" title="Usuń godzinę z dołu" onclick="shrinkEnd()">-</button>
+          </div>
+          <span id="rangeInfo" style="font-size:11px;color:var(--muted);">08:00–22:00</span>
+        </div>
+
+        <!-- Oddzielone żółtą linią, bez podkładu ramki zbioru, pełna szerokość jak dół -->
+        <div class="section-divider-yellow"></div>
+        <div class="unframed-tiles-band">
+          <div id="tasksTilesGrid" class="tiles-grid"></div>
+        </div>
+      </section>
+
+      <!-- Moduł 2: ŻARŁOPLAN (wydzielona osobna struktura do niezależnej przebudowy) -->
+      <section id="zarloplanerSection" class="zarloplan-stage" aria-label="Żarłoplan — w przebudowie">
+        <div class="under-construction-box">
+          <div class="modal-title">ŻARŁOPLAN — W BUDOWIE</div>
+          <p style="margin:0;font-size:13px;color:var(--muted);">W budowie — przepraszamy. Moduł Żarłoplan jest wydzielony do przebudowy bez ingerencji w Pracoplaner.</p>
+          <img id="zarloConstructionImg" class="under-construction-img" src="assets/nieczynne_1.jpg" alt="W budowie" onerror="window.VaultCore.smartImgError(this)" />
+          <button type="button" class="ui-btn ui-btn--accent" onclick="switchPlanMode('pracoplaner')">Wróć do Pracoplanera</button>
+        </div>
+      </section>
+
+      <!-- Dolna linia kafelków głównych (opis na górze, żółty, bez podkładu ramki zbioru) -->
+      <div class="section-divider-yellow"></div>
+      <nav id="bottomNavGrid" class="tiles-grid unframed-tiles-band" aria-label="Przełączniki i wyjście"></nav>
+    </section>
+
+    <footer class="app-credit">aplikację wykonał DESIGNER PROJEKTOWANIE i WYKONAWSTWO</footer>
+  </main>
+
+  <div id="timeModal" class="modal-backdrop" onclick="if(event.target===this)closeTimeModal()">
+    <div class="modal-card" onclick="event.stopPropagation()">
+      <div id="modalHeading" class="modal-title">SZCZEGÓŁY WPISU</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <div>
+          <label class="field-label" for="modalStart">Start</label>
+          <input id="modalStart" class="field-input" type="text" onblur="autoColon(this)" />
+        </div>
+        <div>
+          <label class="field-label" for="modalEnd">Koniec</label>
+          <input id="modalEnd" class="field-input" type="text" onblur="autoColon(this)" />
+        </div>
+      </div>
+      <div id="modalErrorNote" class="modal-error"></div>
+      <div class="btn-row">
+        <button id="modalSaveBtn" type="button" class="ui-btn ui-btn--accent" onclick="confirmTaskPlacement()">Zatwierdź</button>
+        <button id="modalDeleteBtn" type="button" class="ui-btn ui-btn--danger" onclick="deleteSelectedEntry()">Usuń</button>
+        <button type="button" class="ui-btn" onclick="closeTimeModal()">Zamknij</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="profileModal" class="modal-backdrop" onclick="if(event.target===this)closePlannerProfileModal()">
+    <div class="modal-card" onclick="event.stopPropagation()">
+      <div class="modal-title">PROFIL MIESZKAŃCA</div>
+      <div>
+        <label class="field-label" for="profNameInput">Imię / login</label>
+        <input id="profNameInput" class="field-input" type="text" />
+      </div>
+      <div>
+        <label class="field-label" for="profPassInput">Hasło</label>
+        <input id="profPassInput" class="field-input" type="password" placeholder="Wpisz nowe lub zmienione hasło" />
+      </div>
+      <div>
+        <label class="field-label" for="profCustomFile">Własny obraz lub GIF avatara</label>
+        <input id="profCustomFile" class="field-input" type="file" accept="image/*,.gif" onchange="handlePlannerCustomAvatar(event)" />
+      </div>
+      <div>
+        <span class="field-label">Wybierz avatar (w tym GIF)</span>
+        <div id="avatarPickerGrid" class="avatar-picker-grid"></div>
+      </div>
+      <div class="btn-row">
+        <button type="button" class="ui-btn" onclick="closePlannerProfileModal()">Anuluj</button>
+        <button type="button" class="ui-btn ui-btn--accent" onclick="savePlannerProfileModal()">Zapisz zmiany</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/shared.js"></script>
+  <script>
+    const K = window.VaultCore.keys;
+    const readJson = window.VaultCore.readJson;
+    const writeJson = window.VaultCore.writeJson;
+    const DEFAULT_VAULT = window.VaultCore.defaultVault;
+    window.assets = window.VaultCore.assets;
+
+    const DAYS = [
+      { key: 'pon', short: 'Pon', full: 'Poniedziałek' },
+      { key: 'wt',  short: 'Wt',  full: 'Wtorek' },
+      { key: 'sr',  short: 'Śr',  full: 'Środa' },
+      { key: 'czw', short: 'Czw', full: 'Czwartek' },
+      { key: 'pt',  short: 'Pt',  full: 'Piątek' },
+      { key: 'sob', short: 'Sob', full: 'Sobota' },
+      { key: 'nd',  short: 'Nd',  full: 'Niedziela' }
+    ];
+
+    const COLUMN_PALETTE = [
+      { border: '#38bdf8', bg: 'rgba(56, 189, 248, 0.14)' },
+      { border: '#f472b6', bg: 'rgba(244, 114, 182, 0.14)' },
+      { border: '#4ade80', bg: 'rgba(74, 222, 128, 0.14)' },
+      { border: '#fb923c', bg: 'rgba(251, 146, 60, 0.14)' }
+    ];
+
+    const ADMIN_TILES = [
+      { id: 'butelki', name: 'Butelki', ownerType: 'admin', img: 'assets/zbieranie_butelek.jpg', iconImg: 'assets/icons/icona_butelki.png', fallbacks: ['assets/zbieranie_butelek.JPG'], liquid: 'rgba(45, 212, 191, 0.34)' },
+      { id: 'mycie_okien', name: 'Mycie okien', ownerType: 'admin', img: 'assets/mycie_okien_3.jpg', iconImg: 'assets/icons/icona_mycie_okien.png', fallbacks: ['assets/mycie_okien_3.JPG'], liquid: 'rgba(56, 189, 248, 0.34)' },
+      { id: 'odkurzanie', name: 'Odkurzanie', ownerType: 'admin', img: 'assets/odkurzanie.jpg', iconImg: 'assets/icons/icona_odkurzanie.png', fallbacks: ['assets/odkurzanie.JPG'], liquid: 'rgba(129, 140, 248, 0.34)' },
+      { id: 'pranie', name: 'Pranie', ownerType: 'admin', img: 'assets/pranie.jpg', iconImg: 'assets/icons/icona_pranie.png', fallbacks: ['assets/pranie.JPG'], liquid: 'rgba(34, 197, 94, 0.34)' },
+      { id: 'suszenie', name: 'Suszenie', ownerType: 'admin', img: 'assets/suszenie.jpg', iconImg: 'assets/icons/icona_suszenie.png', fallbacks: ['assets/suszenie.JPG'], liquid: 'rgba(163, 230, 53, 0.34)' },
+      { id: 'smieci', name: 'Śmieci', ownerType: 'admin', img: 'assets/smieci.jpg', iconImg: 'assets/icons/icona_smieci.png', fallbacks: ['assets/smieci.JPG'], liquid: 'rgba(244, 114, 182, 0.34)' },
+      { id: 'zmywarka', name: 'Zmywarka', ownerType: 'admin', img: 'assets/zmywarka.jpg', iconImg: 'assets/icons/icona_zmywanie.png', fallbacks: ['assets/zmywarka.JPG'], liquid: 'rgba(56, 189, 248, 0.34)' },
+      { id: 'podlewanie', name: 'Podlewanie', ownerType: 'admin', img: 'assets/podlewanie.jpg', iconImg: 'assets/icons/icona_podlewanie.png', fallbacks: ['assets/podlewanie.JPG'], liquid: 'rgba(74, 222, 128, 0.34)' },
+      { id: 'karmienie_kota', name: 'Karmienie kota', ownerType: 'admin', img: 'assets/karmienie_kota.jpg', iconImg: 'assets/icons/icona_karmic_kota.png', fallbacks: ['assets/karmienie_kota.JPG'], liquid: 'rgba(251, 146, 60, 0.34)' },
+      { id: 'kuweta', name: 'Kuweta', ownerType: 'admin', img: 'assets/kuweta.jpg', iconImg: 'assets/icons/icona_kuweta.png', fallbacks: ['assets/kuweta.JPG'], liquid: 'rgba(250, 204, 21, 0.34)' },
+      { id: 'gotowanie', name: 'Gotowanie', ownerType: 'admin', img: 'assets/gotowanie_2.jpg', iconImg: 'assets/icons/icona_gotowanie.png', fallbacks: ['assets/gotowanie_2.JPG', 'assets/gotuje.jpg', 'assets/gotuje.JPG'], liquid: 'rgba(251, 146, 60, 0.34)' }
+    ];
+
+    const MEMBER_TILES = [
+      { id: 'szkola', name: 'Szkoła', ownerType: 'member', img: 'assets/szkola.jpg', iconImg: 'assets/icons/szkola.png', fallbacks: ['assets/szkola.JPG', 'assets/planer.jpg'], liquid: 'rgba(57, 255, 90, 0.24)' },
+      { id: 'praca', name: 'Praca', ownerType: 'member', img: 'assets/praca.jpg', iconImg: 'assets/icons/praca.png', fallbacks: ['assets/praca.JPG', 'assets/pracoplan_2.jpg'], liquid: 'rgba(57, 255, 90, 0.24)' },
+      { id: 'zajecia', name: 'Zajęcia', ownerType: 'member', img: 'assets/impreza.jpg', iconImg: 'assets/icons/rozrywka.png', fallbacks: ['assets/impreza.JPG', 'assets/planer.jpg'], liquid: 'rgba(57, 255, 90, 0.24)' },
+      { id: 'zajety', name: 'Zajęty', ownerType: 'member', img: 'assets/zajety.jpg', iconImg: 'assets/icons/zajety.png', fallbacks: ['assets/zajety.JPG', 'assets/planer.jpg'], liquid: 'rgba(57, 255, 90, 0.24)' }
+    ];
+
+    let activeVaultKey = DEFAULT_VAULT;
+    let startHour = 8;
+    let endHour = 22;
+    let dayIdx = 0;
+    let isCreatorAdmin = true;
+    let focusedPersonId = null;
+    let pickedTaskId = 'butelki';
+    let currentPlanMode = 'pracoplaner';
+    let draftAvatarSrc = window.VaultCore.assets.defaultAvatar;
+    let resetIdle = null;
+    let pendingSlot = null;
+    let editingEntryId = null;
+    let currentSession = null;
+    let allAdmittedPeople = [];
+    let visibleColumns = [];
+    let entriesByDay = { pon: [], wt: [], sr: [], czw: [], pt: [], sob: [], nd: [] };
+
+    function getVaultPlannerStorageKey(vKey) { return K.plannerPrefix + String(vKey || DEFAULT_VAULT); }
+
+    function savePlannerStateForVault() {
+      writeJson(getVaultPlannerStorageKey(activeVaultKey), {
+        startHour: startHour, endHour: endHour, dayIdx: dayIdx,
+        currentPlanMode: currentPlanMode, entriesByDay: entriesByDay
+      });
+    }
+
+    function loadPlannerStateForVault(vKey) {
+      const saved = readJson(getVaultPlannerStorageKey(vKey), null);
+      if (saved && typeof saved === 'object') {
+        startHour = typeof saved.startHour === 'number' ? saved.startHour : 8;
+        endHour = typeof saved.endHour === 'number' ? saved.endHour : 22;
+        dayIdx = typeof saved.dayIdx === 'number' ? saved.dayIdx : 0;
+        currentPlanMode = saved.currentPlanMode === 'zarloplan' ? 'zarloplan' : 'pracoplaner';
+        entriesByDay = Object.assign({ pon: [], wt: [], sr: [], czw: [], pt: [], sob: [], nd: [] }, saved.entriesByDay || {});
+      } else {
+        startHour = 8; endHour = 22; dayIdx = 0; currentPlanMode = 'pracoplaner';
+        entriesByDay = { pon: [], wt: [], sr: [], czw: [], pt: [], sob: [], nd: [] };
+      }
+    }
+
+    function resolveRoleFromSession(sess, admittedList) {
+      if (!sess || !sess.login) return true;
+      const loginLower = String(sess.login).trim().toLowerCase();
+      if (sess.isCreator === true || sess.role === 'admin') return true;
+      const firstCreator = admittedList && admittedList[0] && admittedList[0].login;
+      return Boolean(firstCreator && String(firstCreator).trim().toLowerCase() === loginLower);
+    }
+
+    function syncPeopleFromVault() {
+      const sess = readJson(K.session, null);
+      currentSession = sess;
+      const vKey = (sess && sess.vault) || DEFAULT_VAULT;
+      activeVaultKey = vKey;
+      document.getElementById('planerVaultNumber').textContent = vKey;
+
+      const userName = (sess && sess.login) || 'michal';
+      document.getElementById('planerUserCaption').textContent = userName;
+      if (sess && sess.avatarSrc) document.getElementById('planerAvatarImg').src = sess.avatarSrc;
+
+      loadPlannerStateForVault(vKey);
+
+      const admittedMap = readJson(K.admitted, {});
+      const admittedList = Array.isArray(admittedMap[vKey]) ? admittedMap[vKey] : [];
+      const presenceMap = readJson(K.presence, {});
+      const presenceList = Array.isArray(presenceMap[vKey]) ? presenceMap[vKey] : [];
+      isCreatorAdmin = resolveRoleFromSession(sess, admittedList);
+
+      const combined = [];
+      const pushPerson = function (obj) {
+        if (!obj || !obj.login) return;
+        if (!combined.some(function (x) { return x.name.toLowerCase() === obj.login.toLowerCase(); })) {
+          combined.push({
+            id: 'p_' + combined.length,
+            name: obj.login,
+            avatar: obj.avatarSrc || ('assets/avatar_' + ((combined.length % 16) + 1) + '.jpg')
+          });
+        }
+      };
+
+      admittedList.forEach(pushPerson);
+      presenceList.forEach(pushPerson);
+      if (sess && sess.login) pushPerson(sess);
+
+      if (!combined.length) {
+        combined.push(
+          { id: 'p_0', name: 'michal', avatar: 'assets/avatar_1.jpg' },
+          { id: 'p_1', name: 'Dorota', avatar: 'assets/avatar_2.jpg' },
+          { id: 'p_2', name: 'Jan', avatar: 'assets/avatar_3.jpg' }
+        );
+      }
+
+      allAdmittedPeople = combined;
+      rebuildVisibleColumns();
+      const pool = getActiveTasksPool();
+      if (!pool.some(function (t) { return t.id === pickedTaskId; })) pickedTaskId = pool[0].id;
+    }
+
+    function rebuildVisibleColumns() {
+      if (isCreatorAdmin) {
+        visibleColumns = allAdmittedPeople.slice();
+      } else {
+        const activeName = (currentSession && currentSession.login) || (allAdmittedPeople[0] && allAdmittedPeople[0].name) || 'Ja';
+        const match = allAdmittedPeople.find(function (p) { return p.name.toLowerCase() === activeName.toLowerCase(); });
+        visibleColumns = [match || { id: 'p_self', name: activeName, avatar: (currentSession && currentSession.avatarSrc) || 'assets/avatar_1.jpg' }];
+        focusedPersonId = visibleColumns[0].id;
+      }
+    }
+
+    function getActiveTasksPool() { return isCreatorAdmin ? ADMIN_TILES : MEMBER_TILES; }
+    function canModifyEntry(entry) {
+      if (!entry) return true;
+      if (entry.ownerType === 'admin') return isCreatorAdmin;
+      if (entry.ownerType === 'member') return !isCreatorAdmin;
+      return true;
+    }
+
+    function openPlannerProfileModal(ev) {
+      if (ev) ev.stopPropagation();
+      if (resetIdle) resetIdle();
+      const activeName = (currentSession && currentSession.login) || 'michal';
+      draftAvatarSrc = (currentSession && currentSession.avatarSrc) || window.VaultCore.assets.defaultAvatar;
+      document.getElementById('profNameInput').value = activeName;
+      const credsMap = readJson(K.credentials, {});
+      document.getElementById('profPassInput').value = (credsMap[activeVaultKey] || {})[activeName] || '';
+      document.getElementById('profCustomFile').value = '';
+      window.VaultCore.renderAvatarPicker('avatarPickerGrid', draftAvatarSrc, 'pickPlannerPresetAvatar', { includeGifs: true });
+      document.getElementById('profileModal').classList.add('is-open');
+    }
+
+    function closePlannerProfileModal() { document.getElementById('profileModal').classList.remove('is-open'); }
+    function pickPlannerPresetAvatar(src) { draftAvatarSrc = src; window.VaultCore.renderAvatarPicker('avatarPickerGrid', draftAvatarSrc, 'pickPlannerPresetAvatar', { includeGifs: true }); }
+
+    function handlePlannerCustomAvatar(ev) {
+      const file = ev && ev.target && ev.target.files && ev.target.files[0];
+      if (!file) return;
+      window.VaultCore.readImageFileAsAvatar(file, 240, function (avatarUrl) {
+        draftAvatarSrc = avatarUrl;
+        window.VaultCore.renderAvatarPicker('avatarPickerGrid', draftAvatarSrc, 'pickPlannerPresetAvatar', { includeGifs: true });
+      });
+    }
+
+    function savePlannerProfileModal() {
+      const oldName = (currentSession && currentSession.login) || 'michal';
+      const newName = (document.getElementById('profNameInput').value || '').trim() || oldName;
+      const newPass = (document.getElementById('profPassInput').value || '').trim();
+
+      const admittedMap = readJson(K.admitted, {});
+      const list = Array.isArray(admittedMap[activeVaultKey]) ? admittedMap[activeVaultKey].slice() : [];
+      let found = false;
+      const updated = list.map(function (item) {
+        if (item && String(item.login).toLowerCase() === String(oldName).toLowerCase()) {
+          found = true;
+          return { login: newName, avatarSrc: draftAvatarSrc };
+        }
+        return item;
+      });
+      if (!found) updated.unshift({ login: newName, avatarSrc: draftAvatarSrc });
+      admittedMap[activeVaultKey] = updated;
+      writeJson(K.admitted, admittedMap);
+
+      if (newPass) {
+        const credsMap = readJson(K.credentials, {});
+        const vCreds = credsMap[activeVaultKey] || {};
+        if (oldName !== newName && vCreds[oldName]) delete vCreds[oldName];
+        vCreds[newName] = newPass;
+        credsMap[activeVaultKey] = vCreds;
+        writeJson(K.credentials, credsMap);
+      }
+
+      const sess = currentSession || {};
+      sess.vault = activeVaultKey; sess.login = newName; sess.avatarSrc = draftAvatarSrc; sess.inVault = true;
+      currentSession = sess;
+      writeJson(K.session, sess);
+      window.VaultCore.rememberDeviceAccount({ login: newName, avatarSrc: draftAvatarSrc, vault: activeVaultKey, isCreator: isCreatorAdmin });
+
+      document.getElementById('planerUserCaption').textContent = newName;
+      document.getElementById('planerAvatarImg').src = draftAvatarSrc;
+      syncPeopleFromVault();
+      renderGrid();
+      closePlannerProfileModal();
+    }
+
+    function applyModeVisuals() {
+      const isZarlo = currentPlanMode === 'zarloplan';
+      const shell = document.getElementById('plannerShell');
+      shell.classList.toggle('theme-planer', !isZarlo);
+      shell.classList.toggle('theme-zarloplan', isZarlo);
+      document.getElementById('pracoplanSection').style.display = isZarlo ? 'none' : 'flex';
+      const zarloEl = document.getElementById('zarloplanerSection');
+      zarloEl.classList.toggle('is-open', isZarlo);
+      if (isZarlo) {
+        document.getElementById('zarloConstructionImg').src = window.VaultCore.pickNextConstructionImage();
+      }
+      document.getElementById('selectedModeTitle').textContent = isZarlo ? 'ŻARŁOPLAN' : 'PRACOPLANER';
+    }
+
+    function switchPlanMode(mode) {
+      currentPlanMode = mode === 'zarloplan' ? 'zarloplan' : 'pracoplaner';
+      applyModeVisuals();
+      savePlannerStateForVault();
+      renderBottomNav();
+    }
+
+    function jsStr(val) {
+      return "'" + String(val == null ? '' : val).replace(/\\/g, '\\\\').replace(/'/g, "\\'") + "'";
+    }
+
+    function focusPerson(personId, ev) {
+      if (ev) ev.stopPropagation();
+      if (!isCreatorAdmin) return;
+      focusedPersonId = (focusedPersonId === personId) ? null : personId;
+      renderGrid();
+    }
+
+    function handleOutsideBackgroundClick(ev) {
+      if (!isCreatorAdmin) return;
+      if (ev.target.closest('.head-person-col') || ev.target.closest('.bottle-cell') || ev.target.closest('.fs-tile') || ev.target.closest('.modal-card')) return;
+      if (focusedPersonId !== null) { focusedPersonId = null; renderGrid(); }
+    }
+
+    function expandStart() { if (startHour > 0) { startHour--; savePlannerStateForVault(); renderGrid(); } }
+    function shrinkStart() { if (startHour < 8) { startHour++; savePlannerStateForVault(); renderGrid(); } }
+    function expandEnd()   { if (endHour < 24) { endHour++; savePlannerStateForVault(); renderGrid(); } }
+    function shrinkEnd()   { if (endHour > 22) { endHour--; savePlannerStateForVault(); renderGrid(); } }
+
+    function autoColon(inp) {
+      const v = (inp.value || '').trim();
+      if (/^\d{1,2}$/.test(v)) {
+        const h = parseInt(v, 10);
+        if (h >= 0 && h <= 24) inp.value = String(h).padStart(2, '0') + ':00';
+      }
+    }
+
+    function parseMinutes(val) {
+      const m = /^(\d{1,2}):(\d{2})$/.exec((val || '').trim());
+      if (!m) return null;
+      const h = parseInt(m[1], 10); const min = parseInt(m[2], 10);
+      if (h < 0 || h > 24 || min < 0 || min > 59 || (h === 24 && min > 0)) return null;
+      return h * 60 + min;
+    }
+
+    function buildWeekRibbonOnce() {
+      const ribbon = document.getElementById('weekRibbon');
+      if (ribbon.children.length === DAYS.length) return;
+      ribbon.innerHTML = DAYS.map(function (d, idx) {
+        return '<button type="button" data-day-idx="' + idx + '" class="week-seg" onclick="selectDay(' + idx + ', event)"><span class="week-seg-label">' + d.short.toUpperCase() + '</span></button>';
+      }).join('');
+    }
+
+    function syncWeekRibbonState() {
+      buildWeekRibbonOnce();
+      const ribbon = document.getElementById('weekRibbon');
+      const inactiveBasis = (30 / (DAYS.length - 1)).toFixed(2) + '%';
+      ribbon.querySelectorAll('.week-seg').forEach(function (btn, idx) {
+        const active = idx === dayIdx;
+        btn.classList.toggle('is-active', active);
+        btn.style.setProperty('--seg-basis', active ? '70%' : inactiveBasis);
+        const label = btn.querySelector('.week-seg-label');
+        if (label) label.textContent = active ? DAYS[idx].full.toUpperCase() : DAYS[idx].short.toUpperCase();
+      });
+    }
+
+    function triggerSegmentRipple(btnEl, ev) {
+      if (!btnEl) return;
+      const rect = btnEl.getBoundingClientRect();
+      const rx = ev && typeof ev.clientX === 'number' ? (ev.clientX - rect.left) + 'px' : '50%';
+      const ry = ev && typeof ev.clientY === 'number' ? (ev.clientY - rect.top) + 'px' : '50%';
+      const ring = document.createElement('span');
+      ring.className = 'week-ripple-ring';
+      ring.style.setProperty('--rx', rx);
+      ring.style.setProperty('--ry', ry);
+      btnEl.appendChild(ring);
+      setTimeout(function () { if (ring && ring.parentNode) ring.parentNode.removeChild(ring); }, 1650);
+    }
+
+    function selectDay(idx, ev) {
+      if (ev) ev.stopPropagation();
+      const btnEl = ev && ev.currentTarget ? ev.currentTarget : document.querySelector('.week-seg[data-day-idx="' + idx + '"]');
+      triggerSegmentRipple(btnEl, ev);
+      dayIdx = idx;
+      savePlannerStateForVault();
+      syncWeekRibbonState();
+      renderGrid();
+    }
+
+    /* Kafelki podrzędne w Pracoplanerze: opis na dole (zielony, ten sam rozmiar czcionki) */
+    function renderTasksDock() {
+      const pool = getActiveTasksPool();
+      const cols = window.VaultCore.getGridCols();
+      const grid = document.getElementById('tasksTilesGrid');
+      grid.style.setProperty('--cols', String(cols));
+
+      const tilesHtml = pool.map(function (t) {
+        return window.VaultCore.renderTileItem({
+          kind: 'secondary',
+          label: t.name.toUpperCase(),
+          img: t.img,
+          fallbacks: t.fallbacks,
+          selected: t.id === pickedTaskId,
+          onclick: "pickTaskTile(' + t.id + ', event)"
+        });
+      });
+
+      const withDead = window.VaultCore.fillWithDeadStreets(tilesHtml, tilesHtml.length, cols);
+      grid.innerHTML = withDead.join('');
+    }
+
+    function pickTaskTile(taskId, ev) { if (ev) ev.stopPropagation(); pickedTaskId = taskId; renderTasksDock(); }
+
+    function openModalForEntry(entry) {
+      const editable = canModifyEntry(entry);
+      editingEntryId = entry.id;
+      pendingSlot = { personId: entry.personId, personName: entry.personName, start: entry.start, end: entry.end, taskId: entry.taskId, ownerType: entry.ownerType };
+      document.getElementById('modalHeading').textContent = (editable ? 'ZMIEŃ GODZINY WPISU' : 'WYZNACZONY TERMIN') + (entry.personName ? (' — ' + entry.personName) : '');
+      document.getElementById('modalErrorNote').textContent = '';
+
+      const startInp = document.getElementById('modalStart');
+      const endInp = document.getElementById('modalEnd');
+      startInp.value = entry.start; endInp.value = entry.end;
+      startInp.disabled = !editable; endInp.disabled = !editable;
+
+      document.getElementById('modalSaveBtn').style.display = editable ? 'inline-block' : 'none';
+      document.getElementById('modalDeleteBtn').style.display = editable ? 'inline-block' : 'none';
+      document.getElementById('timeModal').classList.add('is-open');
+    }
+
+    function onBottleCellClick(personId, hourNum, existingId, ev) {
+      if (ev) ev.stopPropagation();
+      if (isCreatorAdmin && focusedPersonId && focusedPersonId !== personId) return;
+      const key = DAYS[dayIdx].key;
+      if (existingId) {
+        const found = (entriesByDay[key] || []).find(function (x) { return x.id === existingId; });
+        if (found) { openModalForEntry(found); return; }
+      }
+      const pool = getActiveTasksPool();
+      const taskObj = pool.find(function (t) { return t.id === pickedTaskId; }) || pool[0];
+      const personObj = visibleColumns.find(function (p) { return p.id === personId; }) || { id: personId, name: '' };
+      const hPad = String(hourNum).padStart(2, '0') + ':00';
+      const nextPad = String(Math.min(24, hourNum + 1)).padStart(2, '0') + ':00';
+
+      editingEntryId = null;
+      pendingSlot = { personId: personId, personName: personObj.name, start: hPad, end: nextPad, taskId: taskObj.id, ownerType: taskObj.ownerType };
+      document.getElementById('modalHeading').textContent = 'USTAW GODZINY — ' + taskObj.name.toUpperCase();
+      document.getElementById('modalErrorNote').textContent = '';
+
+      const startInp = document.getElementById('modalStart');
+      const endInp = document.getElementById('modalEnd');
+      startInp.value = hPad; endInp.value = nextPad;
+      startInp.disabled = false; endInp.disabled = false;
+
+      document.getElementById('modalSaveBtn').style.display = 'inline-block';
+      document.getElementById('modalDeleteBtn').style.display = 'none';
+      document.getElementById('timeModal').classList.add('is-open');
+    }
+
+    function closeTimeModal() { pendingSlot = null; editingEntryId = null; document.getElementById('timeModal').classList.remove('is-open'); }
+
+    function confirmTaskPlacement() {
+      if (!pendingSlot) return;
+      if (editingEntryId) {
+        const existing = (entriesByDay[DAYS[dayIdx].key] || []).find(function (x) { return x.id === editingEntryId; });
+        if (existing && !canModifyEntry(existing)) return;
+      }
+      autoColon(document.getElementById('modalStart'));
+      autoColon(document.getElementById('modalEnd'));
+      const sStr = document.getElementById('modalStart').value.trim();
+      const eStr = document.getElementById('modalEnd').value.trim();
+      const sMin = parseMinutes(sStr); const eMin = parseMinutes(eStr);
+      if (sMin === null || eMin === null || eMin <= sMin) {
+        document.getElementById('modalErrorNote').textContent = 'Podaj poprawny czas końca (późniejszy niż start).';
+        return;
+      }
+
+      const allTasks = ADMIN_TILES.concat(MEMBER_TILES);
+      const taskObj = allTasks.find(function (t) { return t.id === pendingSlot.taskId; }) || ADMIN_TILES[0];
+      const key = DAYS[dayIdx].key;
+      if (!entriesByDay[key]) entriesByDay[key] = [];
+      entriesByDay[key] = entriesByDay[key].filter(function (x) { return x.id !== editingEntryId; });
+      entriesByDay[key].push({
+        id: editingEntryId || ('ent_' + Date.now()), vaultKey: activeVaultKey,
+        personId: pendingSlot.personId, personName: pendingSlot.personName || '',
+        taskId: taskObj.id, ownerType: taskObj.ownerType, name: taskObj.name,
+        img: taskObj.img, iconImg: taskObj.iconImg, fallbacks: taskObj.fallbacks || [], liquid: taskObj.liquid,
+        start: sStr, end: eStr, sMin: sMin, eMin: eMin
+      });
+
+      savePlannerStateForVault();
+      closeTimeModal();
+      renderGrid();
+    }
+
+    function deleteSelectedEntry() {
+      if (!editingEntryId) { closeTimeModal(); return; }
+      const key = DAYS[dayIdx].key;
+      const existing = (entriesByDay[key] || []).find(function (x) { return x.id === editingEntryId; });
+      if (existing && !canModifyEntry(existing)) return;
+      entriesByDay[key] = (entriesByDay[key] || []).filter(function (x) { return x.id !== editingEntryId; });
+      savePlannerStateForVault();
+      closeTimeModal();
+      renderGrid();
+    }
+
+    function renderGrid() {
+      const colCount = Math.max(1, visibleColumns.length);
+      document.getElementById('gridColsHead').style.setProperty('--col-count', String(colCount));
+      document.getElementById('excelGrid').style.setProperty('--col-count', String(colCount));
+
+      const d = DAYS[dayIdx];
+      document.getElementById('rangeInfo').textContent = String(startHour).padStart(2, '0') + ':00–' + String(endHour).padStart(2, '0') + ':00';
+
+      document.getElementById('gridColsHead').innerHTML =
+        '<div class="head-hour-spacer"></div>' +
+        visibleColumns.map(function (p, idx) {
+          const pal = COLUMN_PALETTE[idx % COLUMN_PALETTE.length];
+          const isFocused = isCreatorAdmin && focusedPersonId === p.id;
+          const isDimmed = isCreatorAdmin && Boolean(focusedPersonId && !isFocused);
+          return (
+            '<div class="head-person-col ' + (isFocused ? 'is-focused' : '') + ' ' + (isDimmed ? 'is-dimmed' : '') + '" ' +
+              'style="--col-color:' + pal.border + ';--col-bg:' + pal.bg + ';" onclick="focusPerson(\'' + p.id + '\', event)">' +
+              '<img src="' + p.avatar + '" alt="' + p.name + '" onerror="window.VaultCore.smartImgError(this)" />' +
+              '<span class="head-person-name">' + p.name + '</span>' +
+            '</div>'
+          );
+        }).join('');
+
+      const dayList = entriesByDay[d.key] || [];
+      const hours = [];
+      for (let h = startHour; h <= endHour; h++) hours.push(h);
+
+      document.getElementById('excelGrid').innerHTML = hours.map(function (h) {
+        const rStart = h * 60; const rEnd = (h + 1) * 60;
+        const cellsHtml = visibleColumns.map(function (p, idx) {
+          const pal = COLUMN_PALETTE[idx % COLUMN_PALETTE.length];
+          const isFocused = isCreatorAdmin && focusedPersonId === p.id;
+          const isDimmed = isCreatorAdmin && Boolean(focusedPersonId && !isFocused);
+          const hit = dayList.find(function (b) {
+            const samePerson = b.personId === p.id || (b.personName && p.name && b.personName.toLowerCase() === p.name.toLowerCase());
+            return samePerson && b.sMin < rEnd && b.eMin > rStart;
+          });
+          if (!hit) {
+            return '<div class="bottle-cell ' + (isFocused ? 'is-focused' : '') + ' ' + (isDimmed ? 'is-dimmed' : '') + '" style="--col-color:' + pal.border + ';--col-bg:' + pal.bg + ';" onclick="onBottleCellClick(\'' + p.id + '\', ' + h + ', null, event)"></div>';
+          }
+          return (
+            '<div class="bottle-cell ' + (isFocused ? 'is-focused' : '') + ' ' + (isDimmed ? 'is-dimmed' : '') + '" style="--col-color:' + pal.border + ';--col-bg:' + pal.bg + ';" onclick="onBottleCellClick(\'' + p.id + '\', ' + h + ', \'' + hit.id + '\', event)">' +
+              '<div class="bottle-liquid" style="--liquid-color:' + hit.liquid + ';"></div>' +
+              '<div class="bottle-content">' +
+                '<img class="bottle-hero-icon" src="' + hit.iconImg + '" alt="" onerror="this.style.display=\'none\'" />' +
+                '<span class="bottle-vt-label">' + hit.name + '</span>' +
+              '</div>' +
+            '</div>'
+          );
+        }).join('');
+        return '<div class="hour-row"><div class="hour-cell">' + String(h).padStart(2, '0') + ':00</div>' + cellsHtml + '</div>';
+      }).join('');
+    }
+
+    /* Dolna linia: kafelki główne (opis na górze, żółty) */
+    function renderBottomNav() {
+      const nav = document.getElementById('bottomNavGrid');
+      const cols = window.VaultCore.getGridCols();
+      nav.style.setProperty('--cols', String(cols));
+      const isZarlo = currentPlanMode === 'zarloplan';
+      const A = window.VaultCore.assets;
+
+      const mainTiles = [
+        window.VaultCore.renderTileItem({
+          kind: 'primary',
+          label: 'PRACOPLANER',
+          img: 'assets/pracoplan_2.jpg',
+          fallbacks: ['assets/pracoplaner.jpg', 'assets/pracoplan.jpg'],
+          selected: !isZarlo,
+          onclick: "switchPlanMode('pracoplaner')"
+        }),
+        window.VaultCore.renderTileItem({
+          kind: 'primary',
+          label: 'ŻARŁOPLAN',
+          img: 'assets/zarloplaner_2.jpg',
+          fallbacks: ['assets/zarloplan.jpg'],
+          selected: isZarlo,
+          onclick: "switchPlanMode('zarloplan')"
+        })
+      ];
+
+      const exitTile = window.VaultCore.renderTileItem({
+        kind: 'primary',
+        variant: 'exit',
+        label: 'HALL GŁÓWNY',
+        img: A.hallPlace,
+        fallbacks: A.hallPlaceFallbacks,
+        onclick: "window.location.href='krypta.html'"
+      });
+
+      const all = mainTiles.concat([exitTile]);
+      nav.innerHTML = window.VaultCore.fillWithDeadStreets(all, all.length, cols).join('');
+    }
+
+    function renderAll() {
+      applyModeVisuals();
+      syncWeekRibbonState();
+      requestAnimationFrame(syncWeekRibbonState);
+      renderTasksDock();
+      renderGrid();
+      renderBottomNav();
+    }
+
+    window.addEventListener('resize', function () { renderTasksDock(); renderBottomNav(); });
+    resetIdle = window.VaultCore.startIdleLogout(10 * 60 * 1000, function () {
+      return {
+        vaultKey: activeVaultKey,
+        userName: (currentSession && currentSession.login) || 'michal',
+        avatarSrc: (currentSession && currentSession.avatarSrc) || window.VaultCore.assets.defaultAvatar,
+        isCreator: isCreatorAdmin
+      };
+    });
+
+    syncPeopleFromVault();
+    renderAll();
+  </script>
+</body>
+</html>
