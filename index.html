@@ -105,7 +105,7 @@
 
           <div class="side-card">
             <div class="gear-emblem" aria-label="Numer Krypty">
-              <img class="gear-graphic" src="assets/logo_vault_tec_3.svg" alt="" aria-hidden="true" onerror="this.style.display=\x27none\x27" />
+              <img class="gear-graphic" src="assets/logo_vault_tec_3.svg" alt="" aria-hidden="true" onerror="this.style.display=\'none\'" />
               <span id="entryVaultNumber" class="gear-number">058</span>
             </div>
           </div>
@@ -121,7 +121,7 @@
         <div class="hero-divider"></div>
 
         <div class="wasteland-banner-band">
-          <img id="wastelandPanoramaImg" src="assets/wasteland_pano_day.jpg" alt="Panorama Wasteland" onerror="this.style.display=\x27none\x27" />
+          <img id="wastelandPanoramaImg" src="assets/wasteland_pano_day.jpg" alt="Panorama Wasteland" onerror="this.style.display=\'none\'" />
           <div id="heroTitleDisplay" class="wasteland-banner-label">WASTELAND</div>
         </div>
       </header>
@@ -285,7 +285,7 @@
         const sel = src === selectedAvatar ? 'is-selected' : '';
         return (
           '<button type="button" class="avatar-choice ' + sel + '" onclick="pickStudioAvatar('' + src + '')">' +
-            '<img src="' + src + '" alt="" onerror="this.style.display=\x27none\x27" />' +
+            '<img src="' + src + '" alt="" onerror="this.style.display=\'none\'" />' +
           '</button>'
         );
       }).join('');
@@ -313,7 +313,7 @@
         const av = acc.avatarSrc || window.VaultCore.assets.whoAvatar;
         return (
           '<button type="button" class="saved-account-chip" onclick="applySavedAccount(' + idx + ')">' +
-            '<img src="' + av + '" alt="" onerror="this.style.display=\x27none\x27" />' +
+            '<img src="' + av + '" alt="" onerror="this.style.display=\'none\'" />' +
             '<span>' + acc.login + ' (' + (acc.vault || DEFAULT_VAULT) + ')</span>' +
           '</button>'
         );

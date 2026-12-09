@@ -248,7 +248,7 @@ function fsRenderAvatarPicker(containerId, selectedSrc, onPickFnName, options) {
     const sel = src === selectedSrc ? 'is-selected' : '';
     return (
       '<button type="button" class="avatar-choice ' + sel + '" onclick="' + onPickFnName + '('' + src + '')">' +
-        '<img src="' + src + '" alt="" onerror="this.style.display=\x27none\x27" />' +
+        '<img src="' + src + '" alt="" onerror="this.style.display=\'none\'" />' +
       '</button>'
     );
   }).join('');
@@ -325,7 +325,7 @@ function fsFillWithDeadStreets(itemsHtml, totalExistingCount, cols) {
     const src = FS_DEAD_STREETS[i % FS_DEAD_STREETS.length];
     out.push(
       '<div class="fs-dead-tile" aria-hidden="true">' +
-        '<div class="fs-tile-media"><img class="fs-tile-img" src="' + src + '" alt="" onerror="this.style.display=\\x27none\\x27" /></div>' +
+        '<div class="fs-tile-media"><img class="fs-tile-img" src="' + src + '" alt="" onerror="this.style.display=\'none\'" /></div>' +
       '</div>'
     );
   }
