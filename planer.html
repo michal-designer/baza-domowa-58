@@ -456,6 +456,10 @@
       renderBottomNav();
     }
 
+    function jsStr(val) {
+      return "'" + String(val == null ? '' : val).replace(/\\/g, '\\\\').replace(/'/g, "\\'") + "'";
+    }
+
     function focusPerson(personId, ev) {
       if (ev) ev.stopPropagation();
       if (!isCreatorAdmin) return;
@@ -667,7 +671,7 @@
           const isDimmed = isCreatorAdmin && Boolean(focusedPersonId && !isFocused);
           return (
             '<div class="head-person-col ' + (isFocused ? 'is-focused' : '') + ' ' + (isDimmed ? 'is-dimmed' : '') + '" ' +
-              'style="--col-color:' + pal.border + ';--col-bg:' + pal.bg + ';" onclick="focusPerson(' + p.id + ', event)">' +
+              'style="--col-color:' + pal.border + ';--col-bg:' + pal.bg + ';" onclick="focusPerson(\'' + p.id + '\', event)">' +
               '<img src="' + p.avatar + '" alt="' + p.name + '" onerror="window.VaultCore.smartImgError(this)" />' +
               '<span class="head-person-name">' + p.name + '</span>' +
             '</div>'
@@ -689,10 +693,10 @@
             return samePerson && b.sMin < rEnd && b.eMin > rStart;
           });
           if (!hit) {
-            return '<div class="bottle-cell ' + (isFocused ? 'is-focused' : '') + ' ' + (isDimmed ? 'is-dimmed' : '') + '" style="--col-color:' + pal.border + ';--col-bg:' + pal.bg + ';" onclick="onBottleCellClick(' + p.id + ', ' + h + ', null, event)"></div>';
+            return '<div class="bottle-cell ' + (isFocused ? 'is-focused' : '') + ' ' + (isDimmed ? 'is-dimmed' : '') + '" style="--col-color:' + pal.border + ';--col-bg:' + pal.bg + ';" onclick="onBottleCellClick(\'' + p.id + '\', ' + h + ', null, event)"></div>';
           }
           return (
-            '<div class="bottle-cell ' + (isFocused ? 'is-focused' : '') + ' ' + (isDimmed ? 'is-dimmed' : '') + '" style="--col-color:' + pal.border + ';--col-bg:' + pal.bg + ';" onclick="onBottleCellClick(' + p.id + ', ' + h + ', ' + hit.id + ', event)">' +
+            '<div class="bottle-cell ' + (isFocused ? 'is-focused' : '') + ' ' + (isDimmed ? 'is-dimmed' : '') + '" style="--col-color:' + pal.border + ';--col-bg:' + pal.bg + ';" onclick="onBottleCellClick(\'' + p.id + '\', ' + h + ', \'' + hit.id + '\', event)">' +
               '<div class="bottle-liquid" style="--liquid-color:' + hit.liquid + ';"></div>' +
               '<div class="bottle-content">' +
                 '<img class="bottle-hero-icon" src="' + hit.iconImg + '" alt="" onerror="this.style.display=\'none\'" />' +
