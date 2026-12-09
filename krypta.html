@@ -44,12 +44,6 @@
     }
     .caller-info { display: flex; align-items: center; gap: 10px; }
     .caller-info img { width: 44px; height: 44px; border-radius: 8px; border: 2px solid var(--accent); object-fit: cover; object-position: 50% 22%; }
-    .center-badge-icon {
-      width: 24px;
-      height: 24px;
-      object-fit: contain;
-      flex-shrink: 0;
-    }
   </style>
 </head>
 <body>
@@ -58,7 +52,7 @@
       <header id="hallHeroHeader" class="hero-header">
         <div class="hero-top-row">
           <div class="side-card">
-            <div id="hallPlaceBox" class="side-box side-box--animated-place" style="--place-bg-img:url('assets/krypta_srodek_2.jpg');">
+            <div id="hallPlaceBox" class="side-box side-box--animated-place" style="--place-bg-img:url('assets/krypta_srodek_2.jpg');background-image:url('assets/krypta_srodek_2.jpg');background-size:cover;background-position:center;">
               <div id="hallPlaceOccupants" class="side-occupants-layer"></div>
             </div>
             <div class="side-caption side-caption--place">hall główny</div>
@@ -351,7 +345,7 @@
       const sess = readJson(K.session, null);
       activeVaultKey = (sess && sess.vault) || DEFAULT_VAULT;
       document.getElementById('hallVaultNumber').textContent = activeVaultKey;
-      window.VaultCore.applyHeaderBg(document.getElementById('hallHeroHeader'), 'assets/krypta_srodek_2.jpg');
+      window.VaultCore.applyHeaderBg(document.getElementById('hallHeroHeader'), 'assets/krypta_pano_day.jpg');
 
       currentUserName = (sess && sess.login) || 'michal';
       currentUserAvatar = (sess && sess.avatarSrc) || window.VaultCore.assets.defaultAvatar;
@@ -396,6 +390,144 @@
       resetIdle = window.VaultCore.startIdleLogout(10 * 60 * 1000, function () {
         return { vaultKey: activeVaultKey, userName: currentUserName, avatarSrc: currentUserAvatar, isCreator: currentIsCreator };
       });
+    }
+
+
+    function openVaultSettingsModal() {
+      if (typeof resetIdle === 'function' && resetIdle) resetIdle();
+      document.getElementById('settingsVaultNum').textContent = activeVaultKey;
+      const hint = document.getElementById('vaultSettingsHint');
+      const container = document.getElementById('vaultResidentsAdminList');
+      const creatorsMap = readJson(K.creators, {});
+      const creatorName = creatorsMap[activeVaultKey] || '';
+      const admittedMap = readJson(K.admitted, {});
+      const list = Array.isArray(admittedMap[activeVaultKey]) ? admittedMap[activeVaultKey] : [];
+
+      if (!currentIsCreator) {
+        hint.textContent = 'Tylko administrator Krypty może usuwać avatary mieszkańców i nadawać uprawnienia administratora.';
+      } else {
+        hint.textContent = 'Zarządzaj avatarami mieszkańców oraz uprawnieniami administratora Krypty ' + activeVaultKey + '.';
+      }
+
+      const peopleMap = new Map();
+      if (creatorName) peopleMap.set(creatorName.toLowerCase(), { login: creatorName, avatarSrc: window.VaultCore.assets.defaultAvatar });
+      list.forEach(function (p) {
+        if (!p || !p.login) return;
+        const key = String(p.login).toLowerCase();
+        const prev = peopleMap.get(key) || {};
+        peopleMap.set(key, { login: p.login, avatarSrc: p.avatarSrc || prev.avatarSrc || window.VaultCore.assets.defaultAvatar });
+      });
+
+      const people = Array.from(peopleMap.values());
+      if (!people.length) {
+        container.innerHTML = '<div style="font-size:12px;color:var(--muted);">Brak mieszkańców na liście.</div>';
+      } else {
+        container.innerHTML = people.map(function (person) {
+          const isAdm = creatorName && String(creatorName).toLowerCase() === String(person.login).toLowerCase();
+          const av = person.avatarSrc || window.VaultCore.assets.whoAvatar;
+          const badge = isAdm ? '<span class="role-pill">Admin</span>' : '';
+          const actions = currentIsCreator
+            ? (
+                '<div style="display:flex;gap:6px;flex-wrap:wrap;">' +
+                  '<button type="button" class="ui-btn ui-btn--danger" onclick="resetResidentAvatar(' + "'" + String(person.login).replace(/'/g, "\'") + "'" + ')">Usuń avatar</button>' +
+                  '<button type="button" class="ui-btn ' + (isAdm ? '' : 'ui-btn--accent') + '" onclick="toggleResidentAdmin(' + "'" + String(person.login).replace(/'/g, "\'") + "'" + ')">' + (isAdm ? 'Odbierz admina' : 'Nadaj admina') + '</button>' +
+                '</div>'
+              )
+            : '';
+          return (
+            '<div class="resident-admin-row">' +
+              '<div class="resident-admin-meta">' +
+                '<img src="' + av + '" alt="" onerror="this.style.display=\'none\'" />' +
+                '<span><strong>' + person.login + '</strong>' + badge + '</span>' +
+              '</div>' +
+              actions +
+            '</div>'
+          );
+        }).join('');
+      }
+
+      document.getElementById('vaultSettingsModal').classList.add('is-open');
+    }
+
+    function closeVaultSettingsModal() {
+      document.getElementById('vaultSettingsModal').classList.remove('is-open');
+    }
+
+    function resetResidentAvatar(targetLogin) {
+      if (!currentIsCreator || !targetLogin) return;
+      const resetSrc = window.VaultCore.assets.whoAvatar;
+      const admittedMap = readJson(K.admitted, {});
+      const list = Array.isArray(admittedMap[activeVaultKey]) ? admittedMap[activeVaultKey].slice() : [];
+      let found = false;
+      admittedMap[activeVaultKey] = list.map(function (p) {
+        if (p && p.login && String(p.login).toLowerCase() === String(targetLogin).toLowerCase()) {
+          found = true;
+          return Object.assign({}, p, { avatarSrc: resetSrc });
+        }
+        return p;
+      });
+      if (!found) admittedMap[activeVaultKey].push({ login: targetLogin, avatarSrc: resetSrc });
+      writeJson(K.admitted, admittedMap);
+
+      const presenceMap = readJson(K.presence, {});
+      const pList = Array.isArray(presenceMap[activeVaultKey]) ? presenceMap[activeVaultKey].slice() : [];
+      presenceMap[activeVaultKey] = pList.map(function (p) {
+        if (p && p.login && String(p.login).toLowerCase() === String(targetLogin).toLowerCase()) {
+          return Object.assign({}, p, { avatarSrc: resetSrc });
+        }
+        return p;
+      });
+      writeJson(K.presence, presenceMap);
+
+      window.VaultCore.rememberDeviceAccount({
+        login: targetLogin,
+        avatarSrc: resetSrc,
+        vault: activeVaultKey,
+        isCreator: String(targetLogin).toLowerCase() === String(currentUserName).toLowerCase() ? currentIsCreator : false
+      });
+
+      if (String(targetLogin).toLowerCase() === String(currentUserName).toLowerCase()) {
+        currentUserAvatar = resetSrc;
+        document.getElementById('hallUserAvatar').src = resetSrc;
+        const sess = readJson(K.session, null) || {};
+        sess.avatarSrc = resetSrc;
+        writeJson(K.session, sess);
+      }
+
+      renderPlaceOccupants(admittedMap[activeVaultKey]);
+      openVaultSettingsModal();
+    }
+
+    function toggleResidentAdmin(targetLogin) {
+      if (!currentIsCreator || !targetLogin) return;
+      const creatorsMap = readJson(K.creators, {});
+      const currentCreator = creatorsMap[activeVaultKey] || '';
+      const isTargetCreator = String(currentCreator).toLowerCase() === String(targetLogin).toLowerCase();
+
+      if (isTargetCreator) {
+        if (String(targetLogin).toLowerCase() === String(currentUserName).toLowerCase()) {
+          const admittedMap = readJson(K.admitted, {});
+          const list = Array.isArray(admittedMap[activeVaultKey]) ? admittedMap[activeVaultKey] : [];
+          const other = list.find(function (p) { return p && p.login && String(p.login).toLowerCase() !== String(targetLogin).toLowerCase(); });
+          creatorsMap[activeVaultKey] = other ? other.login : '';
+        } else {
+          creatorsMap[activeVaultKey] = '';
+        }
+      } else {
+        creatorsMap[activeVaultKey] = targetLogin;
+      }
+      writeJson(K.creators, creatorsMap);
+
+      const updatedCreator = creatorsMap[activeVaultKey] || '';
+      const iAmStillCreator = Boolean(updatedCreator && String(updatedCreator).toLowerCase() === String(currentUserName).toLowerCase());
+      currentIsCreator = iAmStillCreator;
+
+      const sess = readJson(K.session, null) || {};
+      sess.isCreator = iAmStillCreator;
+      sess.role = iAmStillCreator ? 'admin' : 'member';
+      writeJson(K.session, sess);
+
+      openVaultSettingsModal();
     }
 
     function openProfileModal() {

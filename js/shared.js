@@ -62,6 +62,7 @@ const FS_AVATAR_PRESETS = Array.from({ length: 16 }, function (_, i) {
 
 const FS_GIF_AVATARS = [
   'assets/animowana_sekwencja_kowbojki.gif',
+  'assets/animowana_siatka_kobiety_z_kotem.gif',
   'assets/animowany_detektyw.gif',
   'assets/animowany_zolnierz.gif'
 ];
