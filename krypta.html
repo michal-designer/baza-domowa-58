@@ -452,46 +452,46 @@
     function closeLeaveModal() { document.getElementById('leaveModal').classList.remove('is-open'); }
     function confirmLeaveVault() { performVaultExit('manual_leave'); }
 
-/* Kafelki główne w hallu: krótki zwięzły opis na górze (żółty), w miejsce "Hall główny" wchodzi "GOTOWANIE" */
-function renderHallTiles() {
-  const grid = document.getElementById('hallTilesGrid');
-  const cols = window.VaultCore.getGridCols();
-  grid.style.setProperty('--cols', String(cols));
-  const A = window.VaultCore.assets;
+    /* Kafelki główne w hallu: krótki zwięzły opis na górze (żółty), w miejsce "Hall główny" wchodzi "GOTOWANIE" */
+    function renderHallTiles() {
+      const grid = document.getElementById('hallTilesGrid');
+      const cols = window.VaultCore.getGridCols();
+      grid.style.setProperty('--cols', String(cols));
+      const A = window.VaultCore.assets;
 
-  const mainTiles = [
-    window.VaultCore.renderTileItem({
-      kind: 'primary',
-      label: 'PLANER',
-      img: A.planerTile,
-      onclick: "window.location.href='planer.html'"
-    }),
-    window.VaultCore.renderTileItem({
-      kind: 'primary',
-      label: 'GOTOWANIE',
-      img: A.gotowanieTile,
-      fallbacks: A.gotowanieFallbacks,
-      onclick: "window.location.href='rooms/gotowanie.html'"
-    }),
-    window.VaultCore.renderTileItem({
-      kind: 'primary',
-      label: 'ZAKUPY',
-      img: A.zakupyTile,
-      onclick: "window.location.href='rooms/zakupy.html'"
-    }),
-    window.VaultCore.renderTileItem({
-      kind: 'primary',
-      label: 'UWAGI',
-      img: A.uwagiTile,
-      onclick: "window.location.href='rooms/uwagi.html'"
-    }),
-    window.VaultCore.renderTileItem({
-      kind: 'primary',
-      label: 'THERMOMIX',
-      img: A.thermomixTile,
-      onclick: "window.location.href='rooms/thermomix.html'"
-    })
-  ];
+      const mainTiles = [
+        window.VaultCore.renderTileItem({
+          kind: 'primary',
+          label: 'PLANER',
+          img: A.planerTile,
+          onclick: "window.location.href='planer.html'"
+        }),
+        window.VaultCore.renderTileItem({
+          kind: 'primary',
+          label: 'GOTOWANIE',
+          img: A.gotowanieTile,
+          fallbacks: A.gotowanieFallbacks,
+          onclick: "window.location.href='rooms/gotowanie.html'"
+        }),
+        window.VaultCore.renderTileItem({
+          kind: 'primary',
+          label: 'ZAKUPY',
+          img: A.zakupyTile,
+          onclick: "window.location.href='rooms/zakupy.html'"
+        }),
+        window.VaultCore.renderTileItem({
+          kind: 'primary',
+          label: 'UWAGI',
+          img: A.uwagiTile,
+          onclick: "window.location.href='rooms/uwagi.html'"
+        }),
+        window.VaultCore.renderTileItem({
+          kind: 'primary',
+          label: 'THERMOMIX',
+          img: A.thermomixTile,
+          onclick: "window.location.href='rooms/thermomix.html'"
+        })
+      ];
 
       const exitTile = window.VaultCore.renderTileItem({
         kind: 'primary',
@@ -499,7 +499,7 @@ function renderHallTiles() {
         label: 'WYJŚCIE Z KRYPTY',
         img: A.leaveTile,
         fallbacks: A.leaveFallbacks,
-        onclick: 'openLeaveModal()'
+        onclick: "openLeaveModal()"
       });
 
       const allItems = mainTiles.concat([exitTile]);

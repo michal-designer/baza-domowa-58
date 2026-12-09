@@ -548,7 +548,7 @@
           img: t.img,
           fallbacks: t.fallbacks,
           selected: t.id === pickedTaskId,
-          onclick: 'pickTaskTile('' + t.id + '', event)'
+          onclick: "pickTaskTile(' + t.id + ', event)"
         });
       });
 
@@ -720,7 +720,7 @@
           img: 'assets/pracoplan_2.jpg',
           fallbacks: ['assets/pracoplaner.jpg', 'assets/pracoplan.jpg'],
           selected: !isZarlo,
-          onclick: 'switchPlanMode('pracoplaner')'
+          onclick: "switchPlanMode('pracoplaner')"
         }),
         window.VaultCore.renderTileItem({
           kind: 'primary',
@@ -728,7 +728,7 @@
           img: 'assets/zarloplaner_2.jpg',
           fallbacks: ['assets/zarloplan.jpg'],
           selected: isZarlo,
-          onclick: 'switchPlanMode('zarloplan')'
+          onclick: "switchPlanMode('zarloplan')"
         })
       ];
 
@@ -738,7 +738,7 @@
         label: 'HALL GŁÓWNY',
         img: A.hallPlace,
         fallbacks: A.hallPlaceFallbacks,
-        onclick: 'window.location.href='krypta.html''
+        onclick: "window.location.href='krypta.html'"
       });
 
       const all = mainTiles.concat([exitTile]);

@@ -244,14 +244,14 @@ function fsRenderAvatarPicker(containerId, selectedSrc, onPickFnName, options) {
     ? FS_AVATAR_PRESETS.concat(FS_GIF_AVATARS)
     : FS_AVATAR_PRESETS.slice();
 
-grid.innerHTML = items.map(function (src) {
-  const sel = src === selectedSrc ? 'is-selected' : '';
-  return (
-    '<button type="button" class="avatar-choice ' + sel + '" onclick="' + onPickFnName + '(\'' + src + '\')">' +
-      '<img src="' + src + '" alt="" onerror="this.style.display=\'none\'" />' +
-    '</button>'
-  );
-}).join('');
+  grid.innerHTML = items.map(function (src) {
+    const sel = src === selectedSrc ? 'is-selected' : '';
+    return (
+      '<button type="button" class="avatar-choice ' + sel + '" onclick="' + onPickFnName + '('' + src + '')">' +
+        '<img src="' + src + '" alt="" onerror="this.style.display=\'none\'" />' +
+      '</button>'
+    );
+  }).join('');
 }
 
 function fsReadImageFileAsAvatar(file, maxSize, onDone) {
