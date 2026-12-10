@@ -482,7 +482,7 @@
 
       closeCleanupPanel();
       renderSavedDeviceAccounts();
-      renderBellCalls(getVaultKey());
+      const curVaultInput = document.getElementById('vaultInput'); renderBellCalls(normalizeVault(curVaultInput ? curVaultInput.value : DEFAULT_VAULT));
       const note = document.getElementById('entryNote');
       if (note) note.textContent = 'Zaktualizowano wybrane krypty i postacie.';
     }
@@ -848,7 +848,7 @@
       } else {
         avatarImg.src = window.VaultCore.assets.whoAvatar;
       }
-      avatarCap.textContent = loginVal || 'ktoś';
+      if (avatarCap) avatarCap.textContent = loginVal || 'ktoś';
 
       syncWastelandPanorama();
       renderSavedDeviceAccounts();

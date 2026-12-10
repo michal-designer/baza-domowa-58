@@ -368,7 +368,7 @@
         isCreator: currentIsCreator
       });
 
-      null.textContent = currentUserName;
+      const capEl = null; if (capEl) capEl.textContent = currentUserName;
       document.getElementById('hallUserAvatar').src = currentUserAvatar;
 
       const admittedMap = readJson(K.admitted, {});
@@ -600,7 +600,7 @@
         exitReason: null
       });
 
-      null.textContent = currentUserName;
+      const capEl = null; if (capEl) capEl.textContent = currentUserName;
       document.getElementById('hallUserAvatar').src = currentUserAvatar;
       renderPlaceOccupants(updatedList);
       closeProfileModal();
