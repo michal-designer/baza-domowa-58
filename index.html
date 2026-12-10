@@ -113,6 +113,7 @@
             <option value="night">Zmierzch / Noc</option>
           </select>
           <button type="button" class="ui-btn" style="padding:4px 8px;font-size:11px;" onclick="toggleUpperCaptions()">Ukryj/pokaż podpisy</button>
+          <label style="display:inline-flex;align-items:center;gap:4px;cursor:pointer;font-size:11px;"><input id="noFrameToggle" type="checkbox" onchange="document.body.classList.toggle('no-outer-frame', this.checked)" /><span>Bez ramki zewnętrznej</span></label>
           <button type="button" class="ui-btn ui-btn--danger" style="padding:4px 8px;font-size:11px;" onclick="resetAllVaultsAndCharacters()">Wyczyść krypty i postacie</button>
         </div>
       </div>
@@ -357,13 +358,10 @@
       box.innerHTML = list.map(function (acc, idx) {
         const av = acc.avatarSrc || window.VaultCore.assets.whoAvatar;
         return (
-          '<span style="display:inline-flex;align-items:center;gap:3px;">' +
-            '<button type="button" class="saved-account-chip" onclick="applySavedAccount(' + idx + ')">' +
-              '<img src="' + av + '" alt="" onerror="this.style.display=\'none\'" />' +
-              '<span>' + acc.login + ' (' + (acc.vault || DEFAULT_VAULT) + ')</span>' +
-            '</button>' +
-            '<button type="button" class="ui-btn ui-btn--danger" style="padding:2px 6px;font-size:10px;line-height:1.1;" title="Usuń tę postać" onclick="removeSavedAccountAt(' + idx + ')">×</button>' +
-          '</span>'
+          '<button type="button" class="saved-account-chip" onclick="applySavedAccount(' + idx + ')">' +
+            '<img src="' + av + '" alt="" onerror="this.style.display=\'none\'" />' +
+            '<span>' + acc.login + ' (' + (acc.vault || DEFAULT_VAULT) + ')</span>' +
+          '</button>'
         );
       }).join('');
     }
@@ -395,7 +393,7 @@
     }
 
     function toggleUpperCaptions() {
-      document.body.classList.toggle('hide-upper-captions');
+      document.body.classList.toggle('show-upper-captions');
     }
 
     function resetAllVaultsAndCharacters() {
@@ -450,6 +448,15 @@
         selectedVaults.forEach(function (vk) {
           window.VaultCore.resetVaultAndWastelandData(vk);
         });
+        if (selectedVaults.length) {
+          const accsAfterVaults = readJson(K.deviceAccounts, []);
+          if (Array.isArray(accsAfterVaults)) {
+            const filteredAccs = accsAfterVaults.filter(function (a) {
+              return selectedVaults.indexOf(String((a && a.vault) || DEFAULT_VAULT)) === -1;
+            });
+            writeJson(K.deviceAccounts, filteredAccs);
+          }
+        }
 
         const selectedCharIdxs = Array.from(document.querySelectorAll('.cleanup-char-chk:checked')).map(function (el) { return parseInt(el.value, 10); });
         if (selectedCharIdxs.length) {
@@ -704,11 +711,10 @@
         const existingMembers = Array.isArray(admittedMap[vKey]) ? admittedMap[vKey] : [];
         const vaultAlreadyExists = Boolean(existingCreator) || existingMembers.length > 0;
         if (vaultAlreadyExists) {
-          const sameCreator = existingCreator && String(existingCreator).toLowerCase() === loginName.toLowerCase();
-          if (!sameCreator) {
-            note.textContent = 'Krypta ' + vKey + ' już istnieje (administrator: ' + (existingCreator || 'nieznany') + '). Nie można nadpisać istniejącej Krypty — użyj trybu wejścia lub domofonu albo wybierz inny numer Krypty.';
-            return;
-          }
+          note.textContent = 'Krypta ' + vKey + ' już istnieje (administrator: ' + (existingCreator || 'nieznany') + '). Krypty nie mogą się dublować — użyj wejścia do Krypty, domofonu albo wybierz inny numer Krypty.';
+          return;
+        }
+        if (false) {
           const credsMap = readJson(K.credentials, {});
           const vCreds = credsMap[vKey] || {};
           if (vCreds[loginName] && vCreds[loginName] !== passVal) {

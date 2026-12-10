@@ -212,8 +212,8 @@
 
         <div class="hour-step-row">
           <div class="hour-step-pair">
-            <button type="button" class="hour-step-half" title="Dodaj godzinę na górze" onclick="expandStart()">+</button>
-            <button type="button" class="hour-step-half" title="Usuń godzinę z góry" onclick="shrinkStart()">-</button>
+            <button type="button" class="hour-step-half" title="Dodaj godzinę na górze" onclick="expandStart()">▲</button>
+            <button type="button" class="hour-step-half" title="Usuń godzinę z góry" onclick="shrinkStart()">▼</button>
           </div>
           <span style="font-size:11px;color:var(--muted);">Wybierz kafelek podrzędny, kliknij godzinę i ustaw przedział.</span>
         </div>
@@ -225,12 +225,13 @@
           </div>
           <div id="gridColsHead" class="grid-cols-head"></div>
           <div id="excelGrid" class="excel-grid"></div>
+          <div id="bottomAvatarsRow" class="grid-cols-head" style="border-top:1px solid rgba(40,240,120,0.28);"></div>
         </div>
 
         <div class="hour-step-row">
           <div class="hour-step-pair">
-            <button type="button" class="hour-step-half" title="Dodaj godzinę na dole" onclick="expandEnd()">+</button>
-            <button type="button" class="hour-step-half" title="Usuń godzinę z dołu" onclick="shrinkEnd()">-</button>
+            <button type="button" class="hour-step-half" title="Dodaj godzinę na dole" onclick="expandEnd()">▲</button>
+            <button type="button" class="hour-step-half" title="Usuń godzinę z dołu" onclick="shrinkEnd()">▼</button>
           </div>
           <span id="rangeInfo" style="font-size:11px;color:var(--muted);">08:00–22:00</span>
         </div>
@@ -359,8 +360,8 @@
     ];
 
     let activeVaultKey = DEFAULT_VAULT;
-    let startHour = 8;
-    let endHour = 22;
+    let startHour = 6;
+    let endHour = 18;
     let dayIdx = 0;
     let isCreatorAdmin = true;
     let focusedPersonId = null;
@@ -788,6 +789,22 @@
       renderGrid();
     }
 
+
+    function renderBottomAvatarsRow(people) {
+      const row = document.getElementById('bottomAvatarsRow');
+      if (!row) return;
+      row.innerHTML =
+        '<div class="head-hour-spacer"></div>' +
+        people.map(function (p, i) {
+          const pal = PERSON_PALETTE[i % PERSON_PALETTE.length];
+          return (
+            '<div class="head-person-col" style="--col-color:' + pal.border + ';--col-bg:' + pal.bg + ';" onclick="this.classList.toggle(\'is-zoomed\')">' +
+              '<img src="' + p.avatar + '" alt="' + p.name + '" onerror="window.VaultCore.smartImgError(this)" />' +
+            '</div>'
+          );
+        }).join('');
+    }
+
     function renderGrid() {
       const colCount = Math.max(1, visibleColumns.length);
       document.getElementById('gridColsHead').style.setProperty('--col-count', String(colCount));
@@ -811,6 +828,7 @@
           );
         }).join('');
 
+      renderBottomAvatarsRow(people);
       const dayList = entriesByDay[d.key] || [];
       const hours = [];
       for (let h = startHour; h <= endHour; h++) hours.push(h);

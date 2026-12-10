@@ -465,6 +465,62 @@ function fsGetKnownVaults() {
   return Array.from(set).sort();
 }
 
+
+function fsGetLogoSrc(prefix) {
+  const p = prefix || '';
+  if (typeof window !== 'undefined' && window.innerWidth && window.innerWidth <= 640) {
+    return p + 'assets/logo_vault_tec_4.svg';
+  }
+  return p + 'assets/logo_vault_tec_3.svg';
+}
+
+function fsSyncResponsiveLogos(prefix) {
+  const p = prefix || '';
+  const src = fsGetLogoSrc(p);
+  document.querySelectorAll('img.gear-graphic').forEach(function (img) {
+    if (img.getAttribute('src') !== src) {
+      img.setAttribute('src', src);
+    }
+  });
+}
+
+function fsIsChristmasTheme() {
+  return fsGetActiveTheme() === 'christmas';
+}
+
+function fsGetWastelandHeaderBgSrc(prefix) {
+  const p = prefix || '';
+  if (fsIsChristmasTheme()) return p + 'assets/wasteland_pano_christmas.jpeg';
+  return fsGetWastelandBannerSrc(p);
+}
+
+function fsGetVaultHeaderBgSrc(prefix) {
+  const p = prefix || '';
+  if (fsIsChristmasTheme()) return p + 'assets/krypta_pano_christmas.jpeg';
+  return fsIsEuropeDaylight() ? (p + 'assets/krypta_pano_day.jpg') : (p + 'assets/krypta_pano_night2.jpeg');
+}
+
+function fsGetPlanerRoomBgSrc(prefix, mode) {
+  const p = prefix || '';
+  const isZarlo = mode === 'zarloplan';
+  if (fsIsChristmasTheme()) {
+    return isZarlo ? (p + 'assets/planer_room_christmas.jpeg') : (p + 'assets/krypta_pano_christmas.jpeg');
+  }
+  if (isZarlo) {
+    return fsIsEuropeDaylight() ? (p + 'assets/planer_room_day2.jpeg') : (p + 'assets/planer_room_night.jpeg');
+  }
+  return fsIsEuropeDaylight() ? (p + 'assets/planer_room_day.jpeg') : (p + 'assets/planer_room_night.jpeg');
+}
+
+if (typeof document !== 'undefined') {
+  document.addEventListener('DOMContentLoaded', function () {
+    fsSyncResponsiveLogos('');
+  });
+  window.addEventListener('resize', function () {
+    fsSyncResponsiveLogos('');
+  });
+}
+
 fsApplyTheme(fsGetActiveTheme());
 
 window.VaultCore = {
@@ -497,5 +553,8 @@ window.VaultCore = {
   getVaultHeaderBgSrc: fsGetVaultHeaderBgSrc,
   getPlanerRoomBgSrc: fsGetPlanerRoomBgSrc,
   resetVaultAndWastelandData: fsResetVaultAndWastelandData,
-  getKnownVaults: fsGetKnownVaults
+  getKnownVaults: fsGetKnownVaults,
+  getLogoSrc: fsGetLogoSrc,
+  syncResponsiveLogos: fsSyncResponsiveLogos,
+  getWastelandHeaderBgSrc: fsGetWastelandHeaderBgSrc
 };
