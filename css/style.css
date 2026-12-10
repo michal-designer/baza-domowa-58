@@ -361,7 +361,7 @@ body {
 .tiles-grid {
   display: grid;
   grid-template-columns: repeat(var(--cols, 4), minmax(0, 1fr));
-  gap: 12px;
+  gap: var(--header-gap);
 }
 
 .fs-tile,
@@ -804,11 +804,11 @@ body.no-outer-frame .shell-card {
   text-align: center;
 }
 
-/* Uporządkowane proporcje panelu górnego: odstęp boczny wyznacza marginesy oraz relację A -> 4/5 A */
+/* Uporządkowane proporcje panelu górnego i osi: wymiar A wyznacza odstępy i wysokość B, a dolna część ma 4/5 B */
 :root {
   --header-gap: 14px;
-  --header-a: calc(var(--header-gap) + var(--side-box) * 1.36 + var(--header-gap));
-  --header-b: calc(var(--header-a) * 0.8);
+  --header-b: calc(var(--header-gap) + var(--side-box) * 1.36 + var(--header-gap));
+  --header-lower: calc(var(--header-b) * 0.8);
 }
 
 .hero-header {
@@ -828,7 +828,7 @@ body.no-outer-frame .shell-card {
 }
 
 .hero-title-band {
-  min-height: var(--header-b);
+  min-height: var(--header-lower);
   padding: var(--header-gap) var(--header-gap);
   display: flex;
   align-items: center;

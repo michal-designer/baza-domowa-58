@@ -540,8 +540,6 @@
     }
 
 
-    let freeVaultsExpanded = true;
-
     function pickSuggestedVault(vk) {
       const inp = document.getElementById('vaultInput');
       if (inp) {
@@ -549,12 +547,7 @@
         inp.dispatchEvent(new Event('input', { bubbles: true }));
       }
       const note = document.getElementById('entryNote');
-      if (note) note.textContent = 'Wybrano wolny numer Krypty: ' + vk + '.';
-    }
-
-    function toggleFreeVaultsList() {
-      freeVaultsExpanded = !freeVaultsExpanded;
-      renderFreeVaultsSuggestions();
+      if (note) note.textContent = 'Wybrano kolejny wolny numer Krypty: ' + vk + '.';
     }
 
     function renderFreeVaultsSuggestions() {
@@ -574,20 +567,10 @@
         inp.value = nextFree;
       }
 
-      if (!freeVaultsExpanded) {
-        listEl.innerHTML = '<span style="font-size:11px;color:var(--muted);">Pierwszy wolny numer: <strong>' + nextFree + '</strong></span>';
-        return;
-      }
-
-      const suggestions = window.VaultCore.getAvailableVaultSuggestions ? window.VaultCore.getAvailableVaultSuggestions(6) : [nextFree];
-      listEl.innerHTML = suggestions.map(function (vk, idx) {
-        const isFirst = idx === 0;
-        return (
-          '<button type="button" class="ui-btn ' + (isFirst ? 'ui-btn--accent' : '') + '" style="padding:4px 9px;font-size:11px;" onclick="pickSuggestedVault(\'' + vk + '\')">' +
-            'Krypta ' + vk + (isFirst ? ' (pierwsza wolna)' : '') +
-          '</button>'
-        );
-      }).join('');
+      listEl.innerHTML =
+        '<button type="button" class="ui-btn ui-btn--accent" style="padding:4px 9px;font-size:11px;" onclick="pickSuggestedVault(\'' + nextFree + '\')">' +
+          'Następny wolny numer: ' + nextFree +
+        '</button>';
     }
 
     function chooseEntryAction(actionKey) {
