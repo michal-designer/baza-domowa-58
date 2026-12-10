@@ -494,23 +494,9 @@ function fsGetWastelandHeaderBgSrc(prefix) {
   return fsGetWastelandBannerSrc(p);
 }
 
-function fsGetVaultHeaderBgSrc(prefix) {
-  const p = prefix || '';
-  if (fsIsChristmasTheme()) return p + 'assets/krypta_pano_christmas.jpeg';
-  return fsIsEuropeDaylight() ? (p + 'assets/krypta_pano_day.jpg') : (p + 'assets/krypta_pano_night2.jpeg');
-}
 
-function fsGetPlanerRoomBgSrc(prefix, mode) {
-  const p = prefix || '';
-  const isZarlo = mode === 'zarloplan';
-  if (fsIsChristmasTheme()) {
-    return isZarlo ? (p + 'assets/planer_room_christmas.jpeg') : (p + 'assets/krypta_pano_christmas.jpeg');
-  }
-  if (isZarlo) {
-    return fsIsEuropeDaylight() ? (p + 'assets/planer_room_day2.jpeg') : (p + 'assets/planer_room_night.jpeg');
-  }
-  return fsIsEuropeDaylight() ? (p + 'assets/planer_room_day.jpeg') : (p + 'assets/planer_room_night.jpeg');
-}
+
+
 
 if (typeof document !== 'undefined') {
   document.addEventListener('DOMContentLoaded', function () {

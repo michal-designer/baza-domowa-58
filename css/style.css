@@ -804,8 +804,7 @@ body.no-outer-frame .shell-card {
   text-align: center;
 }
 
-
-/* Zweryfikowane proporcje panelu górnego: odstęp boczny wyznacza marginesy góra/dół oraz relację A -> 4/5 A */
+/* Uporządkowane proporcje panelu górnego: odstęp boczny wyznacza marginesy oraz relację A -> 4/5 A */
 :root {
   --header-gap: 14px;
   --header-a: calc(var(--header-gap) + var(--side-box) * 1.36 + var(--header-gap));
@@ -830,7 +829,7 @@ body.no-outer-frame .shell-card {
 
 .hero-title-band {
   min-height: var(--header-b);
-  padding: var(--header-gap) var(--header-gap) var(--header-gap);
+  padding: var(--header-gap) var(--header-gap);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -843,4 +842,20 @@ body.no-outer-frame .shell-card {
 
 .side-caption {
   display: none !important;
+}
+
+.status-bar,
+.bottom-axis-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.status-bar > *:nth-child(3):last-child,
+.bottom-axis-row > *:nth-child(3):last-child {
+  margin-left: auto;
+  margin-right: auto;
+  text-align: center;
 }
