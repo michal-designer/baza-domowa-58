@@ -786,3 +786,20 @@ body:not(.show-upper-captions) .side-caption { display: none; }
 .hero-title-band { padding-top: 2px !important; padding-bottom: 2px !important; min-height: 0 !important; }
 
 .status-bar { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
+
+
+.status-bar,
+.bottom-axis-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.status-bar > *:nth-child(3):last-child,
+.bottom-axis-row > *:nth-child(3):last-child {
+  margin-left: auto;
+  margin-right: auto;
+  text-align: center;
+}

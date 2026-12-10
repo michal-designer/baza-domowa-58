@@ -11,7 +11,7 @@ const FS_KEYS = {
   daylightOverride: 'fs_daylight_override_v1'
 };
 
-const FS_DEFAULT_VAULT = '058';
+const FS_DEFAULT_VAULT = '001';
 
 const FS_THEMES = {
   default: { id: 'default', label: 'Krypta (bazowy)', bodyClass: '' },
@@ -538,6 +538,52 @@ if (typeof document !== 'undefined') {
   });
 }
 
+
+function fsFormatVaultNumber(num) {
+  const n = Math.max(1, parseInt(num, 10) || 1);
+  return n < 100 ? String(n).padStart(3, '0') : String(n);
+}
+
+function fsIsVaultOccupied(vaultKey) {
+  const vk = String(vaultKey || '').trim();
+  if (!vk) return false;
+  const creators = fsReadJson(FS_KEYS.creators, {});
+  if (creators && typeof creators === 'object' && creators[vk]) return true;
+  const admitted = fsReadJson(FS_KEYS.admitted, {});
+  if (admitted && typeof admitted === 'object' && Array.isArray(admitted[vk]) && admitted[vk].length > 0) return true;
+  const presence = fsReadJson(FS_KEYS.presence, {});
+  if (presence && typeof presence === 'object' && Array.isArray(presence[vk]) && presence[vk].length > 0) return true;
+  const creds = fsReadJson(FS_KEYS.credentials, {});
+  if (creds && typeof creds === 'object' && creds[vk] && Object.keys(creds[vk]).length > 0) return true;
+  return false;
+}
+
+function fsGetNextAvailableVaultNumber(startFrom) {
+  let candidate = Math.max(1, parseInt(startFrom, 10) || 1);
+  for (let i = 0; i < 999; i++) {
+    const formatted = fsFormatVaultNumber(candidate);
+    if (!fsIsVaultOccupied(formatted)) {
+      return formatted;
+    }
+    candidate++;
+  }
+  return fsFormatVaultNumber(candidate);
+}
+
+function fsGetAvailableVaultSuggestions(count) {
+  const maxItems = Math.max(1, parseInt(count, 10) || 5);
+  const out = [];
+  let candidate = 1;
+  while (out.length < maxItems && candidate <= 999) {
+    const formatted = fsFormatVaultNumber(candidate);
+    if (!fsIsVaultOccupied(formatted)) {
+      out.push(formatted);
+    }
+    candidate++;
+  }
+  return out;
+}
+
 fsApplyTheme(fsGetActiveTheme());
 
 window.VaultCore = {
@@ -571,6 +617,10 @@ window.VaultCore = {
   getPlanerRoomBgSrc: fsGetPlanerRoomBgSrc,
   resetVaultAndWastelandData: fsResetVaultAndWastelandData,
   getKnownVaults: fsGetKnownVaults,
+  formatVaultNumber: fsFormatVaultNumber,
+  isVaultOccupied: fsIsVaultOccupied,
+  getNextAvailableVaultNumber: fsGetNextAvailableVaultNumber,
+  getAvailableVaultSuggestions: fsGetAvailableVaultSuggestions,
   getLogoSrc: fsGetLogoSrc,
   syncResponsiveLogos: fsSyncResponsiveLogos,
   getWastelandHeaderBgSrc: fsGetWastelandHeaderBgSrc,
