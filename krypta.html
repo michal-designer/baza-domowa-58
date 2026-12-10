@@ -319,7 +319,7 @@
       sess.inVault = false;
       sess.exitReason = reason || 'manual';
       writeJson(K.session, sess);
-      window.VaultCore.playSound('exit_vault'); setTimeout(function(){ window.location.href = 'index.html'; }, 240);
+      window.location.href = 'index.html';
     }
 
     function renderPlaceOccupants(admittedList) {
@@ -344,7 +344,6 @@
       activeVaultKey = (sess && sess.vault) || DEFAULT_VAULT;
       document.getElementById('hallVaultNumber').textContent = activeVaultKey;
       window.VaultCore.applyHeaderBg(document.getElementById('hallHeroHeader'), window.VaultCore.getVaultHeaderBgSrc(''));
-      if (window.VaultCore.getActiveTheme() !== 'christmas') { window.VaultCore.startAmbient('vault'); }
 
       currentUserName = (sess && sess.login) || 'michal';
       currentUserAvatar = (sess && sess.avatarSrc) || window.VaultCore.assets.defaultAvatar;
@@ -453,7 +452,7 @@
     }
 
     function removeResidentCharacter(targetLogin) {
-      if (!currentIsCreator || !targetLogin) return; // Tymczasowo odblokowane dla twórcy w trybie testowym; docelowo zablokować usuwanie twórcy
+      if (!currentIsCreator || !targetLogin) return; // Tymczasowo odblokowane dla twórcy podczas testów; docelowo zablokować usuwanie twórcy
 
       const admittedMap = readJson(K.admitted, {});
       const list = Array.isArray(admittedMap[activeVaultKey]) ? admittedMap[activeVaultKey].slice() : [];
@@ -481,6 +480,18 @@
       }
 
       renderPlaceOccupants(filteredAdmitted);
+      try {
+        const accs = readJson(K.deviceAccounts, []);
+        if (Array.isArray(accs)) {
+          const nextAccs = accs.map(function (a) {
+            if (a && String(a.login || '').toLowerCase() === String(targetLogin).toLowerCase() && String(a.vault || DEFAULT_VAULT) === String(activeVaultKey)) {
+              return Object.assign({}, a, { isCreator: false });
+            }
+            return a;
+          });
+          writeJson(K.deviceAccounts, nextAccs);
+        }
+      } catch (e) {}
       openVaultSettingsModal();
     }
 

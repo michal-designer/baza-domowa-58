@@ -324,9 +324,8 @@ function fsFillWithDeadStreets(itemsHtml, totalExistingCount, cols) {
   for (let i = 0; i < deadCount; i++) {
     const src = FS_DEAD_STREETS[i % FS_DEAD_STREETS.length];
     out.push(
-      '<div class="fs-dead-tile" onclick="window.VaultCore.playSound(\'unfinished\')">' +
-        '<div class="fs-tile-label--top">ŚLEPA ULICZKA</div>' +
-        '<div class="fs-tile-media"><img class="fs-tile-img" src="' + src + '" alt="Ślepa uliczka" onerror="this.style.display=\'none\'" /></div>' +
+      '<div class="fs-dead-tile" aria-hidden="true">' +
+        '<div class="fs-tile-media"><img class="fs-tile-img" src="' + src + '" alt="" onerror="this.style.display=\'none\'" /></div>' +
       '</div>'
     );
   }
@@ -381,216 +380,6 @@ function fsGetPlanerRoomBgSrc(prefix) {
 }
 
 
-const FS_NO_FRAME_KEY = 'fs_no_outer_frame_v1';
-let fsAudioCtx = null;
-let fsAmbientNode = null;
-let fsRadioTimer = null;
-let fsRadioPlaying = false;
-
-function fsEnsureAudio() {
-  try {
-    const Ctx = window.AudioContext || window.webkitAudioContext;
-    if (!Ctx) return null;
-    if (!fsAudioCtx) fsAudioCtx = new Ctx();
-    if (fsAudioCtx.state === 'suspended') fsAudioCtx.resume();
-    return fsAudioCtx;
-  } catch (e) {
-    return null;
-  }
-}
-
-function fsPlayTone(freq, duration, type, gainVal, delaySec) {
-  const ctx = fsEnsureAudio();
-  if (!ctx) return;
-  const start = ctx.currentTime + (delaySec || 0);
-  const osc = ctx.createOscillator();
-  const gain = ctx.createGain();
-  osc.type = type || 'triangle';
-  osc.frequency.setValueAtTime(freq, start);
-  gain.gain.setValueAtTime(0.0001, start);
-  gain.gain.exponentialRampToValueAtTime(gainVal || 0.05, start + 0.015);
-  gain.gain.exponentialRampToValueAtTime(0.0001, start + duration);
-  osc.connect(gain);
-  gain.connect(ctx.destination);
-  osc.start(start);
-  osc.stop(start + duration + 0.02);
-}
-
-function fsStopAmbient() {
-  if (fsRadioTimer) {
-    clearInterval(fsRadioTimer);
-    fsRadioTimer = null;
-  }
-  fsRadioPlaying = false;
-  if (fsAmbientNode && fsAmbientNode.stop) {
-    try { fsAmbientNode.stop(); } catch (e) {}
-    fsAmbientNode = null;
-  }
-}
-
-function fsStartAmbient(mode) {
-  fsStopAmbient();
-  const ctx = fsEnsureAudio();
-  if (!ctx) return;
-  try {
-    const bufferSize = ctx.sampleRate * 2;
-    const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
-    const data = buffer.getChannelData(0);
-    for (let i = 0; i < bufferSize; i++) {
-      data[i] = (Math.random() * 2 - 1) * 0.25;
-    }
-    const noise = ctx.createBufferSource();
-    noise.buffer = buffer;
-    noise.loop = true;
-
-    const filter = ctx.createBiquadFilter();
-    const gain = ctx.createGain();
-
-    if (mode === 'wind') {
-      filter.type = 'bandpass';
-      filter.frequency.value = 340;
-      filter.Q.value = 1.4;
-      gain.gain.value = 0.022;
-    } else if (mode === 'vault') {
-      filter.type = 'lowpass';
-      filter.frequency.value = 115;
-      gain.gain.value = 0.018;
-    } else {
-      filter.type = 'bandpass';
-      filter.frequency.value = 950;
-      filter.Q.value = 0.7;
-      gain.gain.value = 0.008;
-    }
-
-    noise.connect(filter);
-    filter.connect(gain);
-    gain.connect(ctx.destination);
-    noise.start();
-    fsAmbientNode = noise;
-  } catch (e) {}
-
-  if (mode === 'christmas_radio') {
-    fsRadioPlaying = true;
-    const notes = [392.0, 440.0, 392.0, 329.63, 392.0, 523.25, 493.88, 392.0];
-    let step = 0;
-    fsRadioTimer = setInterval(function () {
-      if (!fsRadioPlaying) return;
-      const n = notes[step % notes.length];
-      fsPlayTone(n, 0.34, 'sine', 0.02, 0);
-      fsPlayTone(n * 1.004, 0.34, 'triangle', 0.008, 0.02);
-      step++;
-    }, 480);
-  }
-}
-
-function fsPlaySound(effectName) {
-  switch (effectName) {
-    case 'arrow_up':
-      fsPlayTone(520, 0.07, 'square', 0.03, 0);
-      fsPlayTone(680, 0.08, 'triangle', 0.035, 0.04);
-      break;
-    case 'arrow_down':
-      fsPlayTone(540, 0.07, 'square', 0.03, 0);
-      fsPlayTone(380, 0.08, 'triangle', 0.035, 0.04);
-      break;
-    case 'enter_vault':
-      fsPlayTone(110, 0.45, 'sawtooth', 0.05, 0);
-      fsPlayTone(165, 0.35, 'triangle', 0.045, 0.14);
-      fsPlayTone(260, 0.25, 'sine', 0.04, 0.32);
-      break;
-    case 'exit_vault':
-      fsPlayTone(250, 0.25, 'triangle', 0.04, 0);
-      fsPlayTone(145, 0.45, 'sawtooth', 0.045, 0.12);
-      fsPlayTone(88, 0.5, 'sine', 0.04, 0.28);
-      break;
-    case 'bell_ring':
-      fsPlayTone(784, 0.16, 'sine', 0.055, 0);
-      fsPlayTone(784, 0.16, 'sine', 0.055, 0.22);
-      break;
-    case 'knock_door':
-      fsPlayTone(120, 0.12, 'triangle', 0.08, 0);
-      fsPlayTone(105, 0.14, 'triangle', 0.08, 0.16);
-      fsPlayTone(95, 0.16, 'triangle', 0.08, 0.32);
-      break;
-    case 'build':
-      fsPlayTone(290, 0.08, 'square', 0.035, 0);
-      fsPlayTone(360, 0.08, 'square', 0.035, 0.11);
-      fsPlayTone(480, 0.12, 'triangle', 0.045, 0.22);
-      break;
-    case 'unfinished':
-      fsPlayTone(190, 0.16, 'sawtooth', 0.04, 0);
-      fsPlayTone(140, 0.22, 'triangle', 0.04, 0.13);
-      break;
-    case 'press':
-    default:
-      fsPlayTone(440, 0.06, 'triangle', 0.025, 0);
-      break;
-  }
-}
-
-function fsGetLogoSrc(prefix) {
-  const p = prefix || '';
-  if (typeof window !== 'undefined' && window.innerWidth && window.innerWidth <= 640) {
-    return p + 'assets/logo_vault_tec_4.svg';
-  }
-  return p + 'assets/logo_vault_tec_3.svg';
-}
-
-function fsSyncResponsiveLogos(prefix) {
-  const p = prefix || '';
-  const src = fsGetLogoSrc(p);
-  document.querySelectorAll('img.gear-graphic').forEach(function (img) {
-    if (img.getAttribute('src') !== src) {
-      img.setAttribute('src', src);
-    }
-  });
-}
-
-function fsIsChristmasTheme() {
-  return fsGetActiveTheme() === 'christmas';
-}
-
-function fsGetWastelandHeaderBgSrc(prefix) {
-  const p = prefix || '';
-  if (fsIsChristmasTheme()) return p + 'assets/wasteland_pano_christmas.jpeg';
-  return fsGetWastelandBannerSrc(p);
-}
-
-function fsGetVaultHeaderBgSrc(prefix) {
-  const p = prefix || '';
-  if (fsIsChristmasTheme()) return p + 'assets/krypta_pano_christmas.jpeg';
-  return fsIsEuropeDaylight() ? (p + 'assets/krypta_pano_day.jpg') : (p + 'assets/krypta_pano_night2.jpeg');
-}
-
-function fsGetPlanerRoomBgSrc(prefix, mode) {
-  const p = prefix || '';
-  const isZarlo = mode === 'zarloplan';
-  if (fsIsChristmasTheme()) {
-    return isZarlo ? (p + 'assets/planer_room_christmas.jpeg') : (p + 'assets/krypta_pano_christmas.jpeg');
-  }
-  if (isZarlo) {
-    return fsIsEuropeDaylight() ? (p + 'assets/planer_room_day2.jpeg') : (p + 'assets/planer_room_night.jpeg');
-  }
-  return fsIsEuropeDaylight() ? (p + 'assets/planer_room_day.jpeg') : (p + 'assets/planer_room_night.jpeg');
-}
-
-function fsSetNoOuterFrame(enabled) {
-  try {
-    localStorage.setItem(FS_NO_FRAME_KEY, enabled ? '1' : '0');
-  } catch (e) {}
-  if (document && document.body) {
-    document.body.classList.toggle('no-outer-frame', Boolean(enabled));
-  }
-}
-
-function fsGetNoOuterFrame() {
-  try {
-    return localStorage.getItem(FS_NO_FRAME_KEY) === '1';
-  } catch (e) {
-    return false;
-  }
-}
-
 function fsResetVaultAndWastelandData(vaultKey) {
   try {
     const cleanVault = vaultKey ? String(vaultKey).trim() : '';
@@ -606,14 +395,14 @@ function fsResetVaultAndWastelandData(vaultKey) {
       ].forEach(function (k) {
         localStorage.removeItem(k);
       });
-      const keysToRemove = [];
+      const toRemove = [];
       for (let i = 0; i < localStorage.length; i++) {
         const k = localStorage.key(i);
         if (k && k.indexOf(FS_KEYS.plannerPrefix) === 0) {
-          keysToRemove.push(k);
+          toRemove.push(k);
         }
       }
-      keysToRemove.forEach(function (k) {
+      toRemove.forEach(function (k) {
         localStorage.removeItem(k);
       });
       return true;
@@ -647,32 +436,6 @@ function fsResetVaultAndWastelandData(vaultKey) {
   }
 }
 
-if (typeof document !== 'undefined') {
-  document.addEventListener('DOMContentLoaded', function () {
-    fsSetNoOuterFrame(fsGetNoOuterFrame());
-    fsSyncResponsiveLogos('');
-    if (fsIsChristmasTheme()) {
-      fsStartAmbient('christmas_radio');
-    }
-  });
-  window.addEventListener('resize', function () {
-    fsSyncResponsiveLogos('');
-  });
-  document.addEventListener('click', function (ev) {
-    const btn = ev.target && ev.target.closest ? ev.target.closest('button, .fs-tile, .fs-dead-tile') : null;
-    if (!btn) return;
-    btn.classList.remove('is-vault-pressing');
-    void btn.offsetWidth;
-    btn.classList.add('is-vault-pressing');
-    setTimeout(function () {
-      btn.classList.remove('is-vault-pressing');
-    }, 1360);
-    if (!btn.hasAttribute('data-no-press-sound')) {
-      fsPlaySound('press');
-    }
-  });
-}
-
 fsApplyTheme(fsGetActiveTheme());
 
 window.VaultCore = {
@@ -704,13 +467,5 @@ window.VaultCore = {
   applyHeaderBg: fsApplyHeaderBg,
   getVaultHeaderBgSrc: fsGetVaultHeaderBgSrc,
   getPlanerRoomBgSrc: fsGetPlanerRoomBgSrc,
-  getWastelandHeaderBgSrc: fsGetWastelandHeaderBgSrc,
-  getLogoSrc: fsGetLogoSrc,
-  syncResponsiveLogos: fsSyncResponsiveLogos,
-  setNoOuterFrame: fsSetNoOuterFrame,
-  getNoOuterFrame: fsGetNoOuterFrame,
-  resetVaultAndWastelandData: fsResetVaultAndWastelandData,
-  playSound: fsPlaySound,
-  startAmbient: fsStartAmbient,
-  stopAmbient: fsStopAmbient
+  resetVaultAndWastelandData: fsResetVaultAndWastelandData
 };

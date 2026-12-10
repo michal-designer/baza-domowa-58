@@ -328,7 +328,23 @@ body {
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.8);
 }
 
+.side-caption {
+  font-family: var(--font-vt);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
 
+.side-caption--place,
+.side-caption--avatar {
+  color: var(--vt-green);
+  text-shadow: 0 0 6px var(--vt-green-glow);
+}
 
 .section-divider-yellow {
   height: 2px;
@@ -389,7 +405,13 @@ body {
   border-color: #ff7b8b;
 }
 
-
+.fs-dead-tile {
+  background: #142B50;
+  border-style: dashed;
+  border-color: #36598F;
+  opacity: 0.72;
+  cursor: default;
+}
 
 .fs-tile-media {
   position: relative;
@@ -738,95 +760,4 @@ body {
   border: 1px solid var(--vt-gold);
   color: var(--vt-gold);
   margin-left: 6px;
-}
-
-
-/* Tapeta świąteczna pod główne tło w motywie świątecznym */
-body.theme-christmas {
-  background-color: #0c2419;
-  background-image:
-    linear-gradient(180deg, rgba(12, 36, 25, 0.72) 0%, rgba(16, 48, 34, 0.66) 55%, rgba(9, 27, 19, 0.80) 100%),
-    url('assets/tapeta_swiateczna_1.jpg');
-  background-repeat: no-repeat, repeat;
-  background-size: 100% 100%, 340px 340px;
-  background-attachment: fixed, fixed;
-}
-
-/* Opcjonalny podgląd bez zewnętrznej ramki na całość */
-body.no-outer-frame .shell-card {
-  border: none;
-  box-shadow: none;
-  background: transparent;
-  padding: 4px 0;
-}
-
-/* Większa wysokość czcionki podpisu miejsca w głównym zbiorze + wersaliki */
-.side-caption {
-  font-family: var(--font-vt);
-  font-size: 16px;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  text-align: center;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  max-width: 100%;
-}
-
-.side-caption--place {
-  font-size: 17px;
-  color: var(--vt-green);
-  text-shadow: none;
-  border-bottom: 2px solid rgba(5, 13, 24, 0.85);
-  padding-bottom: 2px;
-}
-
-.side-caption--avatar {
-  font-size: 16px;
-  color: var(--vt-green);
-  text-shadow: none;
-  border-bottom: 2px solid rgba(5, 13, 24, 0.85);
-  padding-bottom: 2px;
-}
-
-/* Cieniowanie pod logiem i bocznymi obrazkami, bez miękkiego cienia pod napisami */
-.hero-header .side-box {
-  box-shadow: 0 8px 18px rgba(5, 12, 24, 0.82);
-}
-
-.hero-header .gear-emblem {
-  filter: drop-shadow(0 8px 16px rgba(5, 12, 24, 0.86));
-}
-
-/* Kafelki ślepej uliczki z opisem nad obrazkiem jak pozostałe kafelki */
-.fs-dead-tile {
-  background: #142B50;
-  border-style: dashed;
-  border-color: #36598F;
-  opacity: 0.82;
-  cursor: pointer;
-}
-
-/* Animacja wciśnięcia przycisku (~1.3s przejścia w klimacie terminala Fallout/RobCo) */
-@keyframes vaultPressPulse {
-  0% {
-    transform: translateY(1px) scale(0.985);
-    box-shadow: 0 0 0 2px #28F078, 0 0 18px rgba(40, 240, 120, 0.55);
-    filter: brightness(1.18);
-  }
-  45% {
-    transform: translateY(0) scale(1);
-    box-shadow: 0 0 0 2px var(--vt-gold), 0 0 14px rgba(255, 209, 102, 0.45);
-    filter: brightness(1.08);
-  }
-  100% {
-    transform: translateY(0) scale(1);
-    box-shadow: var(--tile-shadow);
-    filter: brightness(1);
-  }
-}
-
-.is-vault-pressing {
-  animation: vaultPressPulse 1.35s cubic-bezier(0.2, 0.8, 0.2, 1) !important;
 }
