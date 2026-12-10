@@ -804,22 +804,24 @@ body.no-outer-frame .shell-card {
   text-align: center;
 }
 
-/* Geometria panelu górnego oparta na bocznym dystansie A:
-   - A: dystans boczny od grafiki (.side-box) do zewnętrznej ramki najbliższego zbioru (.hero-header)
-        oraz ten sam dystans A w górę i w dół od grafiki/zbioru do żółtej linii podziału (.hero-divider)
-   - B = A + side-box + A (wysokość górnej części od górnej krawędzi panelu do żółtej linii)
-   - Wysokość dolnej części z opisem (.hero-title-band): H_dol = (4 / 5) * B
-   - Rozmiar czcionki opisu (.hero-title-text): f_opis = max(14px, H_dol - 2 * A), przy odstępie A od góry i od dołu
+/* Geometria panelu górnego — A wzięte z lewego dystansu bocznego (bez znaku zapytania):
+   - A (--A): dystans boczny od ramki zewnętrznej (.hero-header) do grafiki (.side-box),
+     powielony jako odstęp do góry i w dół do żółtej linii (.hero-divider)
+   - B (--B): wysokość górnej części od górnej krawędzi (.hero-header) do żółtej linii (.hero-divider):
+     B = A + side-box + A
+   - Dolna część z opisem (.hero-title-band): wysokość H_dol = (4 / 5) * B
+   - Czcionka opisu (.hero-title-text): wysokość f_opis = (4 / 5) * B - 2 * A, tak aby od góry i od dołu
+     zachować odstęp A (z bezpiecznym minimum na małych ekranach)
 */
 :root {
   --A: 14px;
   --B: calc(var(--A) + var(--side-box) + var(--A));
   --H-dol: calc(0.8 * var(--B));
-  --f-opis: max(14px, calc(var(--H-dol) - 2 * var(--A)));
+  --f-opis: max(12px, calc(var(--H-dol) - 2 * var(--A)));
 }
 
 .hero-header {
-  padding: var(--A) var(--A) var(--A);
+  padding: var(--A);
   gap: 0;
 }
 
@@ -831,8 +833,7 @@ body.no-outer-frame .shell-card {
 }
 
 .hero-divider {
-  margin-top: var(--A);
-  margin-bottom: 0;
+  margin: var(--A) 0 0;
 }
 
 .hero-title-band {
@@ -847,10 +848,6 @@ body.no-outer-frame .shell-card {
 .hero-title-text {
   font-size: var(--f-opis);
   line-height: 1;
-}
-
-.tiles-grid {
-  gap: var(--A);
 }
 
 .side-caption {
