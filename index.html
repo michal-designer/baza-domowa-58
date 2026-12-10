@@ -179,6 +179,32 @@
     </div>
   </div>
 
+  
+  <div id="cleanupPanelModal" class="modal-backdrop" onclick="if(event.target===this)closeCleanupPanel()">
+    <div class="modal-card" onclick="event.stopPropagation()">
+      <div class="modal-title">PANEL USUWANIA — KRYPTY I POSTACIE</div>
+      <div style="font-size:12px;color:var(--muted);">Zaznacz konkretnie, co chcesz usunąć, aby przygotować czyste krypty lub postacie do testów.</div>
+
+      <div style="display:flex;flex-direction:column;gap:6px;">
+        <div class="field-label">Krypty (dane krypty, mieszkańcy, domofon, planer)</div>
+        <div id="cleanupVaultsList" style="display:flex;flex-direction:column;gap:4px;"></div>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:6px;">
+        <div class="field-label">Postacie / dwelerzy (zapisane na Wastelandzie oraz w kryptach)</div>
+        <div id="cleanupCharactersList" style="display:flex;flex-direction:column;gap:4px;"></div>
+      </div>
+
+      <div class="btn-row" style="justify-content:space-between;">
+        <button type="button" class="ui-btn ui-btn--danger" onclick="executeSelectiveCleanup(true)">Wyczyść wszystko</button>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="ui-btn" onclick="closeCleanupPanel()">Anuluj</button>
+          <button type="button" class="ui-btn ui-btn--accent" onclick="executeSelectiveCleanup(false)">Usuń zaznaczone</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <script src="js/shared.js"></script>
   <script>
     const K = window.VaultCore.keys;
@@ -331,10 +357,13 @@
       box.innerHTML = list.map(function (acc, idx) {
         const av = acc.avatarSrc || window.VaultCore.assets.whoAvatar;
         return (
-          '<button type="button" class="saved-account-chip" onclick="applySavedAccount(' + idx + ')">' +
-            '<img src="' + av + '" alt="" onerror="this.style.display=\'none\'" />' +
-            '<span>' + acc.login + ' (' + (acc.vault || DEFAULT_VAULT) + ')</span>' +
-          '</button>'
+          '<span style="display:inline-flex;align-items:center;gap:3px;">' +
+            '<button type="button" class="saved-account-chip" onclick="applySavedAccount(' + idx + ')">' +
+              '<img src="' + av + '" alt="" onerror="this.style.display=\'none\'" />' +
+              '<span>' + acc.login + ' (' + (acc.vault || DEFAULT_VAULT) + ')</span>' +
+            '</button>' +
+            '<button type="button" class="ui-btn ui-btn--danger" style="padding:2px 6px;font-size:10px;line-height:1.1;" title="Usuń tę postać" onclick="removeSavedAccountAt(' + idx + ')">×</button>' +
+          '</span>'
         );
       }).join('');
     }
@@ -367,6 +396,90 @@
 
     function toggleUpperCaptions() {
       document.body.classList.toggle('hide-upper-captions');
+    }
+
+    function resetAllVaultsAndCharacters() {
+      openCleanupPanel();
+    }
+
+    function openCleanupPanel() {
+      const modal = document.getElementById('cleanupPanelModal');
+      const vBox = document.getElementById('cleanupVaultsList');
+      const cBox = document.getElementById('cleanupCharactersList');
+      if (!modal || !vBox || !cBox) return;
+
+      const vaults = window.VaultCore.getKnownVaults ? window.VaultCore.getKnownVaults() : [DEFAULT_VAULT];
+      const creators = readJson(K.creators, {});
+      vBox.innerHTML = vaults.map(function (vk) {
+        const cr = creators[vk] ? (' — twórca: ' + creators[vk]) : '';
+        return (
+          '<label style="display:flex;align-items:center;gap:8px;padding:6px 8px;border:1px solid var(--border-sub);border-radius:8px;cursor:pointer;">' +
+            '<input type="checkbox" class="cleanup-vault-chk" value="' + vk + '" />' +
+            '<span>Krypta <strong>' + vk + '</strong>' + cr + '</span>' +
+          '</label>'
+        );
+      }).join('');
+
+      const accs = readJson(K.deviceAccounts, []);
+      if (!Array.isArray(accs) || !accs.length) {
+        cBox.innerHTML = '<div style="font-size:12px;color:var(--muted);">Brak zapisanych postaci na Wastelandzie.</div>';
+      } else {
+        cBox.innerHTML = accs.map(function (acc, idx) {
+          return (
+            '<label style="display:flex;align-items:center;gap:8px;padding:6px 8px;border:1px solid var(--border-sub);border-radius:8px;cursor:pointer;">' +
+              '<input type="checkbox" class="cleanup-char-chk" value="' + idx + '" />' +
+              '<span><strong>' + acc.login + '</strong> (Krypta ' + (acc.vault || DEFAULT_VAULT) + ')</span>' +
+            '</label>'
+          );
+        }).join('');
+      }
+
+      modal.classList.add('is-open');
+    }
+
+    function closeCleanupPanel() {
+      const modal = document.getElementById('cleanupPanelModal');
+      if (modal) modal.classList.remove('is-open');
+    }
+
+    function executeSelectiveCleanup(wipeEverything) {
+      if (wipeEverything) {
+        window.VaultCore.resetVaultAndWastelandData('');
+      } else {
+        const selectedVaults = Array.from(document.querySelectorAll('.cleanup-vault-chk:checked')).map(function (el) { return el.value; });
+        selectedVaults.forEach(function (vk) {
+          window.VaultCore.resetVaultAndWastelandData(vk);
+        });
+
+        const selectedCharIdxs = Array.from(document.querySelectorAll('.cleanup-char-chk:checked')).map(function (el) { return parseInt(el.value, 10); });
+        if (selectedCharIdxs.length) {
+          const accs = readJson(K.deviceAccounts, []);
+          const targets = selectedCharIdxs.map(function (i) { return accs[i]; }).filter(Boolean);
+          const remaining = accs.filter(function (_, i) { return selectedCharIdxs.indexOf(i) === -1; });
+          writeJson(K.deviceAccounts, remaining);
+
+          targets.forEach(function (t) {
+            if (!t || !t.login) return;
+            const vk = String(t.vault || DEFAULT_VAULT).trim();
+            const adm = readJson(K.admitted, {});
+            if (Array.isArray(adm[vk])) {
+              adm[vk] = adm[vk].filter(function (p) { return !(p && String(p.login).toLowerCase() === String(t.login).toLowerCase()); });
+              writeJson(K.admitted, adm);
+            }
+            const pres = readJson(K.presence, {});
+            if (Array.isArray(pres[vk])) {
+              pres[vk] = pres[vk].filter(function (p) { return !(p && String(p.login).toLowerCase() === String(t.login).toLowerCase()); });
+              writeJson(K.presence, pres);
+            }
+          });
+        }
+      }
+
+      closeCleanupPanel();
+      renderSavedDeviceAccounts();
+      renderBellCalls(getVaultKey());
+      const note = document.getElementById('entryNote');
+      if (note) note.textContent = 'Zaktualizowano wybrane krypty i postacie.';
     }
 
     function applySavedAccount(idx) {

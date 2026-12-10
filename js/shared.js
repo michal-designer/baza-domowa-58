@@ -436,6 +436,35 @@ function fsResetVaultAndWastelandData(vaultKey) {
   }
 }
 
+
+function fsGetKnownVaults() {
+  const set = new Set([FS_DEFAULT_VAULT]);
+  const sess = fsReadJson(FS_KEYS.session, null);
+  if (sess && sess.vault) set.add(String(sess.vault).trim());
+  [FS_KEYS.creators, FS_KEYS.admitted, FS_KEYS.presence, FS_KEYS.credentials, FS_KEYS.bellCalls].forEach(function (k) {
+    const map = fsReadJson(k, {});
+    if (map && typeof map === 'object') {
+      Object.keys(map).forEach(function (v) {
+        if (v) set.add(String(v).trim());
+      });
+    }
+  });
+  const accs = fsReadJson(FS_KEYS.deviceAccounts, []);
+  if (Array.isArray(accs)) {
+    accs.forEach(function (a) {
+      if (a && a.vault) set.add(String(a.vault).trim());
+    });
+  }
+  for (let i = 0; i < localStorage.length; i++) {
+    const key = localStorage.key(i);
+    if (key && key.indexOf(FS_KEYS.plannerPrefix) === 0) {
+      const vk = key.slice(FS_KEYS.plannerPrefix.length);
+      if (vk) set.add(vk);
+    }
+  }
+  return Array.from(set).sort();
+}
+
 fsApplyTheme(fsGetActiveTheme());
 
 window.VaultCore = {
@@ -467,5 +496,6 @@ window.VaultCore = {
   applyHeaderBg: fsApplyHeaderBg,
   getVaultHeaderBgSrc: fsGetVaultHeaderBgSrc,
   getPlanerRoomBgSrc: fsGetPlanerRoomBgSrc,
-  resetVaultAndWastelandData: fsResetVaultAndWastelandData
+  resetVaultAndWastelandData: fsResetVaultAndWastelandData,
+  getKnownVaults: fsGetKnownVaults
 };
