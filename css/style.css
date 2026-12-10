@@ -804,59 +804,59 @@ body.no-outer-frame .shell-card {
   text-align: center;
 }
 
-/* Uporządkowane proporcje panelu górnego i osi: wymiar A wyznacza odstępy i wysokość B, a dolna część ma 4/5 B */
+/* Geometria panelu górnego:
+   1. A = odstęp boczny między grafiką (side-box) a zewnętrzną ramką najbliższego zbioru (.hero-header)
+   2. Odstęp w górę i w dół od grafiki/zbioru do żółtej linii podziału (.hero-divider) również wynosi A
+   3. B = wysokość górnej części panelu od górnej krawędzi (.hero-header) do żółtej linii (.hero-divider)
+   4. Wysokość dolnej części z opisem (.hero-title-band) wynosi H_dol = (4 / 5) * B
+   5. Czcionka opisu (.hero-title-text) ma wysokość f_opis taką, aby odstęp od góry i od dołu do krawędzi pasa wynosił A:
+      f_opis = max(14px, H_dol - 2 * A)
+*/
 :root {
-  --header-gap: 14px;
-  --header-b: calc(var(--header-gap) + var(--side-box) * 1.36 + var(--header-gap));
-  --header-lower: calc(var(--header-b) * 0.8);
+  --A: 14px;
+  --B: calc(var(--A) + var(--side-box) + var(--A));
+  --H-dol: calc(0.8 * var(--B));
+  --f-opis: calc(0.8 * var(--B) - 2 * var(--A));
 }
 
 .hero-header {
-  padding: var(--header-gap) var(--header-gap) 0;
+  padding: var(--A) var(--A) var(--A);
   gap: 0;
 }
 
 .hero-top-row {
   grid-template-columns: var(--side-box) minmax(0, 1fr) var(--side-box);
-  gap: var(--header-gap);
+  gap: var(--A);
   align-items: center;
-  min-height: calc(var(--side-box) * 1.36);
+  min-height: var(--side-box);
 }
 
 .hero-divider {
-  margin: var(--header-gap) 0 0;
+  margin-top: var(--A);
+  margin-bottom: 0;
 }
 
 .hero-title-band {
-  min-height: var(--header-lower);
-  height: var(--header-lower);
-  padding: 0 var(--header-gap);
+  height: var(--H-dol);
+  min-height: var(--H-dol);
+  padding-top: var(--A);
+  padding-bottom: var(--A);
+  padding-left: var(--A);
+  padding-right: var(--A);
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
 .hero-title-text {
-  font-size: clamp(20px, calc(var(--header-gap) * 2.1), 34px);
-  line-height: 1.05;
+  font-size: var(--f-opis);
+  line-height: 1;
+}
+
+.tiles-grid {
+  gap: var(--A);
 }
 
 .side-caption {
   display: none !important;
-}
-
-.status-bar,
-.bottom-axis-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-
-.status-bar > *:nth-child(3):last-child,
-.bottom-axis-row > *:nth-child(3):last-child {
-  margin-left: auto;
-  margin-right: auto;
-  text-align: center;
 }
