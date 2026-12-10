@@ -112,6 +112,7 @@
             <option value="day">Dzień</option>
             <option value="night">Zmierzch / Noc</option>
           </select>
+          <button type="button" class="ui-btn" style="padding:4px 8px;font-size:11px;" onclick="toggleUpperCaptions()">Ukryj/pokaż podpisy</button>
           <button type="button" class="ui-btn ui-btn--danger" style="padding:4px 8px;font-size:11px;" onclick="resetAllVaultsAndCharacters()">Wyczyść krypty i postacie</button>
         </div>
       </div>
@@ -336,6 +337,36 @@
           '</button>'
         );
       }).join('');
+    }
+
+    function removeSavedAccountAt(idx) {
+      const list = readJson(K.deviceAccounts, []);
+      if (!Array.isArray(list) || idx < 0 || idx >= list.length) return;
+      const target = list[idx];
+      const next = list.filter(function (_, i) { return i !== idx; });
+      writeJson(K.deviceAccounts, next);
+      if (target && target.login) {
+        const vKey = String(target.vault || DEFAULT_VAULT).trim();
+        const adm = readJson(K.admitted, {});
+        if (Array.isArray(adm[vKey])) {
+          adm[vKey] = adm[vKey].filter(function (p) {
+            return !(p && String(p.login).toLowerCase() === String(target.login).toLowerCase());
+          });
+          writeJson(K.admitted, adm);
+        }
+        const pres = readJson(K.presence, {});
+        if (Array.isArray(pres[vKey])) {
+          pres[vKey] = pres[vKey].filter(function (p) {
+            return !(p && String(p.login).toLowerCase() === String(target.login).toLowerCase());
+          });
+          writeJson(K.presence, pres);
+        }
+      }
+      renderSavedDeviceAccounts();
+    }
+
+    function toggleUpperCaptions() {
+      document.body.classList.toggle('hide-upper-captions');
     }
 
     function applySavedAccount(idx) {

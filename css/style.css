@@ -761,3 +761,5 @@ body {
   color: var(--vt-gold);
   margin-left: 6px;
 }
+
+body.hide-upper-captions .side-caption { display: none; }
