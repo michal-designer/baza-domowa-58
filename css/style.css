@@ -124,8 +124,8 @@ body {
   position: relative;
   display: flex;
   flex-direction: column;
-  gap: 14px;
-  padding: 16px;
+  gap: var(--header-gap, 14px);
+  padding: var(--header-gap, 14px);
   background: var(--surface);
   border: 2px solid var(--border);
   border-radius: 16px;
@@ -829,7 +829,8 @@ body.no-outer-frame .shell-card {
 
 .hero-title-band {
   min-height: var(--header-lower);
-  padding: var(--header-gap) var(--header-gap);
+  height: var(--header-lower);
+  padding: 0 var(--header-gap);
   display: flex;
   align-items: center;
   justify-content: center;
