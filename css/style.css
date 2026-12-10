@@ -804,20 +804,29 @@ body.no-outer-frame .shell-card {
   text-align: center;
 }
 
-/* Geometria panelu górnego — A wzięte z lewego dystansu bocznego (bez znaku zapytania):
-   - A (--A): dystans boczny od ramki zewnętrznej (.hero-header) do grafiki (.side-box),
-     powielony jako odstęp do góry i w dół do żółtej linii (.hero-divider)
-   - B (--B): wysokość górnej części od górnej krawędzi (.hero-header) do żółtej linii (.hero-divider):
-     B = A + side-box + A
-   - Dolna część z opisem (.hero-title-band): wysokość H_dol = (4 / 5) * B
-   - Czcionka opisu (.hero-title-text): wysokość f_opis = (4 / 5) * B - 2 * A, tak aby od góry i od dołu
-     zachować odstęp A (z bezpiecznym minimum na małych ekranach)
+/* Sztywny rozmiar grafiki / avatara S oraz regulowany wymiar A:
+   - S (--S): sztywny rozmiar grafiki / avatara (112px)
+   - A (--A): regulowany dystans boczny od ramki zewnętrznej (.hero-header) do grafiki/avatara
+     oraz ten sam dystans w górę i w dół od grafiki/zbioru do żółtej linii podziału (.hero-divider)
+   - B (--B): wysokość górnej części panelu (od górnej krawędzi do żółtej linii):
+     B = A + S + A
+   - H_dol (--H-dol): wysokość dolnej części z opisem:
+     H_dol = (4 / 5) * B
+   - f_opis (--f-opis): wielkość czcionki opisu, aby od góry i od dołu zachować odstęp A:
+     f_opis = max(12px, H_dol - 2 * A)
 */
 :root {
+  --S: 112px;
+  --side-box: var(--S);
   --A: 14px;
-  --B: calc(var(--A) + var(--side-box) + var(--A));
+  --B: calc(var(--A) + var(--S) + var(--A));
   --H-dol: calc(0.8 * var(--B));
   --f-opis: max(12px, calc(var(--H-dol) - 2 * var(--A)));
+}
+
+.side-box {
+  width: var(--S);
+  height: var(--S);
 }
 
 .hero-header {
@@ -826,10 +835,10 @@ body.no-outer-frame .shell-card {
 }
 
 .hero-top-row {
-  grid-template-columns: var(--side-box) minmax(0, 1fr) var(--side-box);
+  grid-template-columns: var(--S) minmax(0, 1fr) var(--S);
   gap: var(--A);
   align-items: center;
-  min-height: var(--side-box);
+  min-height: var(--S);
 }
 
 .hero-divider {
@@ -848,6 +857,10 @@ body.no-outer-frame .shell-card {
 .hero-title-text {
   font-size: var(--f-opis);
   line-height: 1;
+}
+
+.tiles-grid {
+  gap: var(--A);
 }
 
 .side-caption {
