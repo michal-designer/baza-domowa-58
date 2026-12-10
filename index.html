@@ -307,6 +307,7 @@
       document.getElementById('avatarStudioModal').classList.remove('is-open');
       renderFreeVaultsSuggestions();
       refreshEntryUi();
+      renderFreeVaultsSuggestions();
     }
 
     function setAvatarTab(mode) {
@@ -547,7 +548,7 @@
     let freeVaultsExpanded = true;
 
     function pickSuggestedVault(vk) {
-      const inp = document.getElementById('vaultNumberInput');
+      const inp = document.getElementById('vaultInput');
       if (inp) {
         inp.value = vk;
         inp.dispatchEvent(new Event('input', { bubbles: true }));
@@ -564,7 +565,7 @@
     function renderFreeVaultsSuggestions() {
       const bar = document.getElementById('freeVaultsBar');
       const listEl = document.getElementById('freeVaultsList');
-      const inp = document.getElementById('vaultNumberInput');
+      const inp = document.getElementById('vaultInput');
       if (!bar || !listEl) return;
 
       if (selectedAction !== 'build') {
