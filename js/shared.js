@@ -521,6 +521,23 @@ if (typeof document !== 'undefined') {
   });
 }
 
+
+const FS_NO_FRAME_KEY = 'fs_no_outer_frame_v1';
+function fsSetNoOuterFrame(enabled) {
+  try { localStorage.setItem(FS_NO_FRAME_KEY, enabled ? '1' : '0'); } catch (e) {}
+  if (document && document.body) {
+    document.body.classList.toggle('no-outer-frame', Boolean(enabled));
+  }
+}
+function fsGetNoOuterFrame() {
+  try { return localStorage.getItem(FS_NO_FRAME_KEY) === '1'; } catch (e) { return false; }
+}
+if (typeof document !== 'undefined') {
+  document.addEventListener('DOMContentLoaded', function () {
+    fsSetNoOuterFrame(fsGetNoOuterFrame());
+  });
+}
+
 fsApplyTheme(fsGetActiveTheme());
 
 window.VaultCore = {
@@ -556,5 +573,7 @@ window.VaultCore = {
   getKnownVaults: fsGetKnownVaults,
   getLogoSrc: fsGetLogoSrc,
   syncResponsiveLogos: fsSyncResponsiveLogos,
-  getWastelandHeaderBgSrc: fsGetWastelandHeaderBgSrc
+  getWastelandHeaderBgSrc: fsGetWastelandHeaderBgSrc,
+  setNoOuterFrame: fsSetNoOuterFrame,
+  getNoOuterFrame: fsGetNoOuterFrame
 };

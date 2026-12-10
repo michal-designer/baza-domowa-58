@@ -388,13 +388,13 @@
     function loadPlannerStateForVault(vKey) {
       const saved = readJson(getVaultPlannerStorageKey(vKey), null);
       if (saved && typeof saved === 'object') {
-        startHour = typeof saved.startHour === 'number' ? saved.startHour : 8;
-        endHour = typeof saved.endHour === 'number' ? saved.endHour : 22;
+        startHour = typeof saved.startHour === 'number' ? saved.startHour : 6;
+        endHour = typeof saved.endHour === 'number' ? saved.endHour : 18;
         dayIdx = typeof saved.dayIdx === 'number' ? saved.dayIdx : 0;
         currentPlanMode = saved.currentPlanMode === 'zarloplan' ? 'zarloplan' : 'pracoplaner';
         entriesByDay = Object.assign({ pon: [], wt: [], sr: [], czw: [], pt: [], sob: [], nd: [] }, saved.entriesByDay || {});
       } else {
-        startHour = 8; endHour = 22; dayIdx = 0; currentPlanMode = 'pracoplaner';
+        startHour = 6; endHour = 18; dayIdx = 0; currentPlanMode = 'pracoplaner';
         entriesByDay = { pon: [], wt: [], sr: [], czw: [], pt: [], sob: [], nd: [] };
       }
     }
@@ -794,7 +794,7 @@
       const row = document.getElementById('bottomAvatarsRow');
       if (!row) return;
       row.innerHTML =
-        '<div class="head-hour-spacer"></div>' +
+        '<div class="head-hour-spacer" style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:4px;"><button type="button" class="hour-step-half" style="width:32px;height:18px;font-size:10px;" title="Dodaj godzinę na górze" onclick="expandStart()">▲</button><button type="button" class="hour-step-half" style="width:32px;height:18px;font-size:10px;" title="Usuń godzinę z góry" onclick="shrinkStart()">▼</button></div>' +
         people.map(function (p, i) {
           const pal = PERSON_PALETTE[i % PERSON_PALETTE.length];
           return (
@@ -814,7 +814,7 @@
       document.getElementById('rangeInfo').textContent = String(startHour).padStart(2, '0') + ':00–' + String(endHour).padStart(2, '0') + ':00';
 
       document.getElementById('gridColsHead').innerHTML =
-        '<div class="head-hour-spacer"></div>' +
+        '<div class="head-hour-spacer" style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:4px;"><button type="button" class="hour-step-half" style="width:32px;height:18px;font-size:10px;" title="Dodaj godzinę na dole" onclick="expandEnd()">▲</button><button type="button" class="hour-step-half" style="width:32px;height:18px;font-size:10px;" title="Usuń godzinę z dołu" onclick="shrinkEnd()">▼</button></div>' +
         visibleColumns.map(function (p, idx) {
           const pal = COLUMN_PALETTE[idx % COLUMN_PALETTE.length];
           const isFocused = isCreatorAdmin && focusedPersonId === p.id;

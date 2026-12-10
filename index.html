@@ -113,7 +113,7 @@
             <option value="night">Zmierzch / Noc</option>
           </select>
           <button type="button" class="ui-btn" style="padding:4px 8px;font-size:11px;" onclick="toggleUpperCaptions()">Ukryj/pokaż podpisy</button>
-          <label style="display:inline-flex;align-items:center;gap:4px;cursor:pointer;font-size:11px;"><input id="noFrameToggle" type="checkbox" onchange="document.body.classList.toggle('no-outer-frame', this.checked)" /><span>Bez ramki zewnętrznej</span></label>
+          <label style="display:inline-flex;align-items:center;gap:4px;cursor:pointer;font-size:11px;"><input id="noFrameToggle" type="checkbox" onchange="window.VaultCore.setNoOuterFrame(this.checked)" /><span>Bez ramki zewnętrznej</span></label>
           <button type="button" class="ui-btn ui-btn--danger" style="padding:4px 8px;font-size:11px;" onclick="resetAllVaultsAndCharacters()">Wyczyść krypty i postacie</button>
         </div>
       </div>
@@ -389,6 +389,7 @@
           writeJson(K.presence, pres);
         }
       }
+      const nf = document.getElementById('noFrameToggle'); if (nf) nf.checked = window.VaultCore.getNoOuterFrame();
       renderSavedDeviceAccounts();
     }
 
