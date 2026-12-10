@@ -44,7 +44,7 @@
   --A: 14px;
   --side-box: var(--S);
   --B: calc(var(--A) + var(--S) + var(--A));
-  --H-dol: calc(0.8 * var(--B));
+  --H-dol: calc(0.6 * var(--B));
   --f-opis: max(12px, calc(var(--H-dol) - 2 * var(--A)));
 
   /* Fonty: 04 Slanted 3D Retro-Futurism + 12 Bold Comic + 01 Share Tech Mono CRT */
@@ -703,15 +703,7 @@ body {
   }
   body { padding: 10px; }
   .shell-card { padding: 12px; gap: 10px; }
-  .gear-emblem {
-    height: calc(var(--side-box) * 1.28);
-    min-height: calc(var(--side-box) * 1.28);
-    width: calc(var(--side-box) * 2.4);
-    margin: -6px auto;
-  }
   .gear-number { font-size: 26px; }
-  .hero-title-text { font-size: 23px; }
-  .hero-title-band { min-height: 58px; }
   .fs-tile-label--top { font-size: 15px; }
   .fs-tile-label--bottom { font-size: 13px; }
 }
