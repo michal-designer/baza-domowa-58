@@ -40,7 +40,12 @@
   --ok-border: #4ade80;
   --tile-aspect: 6 / 5;
   --tile-shadow: 0 8px 18px rgba(14, 34, 64, 0.72);
-  --side-box: 112px;
+  --S: 112px;
+  --A: 14px;
+  --side-box: var(--S);
+  --B: calc(var(--A) + var(--S) + var(--A));
+  --H-dol: calc(0.8 * var(--B));
+  --f-opis: max(12px, calc(var(--H-dol) - 2 * var(--A)));
 
   /* Fonty: 04 Slanted 3D Retro-Futurism + 12 Bold Comic + 01 Share Tech Mono CRT */
   --font-display: 'Chakra Petch', 'Futura Condensed ExtraBold', 'Arial Narrow', Impact, sans-serif;
@@ -138,7 +143,8 @@ body {
   position: relative;
   display: flex;
   flex-direction: column;
-  padding: 14px 16px 14px;
+  padding: var(--A);
+  gap: 0;
   border-radius: 12px;
   background-color: #0E2240;
   background-image: linear-gradient(180deg, rgba(14, 34, 64, 0.62) 0%, rgba(19, 47, 90, 0.54) 52%, rgba(14, 34, 64, 0.76) 100%);
@@ -157,9 +163,10 @@ body {
 
 .hero-top-row {
   display: grid;
-  grid-template-columns: var(--side-box) minmax(0, 1fr) var(--side-box);
+  grid-template-columns: var(--S) minmax(0, 1fr) var(--S);
   align-items: center;
-  gap: 14px;
+  gap: var(--A);
+  min-height: var(--S);
 }
 
 .gear-center-col {
@@ -171,7 +178,7 @@ body {
 .hero-divider {
   height: 2px;
   width: 100%;
-  margin: 12px 0 10px;
+  margin: var(--A) 0 0;
   background: linear-gradient(90deg, var(--vt-gold-dark), var(--vt-gold), var(--vt-gold-dark));
   box-shadow: 0 2px 6px rgba(14, 34, 64, 0.65);
 }
@@ -179,13 +186,14 @@ body {
 /* Dolny pas z tytułem połączony z całym tłem panelu górnego (bez osobnej ramki) */
 .hero-title-band {
   position: relative;
-  min-height: 62px;
+  height: var(--H-dol);
+  min-height: var(--H-dol);
   width: 100%;
   display: flex;
   align-items: center;
   justify-content: center;
   text-align: center;
-  padding: 8px 14px;
+  padding: var(--A);
   background: transparent;
   border: none;
 }
@@ -198,13 +206,13 @@ body {
 /* Styl 04: Slanted 3D Extruded / Retro-Futurism — jednolity rozmiar, ciemnogranatowy kontur i cień pod */
 .hero-title-text {
   font-family: var(--font-display);
-  font-size: 34px;
+  font-size: var(--f-opis);
   font-weight: 700;
   font-style: italic;
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--vt-gold);
-  line-height: 1.08;
+  line-height: 1;
   -webkit-text-stroke: 1.5px #071429;
   paint-order: stroke fill;
   text-shadow:
@@ -217,9 +225,9 @@ body {
 /* Dominujące koło zębate Vault-Tec (+35% wysokości względem boxów, tekst +70% większy) */
 .gear-emblem {
   position: relative;
-  height: calc(var(--side-box) * 1.36);
-  min-height: calc(var(--side-box) * 1.36);
-  width: calc(var(--side-box) * 2.85);
+  height: var(--S);
+  min-height: var(--S);
+  width: calc(var(--S) * 2.85);
   max-width: 100%;
   margin: 0 auto;
   display: flex;
@@ -262,8 +270,8 @@ body {
 
 .side-box {
   position: relative;
-  width: var(--side-box);
-  height: var(--side-box);
+  width: var(--S);
+  height: var(--S);
   border-radius: 12px;
   border: 2px solid var(--vt-gold);
   overflow: hidden;
@@ -361,7 +369,7 @@ body {
 .tiles-grid {
   display: grid;
   grid-template-columns: repeat(var(--cols, 4), minmax(0, 1fr));
-  gap: var(--header-gap);
+  gap: var(--A);
 }
 
 .fs-tile,
@@ -783,7 +791,6 @@ body.no-outer-frame .shell-card {
 
 
 
-.hero-title-band { padding-top: 2px !important; padding-bottom: 2px !important; min-height: 0 !important; }
 
 .status-bar { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
 
@@ -802,67 +809,4 @@ body.no-outer-frame .shell-card {
   margin-left: auto;
   margin-right: auto;
   text-align: center;
-}
-
-/* Sztywny rozmiar grafiki / avatara S oraz regulowany wymiar A:
-   - S (--S): sztywny rozmiar grafiki / avatara (112px)
-   - A (--A): regulowany dystans boczny od ramki zewnętrznej (.hero-header) do grafiki/avatara
-     oraz ten sam dystans w górę i w dół od grafiki/zbioru do żółtej linii podziału (.hero-divider)
-   - B (--B): wysokość górnej części panelu (od górnej krawędzi do żółtej linii):
-     B = A + S + A
-   - H_dol (--H-dol): wysokość dolnej części z opisem:
-     H_dol = (4 / 5) * B
-   - f_opis (--f-opis): wielkość czcionki opisu, aby od góry i od dołu zachować odstęp A:
-     f_opis = max(12px, H_dol - 2 * A)
-*/
-:root {
-  --S: 112px;
-  --side-box: var(--S);
-  --A: 14px;
-  --B: calc(var(--A) + var(--S) + var(--A));
-  --H-dol: calc(0.8 * var(--B));
-  --f-opis: max(12px, calc(var(--H-dol) - 2 * var(--A)));
-}
-
-.side-box {
-  width: var(--S);
-  height: var(--S);
-}
-
-.hero-header {
-  padding: var(--A);
-  gap: 0;
-}
-
-.hero-top-row {
-  grid-template-columns: var(--S) minmax(0, 1fr) var(--S);
-  gap: var(--A);
-  align-items: center;
-  min-height: var(--S);
-}
-
-.hero-divider {
-  margin: var(--A) 0 0;
-}
-
-.hero-title-band {
-  height: var(--H-dol);
-  min-height: var(--H-dol);
-  padding: var(--A);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.hero-title-text {
-  font-size: var(--f-opis);
-  line-height: 1;
-}
-
-.tiles-grid {
-  gap: var(--A);
-}
-
-.side-caption {
-  display: none !important;
 }
