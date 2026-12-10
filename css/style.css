@@ -804,19 +804,18 @@ body.no-outer-frame .shell-card {
   text-align: center;
 }
 
-/* Geometria panelu górnego:
-   1. A = odstęp boczny między grafiką (side-box) a zewnętrzną ramką najbliższego zbioru (.hero-header)
-   2. Odstęp w górę i w dół od grafiki/zbioru do żółtej linii podziału (.hero-divider) również wynosi A
-   3. B = wysokość górnej części panelu od górnej krawędzi (.hero-header) do żółtej linii (.hero-divider)
-   4. Wysokość dolnej części z opisem (.hero-title-band) wynosi H_dol = (4 / 5) * B
-   5. Czcionka opisu (.hero-title-text) ma wysokość f_opis taką, aby odstęp od góry i od dołu do krawędzi pasa wynosił A:
-      f_opis = max(14px, H_dol - 2 * A)
+/* Geometria panelu górnego oparta na bocznym dystansie A:
+   - A: dystans boczny od grafiki (.side-box) do zewnętrznej ramki najbliższego zbioru (.hero-header)
+        oraz ten sam dystans A w górę i w dół od grafiki/zbioru do żółtej linii podziału (.hero-divider)
+   - B = A + side-box + A (wysokość górnej części od górnej krawędzi panelu do żółtej linii)
+   - Wysokość dolnej części z opisem (.hero-title-band): H_dol = (4 / 5) * B
+   - Rozmiar czcionki opisu (.hero-title-text): f_opis = max(14px, H_dol - 2 * A), przy odstępie A od góry i od dołu
 */
 :root {
   --A: 14px;
   --B: calc(var(--A) + var(--side-box) + var(--A));
   --H-dol: calc(0.8 * var(--B));
-  --f-opis: calc(0.8 * var(--B) - 2 * var(--A));
+  --f-opis: max(14px, calc(var(--H-dol) - 2 * var(--A)));
 }
 
 .hero-header {
@@ -839,10 +838,7 @@ body.no-outer-frame .shell-card {
 .hero-title-band {
   height: var(--H-dol);
   min-height: var(--H-dol);
-  padding-top: var(--A);
-  padding-bottom: var(--A);
-  padding-left: var(--A);
-  padding-right: var(--A);
+  padding: var(--A);
   display: flex;
   align-items: center;
   justify-content: center;
