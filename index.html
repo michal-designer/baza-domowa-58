@@ -66,7 +66,7 @@
 <body>
   <main class="app-wrap app-wrap--narrow">
     <section class="shell-card" aria-label="Wasteland — wejście i zakładanie Krypty">
-      <header class="hero-header">
+      <header id="wastelandHeroHeader" class="hero-header">
         <div class="hero-top-row">
           <div class="side-card">
             <div class="side-box">
@@ -112,12 +112,17 @@
             <option value="day">Dzień</option>
             <option value="night">Zmierzch / Noc</option>
           </select>
+          <label style="display:inline-flex;align-items:center;gap:4px;cursor:pointer;">
+            <input id="noFrameToggle" type="checkbox" onchange="onToggleNoFrame(this.checked)" />
+            <span>Bez ramki zewnętrznej</span>
+          </label>
+          <button type="button" class="ui-btn ui-btn--danger" style="padding:4px 8px;font-size:11px;" onclick="resetAllVaultsAndCharacters()">Wyczyść krypty i postacie</button>
         </div>
       </div>
 
       <div id="alarmPendingBox" class="alarm-box">
         <div style="font-family:var(--font-display);font-size:15px;letter-spacing:0.06em;color:#ff9aa6;">
-          🔔 DOMOFON DO KRYPTY — OCZEKIWANIE NA ZGODĘ ADMINISTRATORA
+          🔔 DOMOFON DO KRYPTY — STATUS ZGŁOSZENIA
         </div>
         <div id="alarmCallsList" style="display:flex;flex-direction:column;gap:6px;"></div>
       </div>
@@ -210,7 +215,8 @@
 
     function syncWastelandPanorama() {
       const bannerSrc = window.VaultCore.getWastelandBannerSrc();
-      window.VaultCore.applyHeaderBg(document.querySelector('.hero-header'), bannerSrc);
+      window.VaultCore.applyHeaderBg(document.getElementById('wastelandHeroHeader'), window.VaultCore.getWastelandHeaderBgSrc(''));
+      if (!window.VaultCore.stopAmbient || window.VaultCore.getActiveTheme() !== 'christmas') { window.VaultCore.startAmbient('wind'); }
     }
 
     function persistAvatarOverwriteAtEntry(avatarUrl) {
@@ -329,10 +335,13 @@
       box.innerHTML = list.map(function (acc, idx) {
         const av = acc.avatarSrc || window.VaultCore.assets.whoAvatar;
         return (
-          '<button type="button" class="saved-account-chip" onclick="applySavedAccount(' + idx + ')">' +
-            '<img src="' + av + '" alt="" onerror="this.style.display=\'none\'" />' +
-            '<span>' + acc.login + ' (' + (acc.vault || DEFAULT_VAULT) + ')</span>' +
-          '</button>'
+          '<span style="display:inline-flex;align-items:center;gap:3px;">' +
+            '<button type="button" class="saved-account-chip" onclick="applySavedAccount(' + idx + ')">' +
+              '<img src="' + av + '" alt="" onerror="this.style.display=\'none\'" />' +
+              '<span>' + acc.login + ' (' + (acc.vault || DEFAULT_VAULT) + ')</span>' +
+            '</button>' +
+            '<button type="button" class="ui-btn ui-btn--danger" style="padding:2px 6px;font-size:10px;line-height:1.1;" title="Usuń postać z Wastelandu" onclick="removeSavedAccountAt(' + idx + ')">×</button>' +
+          '</span>'
         );
       }).join('');
     }
@@ -535,7 +544,7 @@
         exitReason: null
       });
 
-      window.location.href = 'krypta.html';
+      window.VaultCore.playSound('enter_vault'); setTimeout(function(){ window.location.href = 'krypta.html'; }, 240);
     }
 
     function confirmSelectedEntryAction() {

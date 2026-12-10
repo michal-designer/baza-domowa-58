@@ -34,12 +34,55 @@
       position: absolute; left: var(--rx, 50%); top: var(--ry, 50%); width: 48px; height: 48px; border-radius: 999px;
       background: rgba(255, 255, 255, 0.72); pointer-events: none; z-index: 1; animation: dayRippleWave 1.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
-    .hour-step-row { display: grid; grid-template-columns: 68px minmax(0, 1fr); gap: 8px; align-items: center; }
-    .hour-step-pair { width: 68px; display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
-    .hour-step-half {
-      height: 26px; border-radius: 6px; border: 1px solid var(--border); background: rgba(59, 95, 158, 0.9);
-      color: var(--accent); font-family: var(--font-display); font-size: 15px; font-weight: 900; line-height: 1;
+    .hour-step-bar { display: flex; justify-content: center; align-items: center; gap: 10px; padding: 2px 0; }
+    .hour-step-stack { display: flex; flex-direction: column; gap: 3px; width: 42px; }
+    .hour-step-arrow {
+      height: 18px; border-radius: 5px; border: 1px solid rgba(40, 240, 120, 0.45);
+      background: rgba(13, 38, 18, 0.88); color: #28F078;
+      font-family: var(--font-display); font-size: 11px; font-weight: 900; line-height: 1;
       cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+    }
+    .bottom-avatars-row {
+      display: grid;
+      grid-template-columns: var(--hour-col-w, 74px) repeat(4, minmax(0, 1fr));
+      align-items: stretch;
+      min-height: 82px;
+      border-top: 1px solid rgba(40, 240, 120, 0.28);
+      background: rgba(6, 20, 9, 0.65);
+    }
+    .bottom-avatar-cell {
+      padding: 6px 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      border-right: 1px solid rgba(40, 240, 120, 0.22);
+      cursor: pointer;
+    }
+    .bottom-avatar-cell:last-child { border-right: none; }
+    .bottom-avatar-cell img {
+      width: 52px;
+      height: 52px;
+      border-radius: 8px;
+      object-fit: cover;
+      object-position: 50% 22%;
+      border: 2px solid var(--col-color, #28F078);
+      transition: transform 0.18s ease;
+    }
+    .bottom-avatar-cell.is-zoomed img {
+      transform: scale(1.1);
+      box-shadow: 0 0 12px rgba(40, 240, 120, 0.55);
+    }
+    .bottom-avatar-pop {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 11px;
+      color: #28F078;
+      text-transform: uppercase;
+      display: none;
+    }
+    .bottom-avatar-cell.is-zoomed .bottom-avatar-pop {
+      display: block;
     }
     .robco-monitor-frame {
       position: relative;
@@ -210,29 +253,28 @@
       <section id="pracoplanSection" class="continuous-section-wrap">
         <div id="weekRibbon" class="week-ribbon" role="tablist" aria-label="Dni tygodnia"></div>
 
-        <div class="hour-step-row">
-          <div class="hour-step-pair">
-            <button type="button" class="hour-step-half" title="Dodaj godzinę na górze" onclick="expandStart()">+</button>
-            <button type="button" class="hour-step-half" title="Usuń godzinę z góry" onclick="shrinkStart()">-</button>
-          </div>
-          <span style="font-size:11px;color:var(--muted);">Wybierz kafelek podrzędny, kliknij godzinę i ustaw przedział.</span>
-        </div>
-
         <div class="robco-monitor-frame">
           <div class="robco-monitor-topbar">
             <span>ROBCO INDUSTRIES (TM) TERMLINK // PRACOPLANER OS</span>
-            <span>CRT PHOSPHOR MODE [ACTIVE]</span>
+            <span id="rangeInfo">08:00–22:00</span>
+          </div>
+          <div class="hour-step-bar" title="Korekta godziny początkowej">
+            <div class="hour-step-stack">
+              <button type="button" class="hour-step-arrow" title="Wcześniejsza godzina startu" onclick="expandStart()">▲</button>
+              <button type="button" class="hour-step-arrow" title="Późniejsza godzina startu" onclick="shrinkStart()">▼</button>
+            </div>
+            <span style="font-size:11px;color:#9ef5be;">Wybierz kafelek podrzędny, kliknij godzinę i ustaw przedział.</span>
           </div>
           <div id="gridColsHead" class="grid-cols-head"></div>
           <div id="excelGrid" class="excel-grid"></div>
-        </div>
-
-        <div class="hour-step-row">
-          <div class="hour-step-pair">
-            <button type="button" class="hour-step-half" title="Dodaj godzinę na dole" onclick="expandEnd()">+</button>
-            <button type="button" class="hour-step-half" title="Usuń godzinę z dołu" onclick="shrinkEnd()">-</button>
+          <div id="bottomAvatarsRow" class="bottom-avatars-row" aria-label="Miniatury mieszkańców na dole"></div>
+          <div class="hour-step-bar" title="Korekta godziny końcowej">
+            <div class="hour-step-stack">
+              <button type="button" class="hour-step-arrow" title="Późniejsza godzina końca" onclick="expandEnd()">▲</button>
+              <button type="button" class="hour-step-arrow" title="Wcześniejsza godzina końca" onclick="shrinkEnd()">▼</button>
+            </div>
+            <span style="font-size:11px;color:#9ef5be;">Zakres godzin monitora</span>
           </div>
-          <span id="rangeInfo" style="font-size:11px;color:var(--muted);">08:00–22:00</span>
         </div>
 
         <!-- Oddzielone żółtą linią, bez podkładu ramki zbioru, pełna szerokość jak dół -->
@@ -543,7 +585,7 @@
     function syncPlanerRoomBg() {
       const hdr = document.getElementById('planerHeroHeader');
       if (!hdr) return;
-      const roomSrc = window.VaultCore.getPlanerRoomBgSrc('');
+      const roomSrc = window.VaultCore.getPlanerRoomBgSrc('', currentPlanMode);
       window.VaultCore.applyHeaderBg(hdr, roomSrc);
     }
 
@@ -586,10 +628,10 @@
       if (focusedPersonId !== null) { focusedPersonId = null; renderGrid(); }
     }
 
-    function expandStart() { if (startHour > 0) { startHour--; savePlannerStateForVault(); renderGrid(); } }
-    function shrinkStart() { if (startHour < 8) { startHour++; savePlannerStateForVault(); renderGrid(); } }
-    function expandEnd()   { if (endHour < 24) { endHour++; savePlannerStateForVault(); renderGrid(); } }
-    function shrinkEnd()   { if (endHour > 22) { endHour--; savePlannerStateForVault(); renderGrid(); } }
+    function expandStart() { if (startHour > 0) { startHour--; window.VaultCore.playSound('arrow_up'); savePlannerStateForVault(); renderGrid(); } }
+    function shrinkStart() { if (startHour < 8) { startHour++; window.VaultCore.playSound('arrow_down'); savePlannerStateForVault(); renderGrid(); } }
+    function expandEnd()   { if (endHour < 24) { endHour++; window.VaultCore.playSound('arrow_up'); savePlannerStateForVault(); renderGrid(); } }
+    function shrinkEnd()   { if (endHour > 22) { endHour--; window.VaultCore.playSound('arrow_down'); savePlannerStateForVault(); renderGrid(); } }
 
     function autoColon(inp) {
       const v = (inp.value || '').trim();
@@ -788,6 +830,23 @@
       renderGrid();
     }
 
+
+    function renderBottomAvatarsRow(people) {
+      const row = document.getElementById('bottomAvatarsRow');
+      if (!row) return;
+      row.innerHTML =
+        '<div class="head-hour-spacer"></div>' +
+        people.map(function (p, i) {
+          const pal = PERSON_PALETTE[i % PERSON_PALETTE.length];
+          return (
+            '<div class="bottom-avatar-cell" style="--col-color:' + pal.border + ';" onclick="this.classList.toggle(\'is-zoomed\')">' +
+              '<img src="' + p.avatar + '" alt="' + p.name + '" onerror="window.VaultCore.smartImgError(this)" />' +
+              '<span class="bottom-avatar-pop">' + p.name + '</span>' +
+            '</div>'
+          );
+        }).join('');
+    }
+
     function renderGrid() {
       const colCount = Math.max(1, visibleColumns.length);
       document.getElementById('gridColsHead').style.setProperty('--col-count', String(colCount));
@@ -811,6 +870,7 @@
           );
         }).join('');
 
+      renderBottomAvatarsRow(people);
       const dayList = entriesByDay[d.key] || [];
       const hours = [];
       for (let h = startHour; h <= endHour; h++) hours.push(h);
