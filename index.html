@@ -72,7 +72,7 @@
             <div class="side-box">
               <img class="side-main-img" src="assets/krypta_wasteland.jpg" alt="Krypta na pustkowiu" onerror="window.VaultCore.smartImgError(this)" />
             </div>
-            <div class="side-caption side-caption--place">pustkowie</div>
+            
           </div>
 
           <div class="gear-center-col">
@@ -86,7 +86,7 @@
             <div class="side-box side-box--avatar side-box--clickable" title="Wybierz lub stwórz avatara" onclick="openAvatarStudio()">
               <img id="entryAvatarImg" class="side-main-img" src="assets/who.jpg" alt="Avatar" data-fallbacks='["assets/avatar_1.jpg"]' onerror="window.VaultCore.smartImgError(this)" />
             </div>
-            <div id="entryAvatarCaption" class="side-caption side-caption--avatar">ktoś</div>
+            
           </div>
         </div>
 
@@ -112,7 +112,6 @@
             <option value="day">Dzień</option>
             <option value="night">Zmierzch / Noc</option>
           </select>
-          <button type="button" class="ui-btn" style="padding:4px 8px;font-size:11px;" onclick="toggleUpperCaptions()">Ukryj/pokaż podpisy</button>
           <label style="display:inline-flex;align-items:center;gap:4px;cursor:pointer;font-size:11px;"><input id="noFrameToggle" type="checkbox" onchange="window.VaultCore.setNoOuterFrame(this.checked)" /><span>Bez ramki zewnętrznej</span></label>
           <button type="button" class="ui-btn ui-btn--danger" style="padding:4px 8px;font-size:11px;" onclick="resetAllVaultsAndCharacters()">Wyczyść krypty i postacie</button>
         </div>
@@ -138,7 +137,7 @@
         <div class="form-grid">
           <div>
             <label class="field-label" for="vaultInput">Numer Krypty</label>
-            <input id="vaultInput" class="field-input" type="text" value="001" oninput="refreshEntryUi()" />
+            <input id="vaultInput" class="field-input" type="text" value="001" oninput="refreshEntryUi(); renderFreeVaultsSuggestions();" />
           </div>
           <div>
             <label class="field-label" for="loginInput">Imię / login</label>
@@ -395,10 +394,6 @@
       renderSavedDeviceAccounts();
     }
 
-    function toggleUpperCaptions() {
-      document.body.classList.toggle('show-upper-captions');
-    }
-
     function resetAllVaultsAndCharacters() {
       openCleanupPanel();
     }
@@ -626,10 +621,11 @@
         confirmBtn.textContent = 'Wejdź do Krypty';
       }
 
+      renderFreeVaultsSuggestions();
+      refreshEntryUi();
       if (!selectedAvatar) {
         openAvatarStudio();
       }
-      refreshEntryUi();
     }
 
     function isPersonAdmitted(vKey, loginName) {
@@ -845,7 +841,7 @@
       document.getElementById('entryVaultNumber').textContent = vKey;
 
       const avatarImg = document.getElementById('entryAvatarImg');
-      const avatarCap = document.getElementById('entryAvatarCaption');
+      const avatarCap = null;
       avatarImg.style.display = 'block';
       if (selectedAvatar) {
         avatarImg.src = selectedAvatar;

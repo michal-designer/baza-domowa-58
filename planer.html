@@ -181,7 +181,7 @@
             <div class="side-box">
               <img class="side-main-img" src="assets/planer.jpg" alt="Planer" data-fallbacks='["assets/PLANER.jpg"]' onerror="window.VaultCore.smartImgError(this)" />
             </div>
-            <div class="side-caption side-caption--place">planer</div>
+            
           </div>
 
           <div class="gear-center-col">
@@ -195,7 +195,7 @@
             <div class="side-box side-box--avatar side-box--clickable" title="Profil mieszkańca" onclick="openPlannerProfileModal(event)">
               <img id="planerAvatarImg" class="side-main-img" src="assets/avatar_1.jpg" alt="Avatar mieszkańca" onerror="window.VaultCore.smartImgError(this)" />
             </div>
-            <div id="planerUserCaption" class="side-caption side-caption--avatar">michal</div>
+            
           </div>
         </div>
 
@@ -415,7 +415,7 @@
       document.getElementById('planerVaultNumber').textContent = vKey;
 
       const userName = (sess && sess.login) || 'michal';
-      document.getElementById('planerUserCaption').textContent = userName;
+      null.textContent = userName;
       if (sess && sess.avatarSrc) document.getElementById('planerAvatarImg').src = sess.avatarSrc;
 
       loadPlannerStateForVault(vKey);
@@ -534,7 +534,7 @@
       writeJson(K.session, sess);
       window.VaultCore.rememberDeviceAccount({ login: newName, avatarSrc: draftAvatarSrc, vault: activeVaultKey, isCreator: isCreatorAdmin });
 
-      document.getElementById('planerUserCaption').textContent = newName;
+      null.textContent = newName;
       document.getElementById('planerAvatarImg').src = draftAvatarSrc;
       syncPeopleFromVault();
       renderGrid();
