@@ -6,7 +6,7 @@
   --tune-subtile-color: ;
   --tune-subtile-bar-bg: ;
   --tune-header-shadow-strength: 1;
-  --tune-credit-color: rgba(168, 194, 232, 0.62);
+  --tune-credit-color: rgba(168, 194, 232, 0.55);
   --page-bg-color: ;
   --page-bg-image: none;
   --page-bg-size: 280px 280px;
@@ -67,13 +67,13 @@
   --font-ui: 'Chakra Petch', 'Gill Sans', 'Trebuchet MS', system-ui, sans-serif;
   --font-vt: 'Share Tech Mono', 'VT323', 'Courier New', monospace;
 
-  --tune-band-gap: 14px;
+  --tune-band-gap: 12px;
   --tune-frame-gap: 14px;
   --tune-s-size: 112px;
-  --tune-band-ratio: 1.0;
+  --tune-band-ratio: 0.75;
   --tune-title-offset-y: 0px;
   --tune-band-font: var(--font-display);
-  --tune-band-font-size: 24px;
+  --tune-band-font-size: 20px;
   --tune-tile-pad: 8px;
   --tune-tile-media-top: 0px;
   --tune-tile-media-bottom: 0px;
@@ -162,12 +162,6 @@ body.theme-crimson_fest {
 
 * { box-sizing: border-box; }
 
-@keyframes hallPanVertical {
-  0% { background-position: center 0%; }
-  50% { background-position: center 100%; }
-  100% { background-position: center 0%; }
-}
-
 @keyframes heroBandPan {
   0% { background-position: 0% 45%; }
   100% { background-position: 100% 55%; }
@@ -215,9 +209,11 @@ body::before {
   gap: var(--tune-frame-gap);
   padding: var(--tune-frame-gap);
   background: var(--tune-panel-color, var(--surface));
-  border: 2px solid var(--border);
+  border-width: var(--level-border-width, 1.5px);
+  border-style: solid;
+  border-color: var(--level-border-color, var(--border));
   border-radius: 16px;
-  box-shadow: 0 14px 32px rgba(14, 34, 64, 0.78);
+  box-shadow: 0 calc(14px * var(--level-shadow-strength, 1)) calc(32px * var(--level-shadow-strength, 1)) rgba(14, 34, 64, calc(0.78 * min(1, var(--level-shadow-strength, 1))));
   overflow: hidden;
   transition: border-color 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease;
 }
@@ -259,8 +255,8 @@ body.no-outer-frame .shell-card::before {
   padding: var(--tune-frame-gap);
   gap: var(--tune-band-gap);
   border-radius: 12px;
-  background-color: #0E2240;
-  background-image: linear-gradient(180deg, rgba(14, 34, 64, 0.62) 0%, rgba(19, 47, 90, 0.54) 52%, rgba(14, 34, 64, 0.76) 100%);
+  background-color: var(--bg);
+  background-image: linear-gradient(180deg, rgba(14, 34, 64, 0.58) 0%, rgba(19, 47, 90, 0.48) 52%, rgba(14, 34, 64, 0.72) 100%);
   background-size: var(--header-bg-size);
   background-position: center, 0% 50%;
   background-repeat: var(--header-bg-repeat), no-repeat;
@@ -300,6 +296,7 @@ body.no-outer-frame .shell-card::before {
   box-shadow: 0 2px 6px rgba(14, 34, 64, 0.65);
 }
 
+/* Brak dodatkowej ramki wokół napisu — sam tekst osadzony bezpośrednio na podkładzie */
 .hero-title-band {
   position: relative;
   --top-B: calc(var(--tune-frame-gap) + var(--active-s-size) + var(--tune-frame-gap));
@@ -309,10 +306,9 @@ body.no-outer-frame .shell-card::before {
   align-items: center;
   justify-content: center;
   text-align: center;
-  padding: var(--tune-band-gap) var(--tune-frame-gap);
-  border-radius: 10px;
-  border: 1px solid rgba(245, 198, 54, 0.28);
-  background: rgba(14, 34, 64, 0.36);
+  padding: calc(var(--tune-band-gap) * 0.5) var(--tune-frame-gap);
+  border: none;
+  background: transparent;
 }
 
 .hero-title-text {
@@ -384,7 +380,9 @@ body.no-outer-frame .shell-card::before {
   width: var(--active-s-size);
   height: var(--active-s-size);
   border-radius: 12px;
-  border: 2px solid var(--level-border-color, var(--vt-gold));
+  border-width: var(--level-border-width, 1.5px);
+  border-style: solid;
+  border-color: var(--level-border-color, var(--vt-gold));
   overflow: hidden;
   background: var(--tile-bg);
   box-shadow: var(--tile-shadow);
@@ -477,7 +475,9 @@ body.fx-dim-others .tiles-grid:hover .fs-tile:not(:hover):not(.is-selected) {
   margin-top: var(--tune-tile-media-top);
   margin-bottom: var(--tune-tile-media-bottom);
   border-radius: 9px;
-  border: 1.5px solid var(--tune-tile-media-border, var(--border));
+  border-width: var(--level-border-width, 1.5px);
+  border-style: solid;
+  border-color: var(--tune-tile-media-border, var(--level-border-color, var(--border)));
   overflow: hidden;
   background: var(--bg);
 }
@@ -565,7 +565,7 @@ body.fx-dim-others .tiles-grid:hover .fs-tile:not(:hover):not(.is-selected) {
 .saved-accounts-list { display: flex; flex-wrap: wrap; gap: 6px; }
 .saved-account-chip {
   display: inline-flex; align-items: center; gap: 6px; padding: 4px 8px 4px 4px;
-  border-radius: 8px; border: 1px solid var(--border); background: var(--panel-bg);
+  border-radius: 8px; border: 1px solid var(--border); background: var(--bg);
   color: var(--text); font-size: 11px; font-weight: 700; cursor: pointer;
 }
 .saved-account-chip img { width: 22px; height: 22px; border-radius: 5px; object-fit: cover; object-position: 50% 22%; }
@@ -576,7 +576,8 @@ body.fx-dim-others .tiles-grid:hover .fs-tile:not(:hover):not(.is-selected) {
 .modal-backdrop.is-open { display: flex; }
 .modal-card {
   width: 100%; max-width: 440px; max-height: 90vh; overflow-y: auto;
-  background: var(--surface); border: 1.5px solid var(--vt-gold); border-radius: 14px;
+  background: var(--surface); border-width: var(--level-border-width, 1.5px); border-style: solid;
+  border-color: var(--level-border-color, var(--vt-gold)); border-radius: 14px;
   padding: 16px; display: flex; flex-direction: column; gap: 10px;
 }
 .modal-title {
