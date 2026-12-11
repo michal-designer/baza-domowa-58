@@ -1,19 +1,31 @@
+.hidden {
+  display: none !important;
+}
+
+.tune-toggle-wrap {
+  padding: 8px 12px;
+}
+
 .tune-drawer {
   position: fixed;
-  top: 16px;
-  right: 16px;
-  width: 290px;
-  max-height: calc(100vh - 32px);
+  top: 12px;
+  right: 12px;
+  width: 300px;
+  max-width: calc(100vw - 24px);
+  max-height: calc(100vh - 24px);
   overflow-y: auto;
-  z-index: 90;
+  z-index: 9999;
   padding: 12px;
-  border-radius: 12px;
-  background: var(--panel-bg, #132F5A);
-  border: 1.5px solid var(--vt-gold, #F5C636);
+  border-radius: 10px;
+  background: #132f5a;
+  color: #f4f7fb;
+  border: 2px solid #f5c636;
   box-shadow: 0 14px 32px rgba(0, 0, 0, 0.65);
   display: flex;
   flex-direction: column;
   gap: 10px;
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 13px;
 }
 
 .tune-drawer__head,
@@ -29,7 +41,7 @@
   flex-direction: column;
   gap: 8px;
   padding-top: 8px;
-  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  border-top: 1px solid rgba(255, 255, 255, 0.16);
 }
 
 .tune-label {
@@ -39,7 +51,72 @@
   font-size: 12px;
 }
 
-/* Symulacja podglądu telefonu bez psucia pełnego układu desktopowego */
-body.preview-mobile .app-wrap {
+.tune-drawer input[type="range"] {
+  width: 100%;
+  cursor: pointer;
+}
+
+.tune-drawer select,
+.tune-drawer button {
+  padding: 6px 8px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: #0d2140;
+  color: #fff;
+  cursor: pointer;
+}
+
+.tune-drawer button.is-active {
+  background: #f5c636;
+  color: #111;
+  font-weight: 700;
+}
+
+/* Podpięcie zmiennych ze strojenia do realnych elementów */
+:root {
+  --tune-a: 14px;
+  --tune-s-max: 112px;
+  --tune-band-ratio: 0.5;
+  --tune-title-offset-y: 0px;
+  --tune-tile-pad: 8px;
+  --tune-tile-font: inherit;
+  --tune-tile-scale: 1;
+}
+
+.hero-header {
+  gap: var(--tune-a);
+}
+
+.side-box {
+  max-width: var(--tune-s-max);
+  max-height: var(--tune-s-max);
+}
+
+.hero-title-band {
+  min-height: calc(var(--tune-band-ratio) * var(--tune-s-max) * 1.4);
+}
+
+.hero-title-text {
+  transform: translateY(var(--tune-title-offset-y));
+}
+
+.fs-tile-media,
+.fs-tile img {
+  padding: var(--tune-tile-pad);
+  box-sizing: border-box;
+}
+
+.fs-tile-label,
+.fs-tile-caption,
+.tile-label {
+  font-family: var(--tune-tile-font);
+  font-size: calc(1rem * var(--tune-tile-scale));
+}
+
+body.preview-mobile .app-wrap,
+body.preview-mobile .shell-card,
+body.preview-mobile main {
   max-width: 412px;
+  margin-left: auto;
+  margin-right: auto;
 }
