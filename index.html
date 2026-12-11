@@ -58,6 +58,14 @@
       font-size: 11px;
       color: var(--muted);
     }
+    .free-vaults-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      color: var(--muted);
+    }
     @media (max-width: 600px) {
       .avatar-grid-all { grid-template-columns: repeat(4, minmax(0, 1fr)); }
     }
@@ -83,14 +91,17 @@
     </div>
 
     <div class="tune-group">
-      <label class="tune-label">Odstęp A (px): <span id="valA">14</span>
-        <input id="ctrlA" type="range" min="6" max="28" step="1" value="14">
+      <label class="tune-label">Odstęp góra/dół przy żółtym pasku (px): <span id="valBandGap">14</span>
+        <input id="ctrlBandGap" type="range" min="0" max="32" step="1" value="14">
+      </label>
+      <label class="tune-label">Odstęp od ramki / między elementami (px): <span id="valFrameGap">14</span>
+        <input id="ctrlFrameGap" type="range" min="4" max="32" step="1" value="14">
       </label>
       <label class="tune-label">Limit kostki S-max (px): <span id="valSmax">112</span>
         <input id="ctrlSmax" type="range" min="64" max="140" step="2" value="112">
       </label>
-      <label class="tune-label">Pas dolny względem B: <span id="valBandRatio">0.5</span>
-        <input id="ctrlBandRatio" type="range" min="0.3" max="1.0" step="0.05" value="0.5">
+      <label class="tune-label">Pas dolny względem B: <span id="valBandRatio">0.6</span>
+        <input id="ctrlBandRatio" type="range" min="0.5" max="1.2" step="0.05" value="0.6">
       </label>
       <label class="tune-label">Odchył napisu góra/dół (px): <span id="valTitleOffset">0</span>
         <input id="ctrlTitleOffset" type="range" min="-20" max="20" step="1" value="0">
@@ -186,6 +197,11 @@
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
           <strong id="actionStepHeading" style="font-family:var(--font-display);font-size:15px;letter-spacing:0.06em;color:var(--accent);">AKCJA</strong>
           <button type="button" class="ui-btn" onclick="openAvatarStudio()">Wybierz / stwórz avatara</button>
+        </div>
+
+        <div id="freeVaultsBar" class="free-vaults-bar hidden">
+          <span>Wolne numery:</span>
+          <span id="freeVaultsList"></span>
         </div>
 
         <div class="form-grid">
@@ -529,6 +545,7 @@
 
     function renderEntryMainTiles() {
       const grid = document.getElementById('entryMainTilesGrid');
+      if (!grid) return;
       const cols = window.VaultCore.getGridCols();
       grid.style.setProperty('--cols', String(cols));
       const A = window.VaultCore.assets;

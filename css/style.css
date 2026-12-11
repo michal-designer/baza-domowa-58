@@ -50,9 +50,11 @@
   --font-ui: 'Chakra Petch', 'Gill Sans', 'Trebuchet MS', system-ui, sans-serif;
   --font-vt: 'Share Tech Mono', 'VT323', 'Courier New', monospace;
 
-  --tune-a: 14px;
+  /* Zmienne podglądu na żywo z panelu testowego */
+  --tune-band-gap: 14px;
+  --tune-frame-gap: 14px;
   --tune-s-max: 112px;
-  --tune-band-ratio: 0.5;
+  --tune-band-ratio: 0.6;
   --tune-title-offset-y: 0px;
   --tune-tile-pad: 8px;
   --tune-tile-font: inherit;
@@ -132,8 +134,8 @@ body {
   position: relative;
   display: flex;
   flex-direction: column;
-  gap: var(--header-gap, 14px);
-  padding: var(--header-gap, 14px);
+  gap: var(--tune-frame-gap);
+  padding: var(--tune-frame-gap);
   background: var(--surface);
   border: 2px solid var(--border);
   border-radius: 16px;
@@ -145,8 +147,8 @@ body {
   position: relative;
   display: flex;
   flex-direction: column;
-  padding: var(--A);
-  gap: var(--tune-a);
+  padding: var(--tune-frame-gap);
+  gap: var(--tune-band-gap);
   border-radius: 12px;
   background-color: #0E2240;
   background-image: linear-gradient(180deg, rgba(14, 34, 64, 0.62) 0%, rgba(19, 47, 90, 0.54) 52%, rgba(14, 34, 64, 0.76) 100%);
@@ -165,10 +167,10 @@ body {
 
 .hero-top-row {
   display: grid;
-  grid-template-columns: var(--S) minmax(0, 1fr) var(--S);
+  grid-template-columns: min(var(--S), var(--tune-s-max)) minmax(0, 1fr) min(var(--S), var(--tune-s-max));
   align-items: center;
-  gap: var(--A);
-  min-height: var(--S);
+  gap: var(--tune-frame-gap);
+  min-height: min(var(--S), var(--tune-s-max));
 }
 
 .gear-center-col {
@@ -180,21 +182,21 @@ body {
 .hero-divider {
   height: 2px;
   width: 100%;
-  margin: var(--A) 0 0;
+  margin: 0;
   background: linear-gradient(90deg, var(--vt-gold-dark), var(--vt-gold), var(--vt-gold-dark));
   box-shadow: 0 2px 6px rgba(14, 34, 64, 0.65);
 }
 
 .hero-title-band {
   position: relative;
-  height: var(--H-dol);
-  min-height: calc(var(--tune-band-ratio) * var(--tune-s-max) * 1.4);
+  height: calc(var(--tune-band-ratio) * (var(--tune-frame-gap) + min(var(--S), var(--tune-s-max)) + var(--tune-frame-gap)));
+  min-height: calc(var(--tune-band-ratio) * min(var(--S), var(--tune-s-max)));
   width: 100%;
   display: flex;
   align-items: center;
   justify-content: center;
   text-align: center;
-  padding: var(--A);
+  padding: 0 var(--tune-frame-gap);
   background: transparent;
   border: none;
 }
@@ -225,9 +227,9 @@ body {
 
 .gear-emblem {
   position: relative;
-  height: var(--S);
-  min-height: var(--S);
-  width: calc(var(--S) * 2.85);
+  height: min(var(--S), var(--tune-s-max));
+  min-height: min(var(--S), var(--tune-s-max));
+  width: calc(min(var(--S), var(--tune-s-max)) * 2.85);
   max-width: 100%;
   margin: 0 auto;
   display: flex;
@@ -270,10 +272,8 @@ body {
 
 .side-box {
   position: relative;
-  width: var(--S);
-  height: var(--S);
-  max-width: var(--tune-s-max);
-  max-height: var(--tune-s-max);
+  width: min(var(--S), var(--tune-s-max));
+  height: min(var(--S), var(--tune-s-max));
   border-radius: 12px;
   border: 2px solid var(--vt-gold);
   overflow: hidden;
@@ -369,7 +369,7 @@ body {
 .tiles-grid {
   display: grid;
   grid-template-columns: repeat(var(--cols, 4), minmax(0, 1fr));
-  gap: var(--A);
+  gap: var(--tune-frame-gap);
 }
 
 .fs-tile,
@@ -776,7 +776,7 @@ body.no-outer-frame .shell-card {
   border-color: transparent;
   box-shadow: none;
   background: transparent;
-  padding: var(--A);
+  padding: var(--tune-frame-gap);
 }
 
 .bottom-axis-row {
