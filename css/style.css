@@ -17,6 +17,7 @@
   --tune-tile-shadow-color: rgba(14, 34, 64, 0.92);
   --tune-tile-shadow-strength: 1;
   --tune-tile-pos-y: 0px;
+
   --vt-blue: #183A6D;
   --vt-blue-official: #1A477A;
   --vt-blue-bright: #0066B1;
@@ -53,10 +54,11 @@
   --siren-red: #ff2a3c;
   --ok-bg: #1b5e3a;
   --ok-border: #4ade80;
+
   --tile-aspect: 6 / 5;
   --tile-shadow: 0 8px 18px rgba(14, 34, 64, 0.72);
   --S: 112px;
-  --A: 14px;
+  --A: var(--tune-frame-gap, 14px);
   --side-box: var(--S);
   --B: calc(var(--A) + var(--S) + var(--A));
   --H-dol: calc(0.6 * var(--B));
@@ -67,13 +69,13 @@
   --font-ui: 'Chakra Petch', 'Gill Sans', 'Trebuchet MS', system-ui, sans-serif;
   --font-vt: 'Share Tech Mono', 'VT323', 'Courier New', monospace;
 
-  --tune-band-gap: 12px;
+  --tune-band-gap: 10px;
   --tune-frame-gap: 14px;
   --tune-s-size: 112px;
-  --tune-band-ratio: 0.75;
+  --tune-band-ratio: 0.65;
   --tune-title-offset-y: 0px;
   --tune-band-font: var(--font-display);
-  --tune-band-font-size: 20px;
+  --tune-band-font-size: 24px;
   --tune-tile-pad: 8px;
   --tune-tile-media-top: 0px;
   --tune-tile-media-bottom: 0px;
@@ -248,12 +250,13 @@ body.no-outer-frame .shell-card::before {
   box-shadow: none !important;
 }
 
+/* Panel górny — ten sam odstęp od krawędzi zewnętrznej (A = --tune-frame-gap) w górę i w dół od kreski */
 .hero-header {
   position: relative;
   display: flex;
   flex-direction: column;
   padding: var(--tune-frame-gap);
-  gap: var(--tune-band-gap);
+  gap: 0;
   border-radius: 12px;
   background-color: var(--bg);
   background-image: linear-gradient(180deg, rgba(14, 34, 64, 0.58) 0%, rgba(19, 47, 90, 0.48) 52%, rgba(14, 34, 64, 0.72) 100%);
@@ -264,7 +267,7 @@ body.no-outer-frame .shell-card::before {
   border-width: var(--level-border-width, 1.5px);
   border-style: solid;
   border-color: var(--level-border-color, var(--border));
-  box-shadow: 0 calc(10px * var(--level-shadow-strength, 1)) calc(24px * var(--level-shadow-strength, 1)) rgba(6, 15, 30, calc(0.85 * min(1, var(--level-shadow-strength, 1))));
+  box-shadow: 0 calc(10px * var(--level-shadow-strength, 1) * var(--tune-header-shadow-strength, 1)) calc(24px * var(--level-shadow-strength, 1) * var(--tune-header-shadow-strength, 1)) rgba(6, 15, 30, calc(0.85 * min(1, var(--level-shadow-strength, 1) * var(--tune-header-shadow-strength, 1))));
   overflow: hidden;
 }
 
@@ -279,6 +282,7 @@ body.no-outer-frame .shell-card::before {
   align-items: center;
   gap: var(--tune-frame-gap);
   min-height: var(--active-s-size);
+  margin-bottom: var(--tune-frame-gap);
 }
 
 .gear-center-col {
@@ -296,27 +300,32 @@ body.no-outer-frame .shell-card::before {
   box-shadow: 0 2px 6px rgba(14, 34, 64, 0.65);
 }
 
-/* Brak dodatkowej ramki wokół napisu — sam tekst osadzony bezpośrednio na podkładzie */
+/* Dolna część panelu górnego: równy odstęp A od żółtej kreski i od ramki, wysokość dopasowana pod (wysokość pasa - 2*A) */
 .hero-title-band {
   position: relative;
-  --top-B: calc(var(--tune-frame-gap) + var(--active-s-size) + var(--tune-frame-gap));
-  min-height: calc(var(--tune-band-ratio) * var(--top-B));
+  --A-band: var(--tune-frame-gap, 14px);
+  --band-box-h: max(32px, calc(var(--tune-band-ratio) * (var(--A-band) + var(--active-s-size) + var(--A-band))));
+  min-height: calc(var(--band-box-h) + 2 * var(--A-band));
   width: 100%;
   display: flex;
   align-items: center;
   justify-content: center;
   text-align: center;
-  padding: calc(var(--tune-band-gap) * 0.5) var(--tune-frame-gap);
+  padding-top: var(--A-band);
+  padding-bottom: var(--A-band);
+  padding-left: 8px;
+  padding-right: 8px;
   border: none;
   background: transparent;
 }
 
 .hero-title-text {
+  --max-fit-font: max(12px, calc(var(--band-box-h) - 2 * var(--tune-frame-gap, 14px)));
   font-family: var(--tune-band-font);
-  font-size: calc(var(--tune-band-font-size) * var(--active-tile-scale) / max(0.01, var(--tune-tile-scale)));
+  font-size: min(var(--tune-band-font-size), var(--max-fit-font));
   font-weight: 700;
   font-style: italic;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--vt-gold);
   line-height: 1.05;
@@ -385,7 +394,7 @@ body.no-outer-frame .shell-card::before {
   border-color: var(--level-border-color, var(--vt-gold));
   overflow: hidden;
   background: var(--tile-bg);
-  box-shadow: var(--tile-shadow);
+  box-shadow: 0 calc(8px * var(--level-shadow-strength, 1)) calc(18px * var(--level-shadow-strength, 1)) rgba(14, 34, 64, calc(0.72 * min(1, var(--level-shadow-strength, 1))));
   flex-shrink: 0;
 }
 
@@ -396,7 +405,7 @@ body.no-outer-frame .shell-card::before {
 
 .side-box--clickable:hover {
   transform: translateY(-2px);
-  box-shadow: 0 0 0 2px var(--vt-gold), var(--tile-shadow);
+  box-shadow: 0 0 0 2px var(--vt-gold), 0 calc(8px * var(--level-shadow-strength, 1)) calc(18px * var(--level-shadow-strength, 1)) rgba(14, 34, 64, calc(0.72 * min(1, var(--level-shadow-strength, 1))));
 }
 
 .side-box img.side-main-img {
@@ -424,8 +433,10 @@ body.fx-dim-others .tiles-grid:hover .fs-tile:not(:hover):not(.is-selected) {
   filter: saturate(0.72);
 }
 
+/* Kafelki na tym samym poziomie co panel górny — podciągają wspólny cień poziomu oraz cień detalu kafelka */
 .fs-tile,
 .fs-dead-tile {
+  --combined-tile-shadow: calc(var(--level-shadow-strength, 1) * var(--tune-tile-shadow-strength, 1));
   position: relative;
   display: flex;
   flex-direction: column;
@@ -441,10 +452,12 @@ body.fx-dim-others .tiles-grid:hover .fs-tile:not(:hover):not(.is-selected) {
   border-color: var(--tune-tile-border, var(--level-border-color, var(--border)));
   color: var(--text);
   cursor: pointer;
-  box-shadow: 0 calc(8px * var(--level-shadow-strength, 1)) calc(18px * var(--level-shadow-strength, 1)) rgba(14, 34, 64, calc(0.72 * min(1, var(--level-shadow-strength, 1))));
+  box-shadow:
+    0 calc(10px * var(--combined-tile-shadow)) calc(24px * var(--combined-tile-shadow)) var(--tune-tile-shadow-color, rgba(14, 34, 64, 0.92)),
+    0 calc(3px * var(--combined-tile-shadow)) calc(8px * var(--combined-tile-shadow)) rgba(4, 10, 22, calc(0.75 * min(1, var(--combined-tile-shadow))));
   overflow: hidden;
   text-align: center;
-  transition: transform 0.14s ease, border-color 0.14s ease, background 0.14s ease, opacity 0.16s ease;
+  transition: transform 0.14s ease, border-color 0.14s ease, background 0.14s ease, opacity 0.16s ease, box-shadow 0.16s ease;
 }
 
 .fs-tile:hover {
@@ -456,7 +469,9 @@ body.fx-dim-others .tiles-grid:hover .fs-tile:not(:hover):not(.is-selected) {
 .fs-tile.is-selected {
   border-width: 2.5px;
   border-color: var(--vt-gold);
-  box-shadow: 0 0 0 2px var(--vt-gold), var(--tile-shadow);
+  box-shadow:
+    0 0 0 2px var(--vt-gold),
+    0 calc(10px * var(--combined-tile-shadow)) calc(24px * var(--combined-tile-shadow)) var(--tune-tile-shadow-color, rgba(14, 34, 64, 0.92));
 }
 
 .fs-dead-tile {
@@ -496,6 +511,7 @@ body.fx-dim-others .tiles-grid:hover .fs-tile:not(:hover):not(.is-selected) {
 .fs-tile-label--top,
 .fs-tile-label--bottom,
 .fs-tile-label--overlay {
+  --label-shadow-m: calc(var(--level-shadow-strength, 1) * var(--tune-tile-shadow-strength, 1));
   font-size: calc(17px * var(--active-tile-scale));
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -505,6 +521,7 @@ body.fx-dim-others .tiles-grid:hover .fs-tile:not(:hover):not(.is-selected) {
   overflow: hidden;
   text-overflow: ellipsis;
   transform: translateY(var(--tune-tile-pos-y, 0px));
+  text-shadow: 0 calc(2px * var(--label-shadow-m)) calc(6px * var(--label-shadow-m)) var(--tune-tile-shadow-color, rgba(14, 34, 64, 0.92));
 }
 
 .fs-tile-label--top {
@@ -528,7 +545,8 @@ body.fx-dim-others .tiles-grid:hover .fs-tile:not(:hover):not(.is-selected) {
   z-index: 3;
   padding: 4px 6px;
   border-radius: 6px;
-  background: rgba(6, 14, 28, 0.72);
+  background: rgba(5, 10, 18, calc(0.72 * min(1.35, max(0.35, var(--label-shadow-m)))));
+  box-shadow: 0 calc(4px * var(--label-shadow-m)) calc(12px * var(--label-shadow-m)) var(--tune-tile-shadow-color, rgba(14, 34, 64, 0.92));
   font-family: var(--tune-tile-font, var(--font-comic));
   color: var(--tune-tile-color, var(--accent));
 }
@@ -541,11 +559,15 @@ body.fx-dim-others .tiles-grid:hover .fs-tile:not(:hover):not(.is-selected) {
 .field-label { display: block; font-size: 11px; color: var(--muted); margin-bottom: 4px; }
 .field-input {
   width: 100%; padding: 8px 10px; border-radius: 8px;
-  border: 1px solid var(--border-sub); background: var(--bg); color: var(--text);
+  border-width: var(--level-border-width, 1.5px); border-style: solid;
+  border-color: var(--level-border-color, var(--border-sub));
+  background: var(--bg); color: var(--text);
   font-family: var(--font-ui); font-size: 13px;
 }
 .ui-btn {
-  padding: 7px 12px; border-radius: 8px; border: 1px solid var(--border);
+  padding: 7px 12px; border-radius: 8px;
+  border-width: var(--level-border-width, 1.5px); border-style: solid;
+  border-color: var(--level-border-color, var(--border));
   background: var(--tile-bg); color: var(--text); font-family: var(--font-ui);
   font-size: 12px; font-weight: 700; cursor: pointer;
 }
@@ -565,7 +587,8 @@ body.fx-dim-others .tiles-grid:hover .fs-tile:not(:hover):not(.is-selected) {
 .saved-accounts-list { display: flex; flex-wrap: wrap; gap: 6px; }
 .saved-account-chip {
   display: inline-flex; align-items: center; gap: 6px; padding: 4px 8px 4px 4px;
-  border-radius: 8px; border: 1px solid var(--border); background: var(--bg);
+  border-radius: 8px; border-width: var(--level-border-width, 1.5px); border-style: solid;
+  border-color: var(--level-border-color, var(--border)); background: var(--bg);
   color: var(--text); font-size: 11px; font-weight: 700; cursor: pointer;
 }
 .saved-account-chip img { width: 22px; height: 22px; border-radius: 5px; object-fit: cover; object-position: 50% 22%; }
@@ -586,9 +609,14 @@ body.fx-dim-others .tiles-grid:hover .fs-tile:not(:hover):not(.is-selected) {
 }
 .btn-row { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; margin-top: 4px; }
 .status-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; font-size: 11px; color: var(--muted); }
+
+/* Odstęp od ostatniej ramki równy A (--tune-frame-gap) */
 .app-credit {
-  margin-top: 12px; text-align: center; font-size: 10px;
-  letter-spacing: 0.05em; color: var(--tune-credit-color);
+  margin-top: var(--tune-frame-gap, 14px);
+  text-align: center;
+  font-size: 10px;
+  letter-spacing: 0.05em;
+  color: var(--tune-credit-color);
 }
 .app-credit--clickable { cursor: pointer; text-decoration: underline; text-decoration-color: currentColor; }
 .copy-feedback {
@@ -601,7 +629,9 @@ body.fx-dim-others .tiles-grid:hover .fs-tile:not(:hover):not(.is-selected) {
 .tune-drawer {
   position: fixed; top: 12px; right: 12px; width: 310px; max-width: calc(100vw - 24px);
   max-height: calc(100vh - 24px); overflow-y: auto; z-index: 9999; padding: 12px;
-  border-radius: 10px; background: #132f5a; color: #f4f7fb; border: 2px solid #f5c636;
+  border-radius: 10px; background: var(--surface); color: var(--text);
+  border-width: var(--level-border-width, 1.5px); border-style: solid;
+  border-color: var(--level-border-color, var(--vt-gold));
   display: flex; flex-direction: column; gap: 10px; font-family: system-ui, -apple-system, sans-serif; font-size: 13px;
 }
 .tune-drawer__head, .tune-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
@@ -610,9 +640,9 @@ body.fx-dim-others .tiles-grid:hover .fs-tile:not(:hover):not(.is-selected) {
 .tune-drawer input[type="range"] { width: 100%; cursor: pointer; }
 .tune-drawer select, .tune-drawer button {
   padding: 6px 8px; border-radius: 6px; border: 1px solid rgba(255, 255, 255, 0.25);
-  background: #0d2140; color: #fff; cursor: pointer;
+  background: var(--bg); color: var(--text); cursor: pointer;
 }
-.tune-drawer button.is-active { background: #f5c636; color: #111; font-weight: 700; }
+.tune-drawer button.is-active { background: var(--vt-gold); color: var(--accent-ink); font-weight: 700; }
 
 body.layout-mobile {
   --active-s-size: var(--mobile-s-size);
