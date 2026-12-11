@@ -1123,3 +1123,35 @@ body.frameless-main-panel .shell-card {
   top: auto;
   transform: translateY(0);
 }
+
+
+/* v16: Spójny poziom ramek, cieni i opisów dla panelu górnego, kafelków i uzupełnień */
+:root {
+  --level-border-width: 1.5px;
+  --level-border-color: var(--border);
+  --level-label-color: ;
+  --level-shadow-strength: 1;
+}
+
+.hero-header,
+.fs-tile,
+.fs-dead-tile {
+  border-width: var(--level-border-width, 1.5px);
+  border-color: var(--level-border-color, var(--border));
+}
+
+.fs-tile.is-selected {
+  border-width: 2.5px;
+  border-color: var(--vt-gold);
+  box-shadow: 0 0 0 2px var(--vt-gold), var(--tile-shadow);
+}
+
+.hero-header {
+  box-shadow: 0 calc(10px * var(--level-shadow-strength, 1)) calc(24px * var(--level-shadow-strength, 1)) rgba(6, 15, 30, calc(0.85 * min(1, var(--level-shadow-strength, 1))));
+}
+
+.fs-tile-label--top,
+.fs-tile-label--bottom,
+.fs-tile-label--overlay {
+  color: var(--level-label-color, var(--tune-tile-color, inherit));
+}

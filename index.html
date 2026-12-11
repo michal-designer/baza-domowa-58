@@ -128,6 +128,24 @@
           <input id="ctrlShowMainFrame" type="checkbox" checked>
           <span>Pokaż ramkę główną panelu (obrys i podkład)</span>
         </label>
+        <label class="tune-label">Wspólny kolor ramek poziomu (panel górny i kafelki)
+          <select id="ctrlLevelBorderColor" class="field-input">
+            <option value="">Domyślny (z wybranego motywu)</option>
+            <option value="#0E2240">Krypta ciemny (#0E2240)</option>
+            <option value="#183A6D">Krypta niebieski (#183A6D)</option>
+            <option value="#FFD23F">Złoto Krypty (#FFD23F)</option>
+            <option value="#19FF75">Zielony Krypty (#19FF75)</option>
+            <option value="#230911">Bordo nocne (#230911)</option>
+            <option value="#0C2419">Świerk ciemny (#0C2419)</option>
+            <option value="#141820">Grafit Pustkowia (#141820)</option>
+          </select>
+        </label>
+        <label class="tune-label">Grubość obrysu poziomu (px): <span id="valLevelBorderWidth">1.5</span>
+          <input id="ctrlLevelBorderWidth" type="range" min="0" max="4" step="0.5" value="1.5">
+        </label>
+        <label class="tune-label">Wspólna moc cienia poziomu: <span id="valLevelShadowStrength">1.00</span>
+          <input id="ctrlLevelShadowStrength" type="range" min="0" max="2.2" step="0.1" value="1.0">
+        </label>
       </div>
     </details>
 
@@ -365,6 +383,9 @@
       <button type="button" id="exportTuneJsonBtn" class="ui-btn">Zapisz JSON</button>
       <button type="button" id="copyTuneCssBtn" class="ui-btn ui-btn--accent">Kopiuj CSS</button>
     </div>
+    <div class="tune-row">
+      <button type="button" class="ui-btn ui-btn--danger" style="flex:1;" onclick="if(typeof openCleanupPanel==='function')openCleanupPanel();">Zarządzaj / wyczyść krypty i postacie</button>
+    </div>
     <label class="tune-label" style="margin-top:4px;">Wczytaj plik metadanych JSON
       <input id="importTuneJsonInput" class="field-input" type="file" accept=".json,application/json">
     </label>
@@ -403,23 +424,7 @@
 
       <div class="top-utility-row">
         <div id="savedAccountsBox" class="saved-accounts-list"></div>
-        <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
-          <label class="field-label" for="themeSelect" style="margin:0;">Motyw:</label>
-          <select id="themeSelect" class="field-input" style="width:auto;padding:4px 8px;font-size:11px;" onchange="onThemeChange(this.value)">
-            <option value="default">Krypta (bazowy)</option>
-            <option value="bordeaux">Bordo + Arial Narrow</option>
-            <option value="christmas">Świąteczny</option>
-            <option value="crimson_fest">Świąteczna Czerwień i Bordo</option>
-          </select>
-          <label class="field-label" for="daylightSelect" style="margin:0;">Pora dnia (Europa):</label>
-          <select id="daylightSelect" class="field-input" style="width:auto;padding:4px 8px;font-size:11px;" onchange="onDaylightChange(this.value)">
-            <option value="auto">Auto (Europa)</option>
-            <option value="day">Dzień</option>
-            <option value="night">Zmierzch / Noc</option>
-          </select>
-          <label style="display:inline-flex;align-items:center;gap:4px;cursor:pointer;font-size:11px;"><input id="noFrameToggle" type="checkbox" onchange="window.VaultCore.setNoOuterFrame(this.checked)" /><span>Bez ramki zewnętrznej</span></label>
-          <button type="button" class="ui-btn ui-btn--danger" style="padding:4px 8px;font-size:11px;" onclick="resetAllVaultsAndCharacters()">Wyczyść krypty i postacie</button>
-        </div>
+
       </div>
 
       <div id="alarmPendingBox" class="alarm-box">
@@ -432,9 +437,7 @@
       <!-- Kontrola nad kafelkami wejścia -->
       <div class="tile-controls-bar" aria-label="Kontrola kafelków wejścia">
         <div class="tile-controls-group">
-          <strong>Kafelki wejścia:</strong>
-          <button type="button" id="toggleDeadTilesBtn" class="ui-btn" style="padding:4px 8px;font-size:11px;" onclick="toggleDeadStreets()">Ślepe uliczki: WŁ.</button>
-          <button type="button" id="toggleCompactTilesBtn" class="ui-btn" style="padding:4px 8px;font-size:11px;" onclick="toggleCompactTiles()">Kafelki kompaktowe: WYŁ.</button>
+          <strong>Akcje wejścia:</strong>
         </div>
         <div class="tile-controls-group">
           <button type="button" class="ui-btn" style="padding:4px 8px;font-size:11px;" onclick="chooseEntryAction('build')">Buduj</button>
@@ -565,8 +568,8 @@
     let selectedDistance = 'near';
     let selectedAvatar = null;
     let avatarTabMode = 'preset';
-    let showDeadStreets = true;
-    let compactTilesMode = false;
+    const showDeadStreets = true;
+    const compactTilesMode = false;
 
     const DISTANCE_TILES = [
       {
@@ -1295,8 +1298,6 @@
       }
     }
 
-    document.getElementById('themeSelect').value = window.VaultCore.getActiveTheme();
-    document.getElementById('daylightSelect').value = localStorage.getItem(K.daylightOverride) || 'auto';
 
     const designerFooter = document.getElementById('designerTriggerFooter');
     if (designerFooter) {

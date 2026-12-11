@@ -55,6 +55,11 @@
     const ctrlShowMainFrame = document.getElementById('ctrlShowMainFrame');
     const ctrlTileAlignAnchor = document.getElementById('ctrlTileAlignAnchor');
 
+    const ctrlLevelBorderColor = document.getElementById('ctrlLevelBorderColor');
+    const ctrlLevelBorderWidth = document.getElementById('ctrlLevelBorderWidth');
+    const ctrlLevelShadowStrength = document.getElementById('ctrlLevelShadowStrength');
+
+
     let vpMode = 'auto';
     let hasCustomHeaderBg = false;
     let customPageBgUrl = '';
@@ -345,6 +350,18 @@
       setText('valTileGap', String(tileGapVal));
       setText('valTileShadowStrength', tileShadowStrengthVal.toFixed(2));
       setText('valTilePosY', String(tilePosYVal));
+      const lvlBorderCol = ctrlLevelBorderColor ? ctrlLevelBorderColor.value : '';
+      const lvlBorderW = ctrlLevelBorderWidth ? Number(ctrlLevelBorderWidth.value) : 1.5;
+      const lvlShadowS = ctrlLevelShadowStrength ? Number(ctrlLevelShadowStrength.value) : 1.0;
+      if (lvlBorderCol) {
+        root.style.setProperty('--level-border-color', lvlBorderCol);
+      } else {
+        root.style.removeProperty('--level-border-color');
+      }
+      root.style.setProperty('--level-border-width', lvlBorderW + 'px');
+      root.style.setProperty('--level-shadow-strength', String(lvlShadowS));
+      setText('valLevelBorderWidth', lvlBorderW.toFixed(1));
+      setText('valLevelShadowStrength', lvlShadowS.toFixed(2));
       const panelColorVal = ctrlPanelBgColor ? ctrlPanelBgColor.value : '';
       const headerShadowVal = ctrlHeaderShadowStrength ? Number(ctrlHeaderShadowStrength.value) : 1.0;
       const tileBorderVal = ctrlTileBorderColor ? ctrlTileBorderColor.value : '';
