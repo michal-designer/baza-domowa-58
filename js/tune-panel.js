@@ -7,6 +7,9 @@
     const closeBtn = document.getElementById('closeTunePanelBtn');
     const resetBtn = document.getElementById('resetTuneBtn');
     const copyBtn = document.getElementById('copyTuneCssBtn');
+    const exportJsonBtn = document.getElementById('exportTuneJsonBtn');
+    const importJsonInput = document.getElementById('importTuneJsonInput');
+    const TUNE_STORAGE_KEY = 'fs_tune_state_v10';
     const feedbackBadge = document.getElementById('copyFeedbackBadge');
     const root = document.documentElement;
 
@@ -135,6 +138,100 @@
       }
     }
 
+
+    function collectTuneState() {
+      return {
+        vpMode: vpMode,
+        breakpoint: ctrlBreakpoint ? Number(ctrlBreakpoint.value) : 760,
+        ghostFrame: Boolean(ctrlGhostFrame && ctrlGhostFrame.checked),
+        syncBgWithMain: Boolean(ctrlSyncBgWithMain && ctrlSyncBgWithMain.checked),
+        pageBgColor: ctrlPageBgColor ? ctrlPageBgColor.value : '',
+        pageBgScale: ctrlPageBgScale ? Number(ctrlPageBgScale.value) : 280,
+        pageBgOpacity: ctrlPageBgOpacity ? Number(ctrlPageBgOpacity.value) : 0.35,
+        panelBgRepeat: ctrlPanelBgRepeat ? ctrlPanelBgRepeat.value : 'repeat',
+        panelBgScale: ctrlPanelBgScale ? Number(ctrlPanelBgScale.value) : 240,
+        panelBgOpacity: ctrlPanelBgOpacity ? Number(ctrlPanelBgOpacity.value) : 0.28,
+        headerBgScale: ctrlHeaderBgScale ? Number(ctrlHeaderBgScale.value) : 0,
+        headerBgOpacity: ctrlHeaderBgOpacity ? Number(ctrlHeaderBgOpacity.value) : 0.62,
+        upperTitleText: document.getElementById('ctrlUpperTitleText') ? document.getElementById('ctrlUpperTitleText').value : '',
+        placePresetBg: document.getElementById('ctrlPlacePresetBg') ? document.getElementById('ctrlPlacePresetBg').value : 'auto',
+        tileLabelPos: ctrlTileLabelPos ? ctrlTileLabelPos.value : 'top',
+        tileMediaTop: ctrlTileMediaTop ? Number(ctrlTileMediaTop.value) : 0,
+        tileMediaBottom: ctrlTileMediaBottom ? Number(ctrlTileMediaBottom.value) : 0,
+        tilePad: ctrlTilePad ? Number(ctrlTilePad.value) : 8,
+        tileFont: ctrlTileFont ? ctrlTileFont.value : '',
+        tileFontScale: ctrlTileFontScale ? Number(ctrlTileFontScale.value) : 1,
+        bandGap: ctrlBandGap ? Number(ctrlBandGap.value) : 14,
+        frameGap: ctrlFrameGap ? Number(ctrlFrameGap.value) : 14,
+        sSize: ctrlSsize ? Number(ctrlSsize.value) : 112,
+        bandRatio: ctrlBandRatio ? Number(ctrlBandRatio.value) : 1.0,
+        titleOffset: ctrlTitleOffset ? Number(ctrlTitleOffset.value) : 0,
+        bandFont: ctrlBandFont ? ctrlBandFont.value : '',
+        bandFontSize: ctrlBandFontSize ? Number(ctrlBandFontSize.value) : 24,
+        customPageBgUrl: customPageBgUrl,
+        customPanelBgUrl: customPanelBgUrl,
+        hasCustomHeaderBg: hasCustomHeaderBg,
+        customHeaderBgCss: root.style.getPropertyValue('--header-custom-bg') || ''
+      };
+    }
+
+    function applyTuneState(st) {
+      if (!st || typeof st !== 'object') return;
+      if (st.vpMode) {
+        vpMode = st.vpMode;
+        drawer.querySelectorAll('[data-vp]').forEach(function (b) {
+          b.classList.toggle('is-active', (b.dataset.vp || 'auto') === vpMode);
+        });
+        document.body.classList.toggle('preview-mobile', vpMode === 'mobile');
+      }
+      if (ctrlBreakpoint && st.breakpoint !== undefined) ctrlBreakpoint.value = String(st.breakpoint);
+      if (ctrlGhostFrame && st.ghostFrame !== undefined) ctrlGhostFrame.checked = Boolean(st.ghostFrame);
+      if (ctrlSyncBgWithMain && st.syncBgWithMain !== undefined) ctrlSyncBgWithMain.checked = Boolean(st.syncBgWithMain);
+      if (ctrlPageBgColor && st.pageBgColor !== undefined) ctrlPageBgColor.value = st.pageBgColor;
+      if (ctrlPageBgScale && st.pageBgScale !== undefined) ctrlPageBgScale.value = String(st.pageBgScale);
+      if (ctrlPageBgOpacity && st.pageBgOpacity !== undefined) ctrlPageBgOpacity.value = String(st.pageBgOpacity);
+      if (ctrlPanelBgRepeat && st.panelBgRepeat !== undefined) ctrlPanelBgRepeat.value = st.panelBgRepeat;
+      if (ctrlPanelBgScale && st.panelBgScale !== undefined) ctrlPanelBgScale.value = String(st.panelBgScale);
+      if (ctrlPanelBgOpacity && st.panelBgOpacity !== undefined) ctrlPanelBgOpacity.value = String(st.panelBgOpacity);
+      if (ctrlHeaderBgScale && st.headerBgScale !== undefined) ctrlHeaderBgScale.value = String(st.headerBgScale);
+      if (ctrlHeaderBgOpacity && st.headerBgOpacity !== undefined) ctrlHeaderBgOpacity.value = String(st.headerBgOpacity);
+      const titleInp = document.getElementById('ctrlUpperTitleText');
+      if (titleInp && st.upperTitleText !== undefined) {
+        titleInp.value = st.upperTitleText;
+        if (typeof window.applyUpperTitleOverride === 'function') window.applyUpperTitleOverride(st.upperTitleText);
+      }
+      const presetSel = document.getElementById('ctrlPlacePresetBg');
+      if (presetSel && st.placePresetBg !== undefined) {
+        presetSel.value = st.placePresetBg;
+        if (typeof window.applyPlacePresetBg === 'function') window.applyPlacePresetBg(st.placePresetBg);
+      }
+      if (ctrlTileLabelPos && st.tileLabelPos !== undefined) ctrlTileLabelPos.value = st.tileLabelPos;
+      if (ctrlTileMediaTop && st.tileMediaTop !== undefined) ctrlTileMediaTop.value = String(st.tileMediaTop);
+      if (ctrlTileMediaBottom && st.tileMediaBottom !== undefined) ctrlTileMediaBottom.value = String(st.tileMediaBottom);
+      if (ctrlTilePad && st.tilePad !== undefined) ctrlTilePad.value = String(st.tilePad);
+      if (ctrlTileFont && st.tileFont) ctrlTileFont.value = st.tileFont;
+      if (ctrlTileFontScale && st.tileFontScale !== undefined) ctrlTileFontScale.value = String(st.tileFontScale);
+      if (ctrlBandGap && st.bandGap !== undefined) ctrlBandGap.value = String(st.bandGap);
+      if (ctrlFrameGap && st.frameGap !== undefined) ctrlFrameGap.value = String(st.frameGap);
+      if (ctrlSsize && st.sSize !== undefined) ctrlSsize.value = String(st.sSize);
+      if (ctrlBandRatio && st.bandRatio !== undefined) ctrlBandRatio.value = String(st.bandRatio);
+      if (ctrlTitleOffset && st.titleOffset !== undefined) ctrlTitleOffset.value = String(st.titleOffset);
+      if (ctrlBandFont && st.bandFont) ctrlBandFont.value = st.bandFont;
+      if (ctrlBandFontSize && st.bandFontSize !== undefined) ctrlBandFontSize.value = String(st.bandFontSize);
+      if (typeof st.customPageBgUrl === 'string') customPageBgUrl = st.customPageBgUrl;
+      if (typeof st.customPanelBgUrl === 'string') customPanelBgUrl = st.customPanelBgUrl;
+      hasCustomHeaderBg = Boolean(st.hasCustomHeaderBg && st.customHeaderBgCss);
+      if (hasCustomHeaderBg) {
+        root.style.setProperty('--header-custom-bg', st.customHeaderBgCss);
+      }
+    }
+
+    function saveTuneState() {
+      try {
+        localStorage.setItem(TUNE_STORAGE_KEY, JSON.stringify(collectTuneState()));
+      } catch (e) {}
+    }
+
     function applyValues() {
       const bpVal = ctrlBreakpoint ? Number(ctrlBreakpoint.value) : 760;
       const ghostFrame = Boolean(ctrlGhostFrame && ctrlGhostFrame.checked);
@@ -202,6 +299,7 @@
       setText('valBandFontSize', String(bandFontSizeVal));
       setText('valTilePad', String(tilePadVal));
       setText('valTileFontScale', scaleVal.toFixed(2));
+      saveTuneState();
     }
 
     if (ctrlPageBgFile) {
@@ -361,6 +459,7 @@
         drawer.querySelectorAll('[data-vp]').forEach(function (b) {
           b.classList.toggle('is-active', b.dataset.vp === 'auto');
         });
+        try { localStorage.removeItem(TUNE_STORAGE_KEY); } catch (e) {}
         applyValues();
       });
     }
@@ -395,6 +494,42 @@
           feedbackBadge.classList.remove('hidden');
           setTimeout(function () { feedbackBadge.classList.add('hidden'); }, 2200);
         }
+      });
+    }
+
+
+    try {
+      const savedRaw = localStorage.getItem(TUNE_STORAGE_KEY);
+      if (savedRaw) applyTuneState(JSON.parse(savedRaw));
+    } catch (e) {}
+
+    if (exportJsonBtn) {
+      exportJsonBtn.addEventListener('click', function () {
+        const blob = new Blob([JSON.stringify(collectTuneState(), null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'wasteland-layout-metadata.json';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      });
+    }
+
+    if (importJsonInput) {
+      importJsonInput.addEventListener('change', function (ev) {
+        const file = ev && ev.target && ev.target.files && ev.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function (loadEv) {
+          try {
+            const parsed = JSON.parse(String(loadEv.target.result || '{}'));
+            applyTuneState(parsed);
+            applyValues();
+          } catch (e) {}
+        };
+        reader.readAsText(file);
       });
     }
 

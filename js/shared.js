@@ -259,7 +259,7 @@ function fsRenderAvatarPicker(containerId, selectedSrc, onPickFnName, options) {
     const sel = src === selectedSrc ? 'is-selected' : '';
     return (
       '<button type="button" class="avatar-choice ' + sel + '" onclick="' + onPickFnName + '(\'' + src + '\')">' +
-        '<img src="' + src + '" alt="" onerror="this.style.display='none'" />' +
+        '<img src="' + src + '" alt="" onerror="this.style.display=\'none\'" />' +
       '</button>'
     );
   }).join('');
