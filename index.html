@@ -14,7 +14,6 @@
       0%, 100% { box-shadow: 0 0 0 0 rgba(255, 107, 123, 0.65); }
       50% { box-shadow: 0 0 0 8px rgba(255, 107, 123, 0); }
     }
-
     .alarm-box {
       display: none; flex-direction: column; gap: 10px; padding: 12px 14px; border-radius: 12px;
       background: rgba(107, 29, 38, 0.42); border: 1.5px solid #ff6b7b; animation: alarmPulse 1.8s infinite;
@@ -84,6 +83,14 @@
       align-items: center;
       gap: 6px;
     }
+    .distance-note {
+      font-size: 11px;
+      color: var(--muted);
+      padding: 6px 10px;
+      border-radius: 8px;
+      background: rgba(14, 34, 64, 0.48);
+      border: 1px solid var(--border-sub);
+    }
     @media (max-width: 600px) {
       .avatar-grid-all { grid-template-columns: repeat(4, minmax(0, 1fr)); }
     }
@@ -130,6 +137,37 @@
     </div>
 
     <div class="tune-group">
+      <span class="tune-label"><strong>Kafelki — opis, czcionka i grafika</strong></span>
+      <label class="tune-label">Pozycja opisu w kafelku
+        <select id="ctrlTileLabelPos" class="field-input">
+          <option value="top">Na górze (nad grafiką)</option>
+          <option value="bottom">Na dole (pod grafiką)</option>
+          <option value="overlay">Na grafice (z cieniem pod tekstem)</option>
+        </select>
+      </label>
+      <label class="tune-label">Odsunięcie grafiki od góry kafelka (px): <span id="valTileMediaTop">0</span>
+        <input id="ctrlTileMediaTop" type="range" min="0" max="28" step="1" value="0">
+      </label>
+      <label class="tune-label">Odsunięcie grafiki od dołu kafelka (px): <span id="valTileMediaBottom">0</span>
+        <input id="ctrlTileMediaBottom" type="range" min="0" max="28" step="1" value="0">
+      </label>
+      <label class="tune-label">Odsunięcie obrazka w kafelku (px): <span id="valTilePad">8</span>
+        <input id="ctrlTilePad" type="range" min="0" max="20" step="1" value="8">
+      </label>
+      <label class="tune-label">Czcionka opisów kafelków
+        <select id="ctrlTileFont" class="field-input">
+          <option value="var(--font-comic, 'Bangers', cursive, sans-serif)">Komiksowa (Bangers)</option>
+          <option value="var(--font-vt, 'Share Tech Mono', monospace)">CRT (Share Tech Mono)</option>
+          <option value="var(--font-display, 'Chakra Petch', sans-serif)">Display (Chakra Petch)</option>
+          <option value="var(--font-ui, system-ui, -apple-system, sans-serif)">UI (sans-serif)</option>
+        </select>
+      </label>
+      <label class="tune-label">Skala czcionki kafelka: <span id="valTileFontScale">1.00</span>
+        <input id="ctrlTileFontScale" type="range" min="0.75" max="1.35" step="0.05" value="1">
+      </label>
+    </div>
+
+    <div class="tune-group">
       <label class="tune-label">Odstęp góra/dół przy żółtym pasku (px): <span id="valBandGap">14</span>
         <input id="ctrlBandGap" type="range" min="0" max="32" step="1" value="14">
       </label>
@@ -158,20 +196,6 @@
       </label>
       <label class="tune-label">Wysokość / rozmiar napisu w pasie (px): <span id="valBandFontSize">24</span>
         <input id="ctrlBandFontSize" type="range" min="14" max="64" step="1" value="24">
-      </label>
-      <label class="tune-label">Odsunięcie obrazka w kafelku (px): <span id="valTilePad">8</span>
-        <input id="ctrlTilePad" type="range" min="0" max="20" step="1" value="8">
-      </label>
-      <label class="tune-label">Czcionka opisów kafelków
-        <select id="ctrlTileFont" class="field-input">
-          <option value="var(--font-comic, 'Bangers', cursive, sans-serif)">Komiksowa (Bangers)</option>
-          <option value="var(--font-vt, 'Share Tech Mono', monospace)">CRT (Share Tech Mono)</option>
-          <option value="var(--font-display, 'Chakra Petch', sans-serif)">Display (Chakra Petch)</option>
-          <option value="var(--font-ui, system-ui, -apple-system, sans-serif)">UI (sans-serif)</option>
-        </select>
-      </label>
-      <label class="tune-label">Skala czcionki kafelka: <span id="valTileFontScale">1.00</span>
-        <input id="ctrlTileFontScale" type="range" min="0.75" max="1.35" step="0.05" value="1">
       </label>
     </div>
 
@@ -256,8 +280,12 @@
         </div>
       </div>
 
-      <!-- Kafelki główne na poziomie wejścia (opis na górze, żółty) -->
+      <!-- Kafelki główne na poziomie wejścia -->
       <nav id="entryMainTilesGrid" class="tiles-grid" aria-label="Główne akcje wejścia"></nav>
+
+      <div id="distanceRelationNote" class="distance-note">
+        Relacja odległości: wybierz kafelek dystansu (BLISKO / OKOLICE / PUSTKOWIE / ORIENTACJA), aby dopasować zakres wejścia i podgląd.
+      </div>
 
       <!-- Panel kroku wybranej akcji -->
       <div id="actionStepPanel" class="stage-panel hidden">
@@ -369,10 +397,42 @@
     window.assets = window.VaultCore.assets;
 
     let selectedAction = null;
+    let selectedDistance = 'near';
     let selectedAvatar = null;
     let avatarTabMode = 'preset';
     let showDeadStreets = true;
     let compactTilesMode = false;
+
+    const DISTANCE_TILES = [
+      {
+        id: 'near',
+        label: 'BLISKO (PRÓG)',
+        img: 'assets/krypta_srodek_2.jpg',
+        fallbacks: ['assets/krypta_hall_glowny3.jpg'],
+        desc: 'Relacja odległości: BLISKO — bezpośredni próg Krypty i natychmiastowe zgłoszenie wejścia.'
+      },
+      {
+        id: 'surroundings',
+        label: 'OKOLICE KRYPTY',
+        img: 'assets/krypta_wasteland.jpg',
+        fallbacks: ['assets/krypta.jpeg'],
+        desc: 'Relacja odległości: OKOLICE KRYPTY — patrol i podgląd zewnętrznego otoczenia wejścia.'
+      },
+      {
+        id: 'wasteland',
+        label: 'DALEKIE PUSTKOWIE',
+        img: 'assets/komiksowe_pustkowie.png',
+        fallbacks: ['assets/panorama.jpg'],
+        desc: 'Relacja odległości: DALEKIE PUSTKOWIE — dalszy szlak na otwartym Wastelandzie.'
+      },
+      {
+        id: 'sector',
+        label: 'SEKTOR / TRAKT',
+        img: 'assets/panorama.jpg',
+        fallbacks: ['assets/komiksowe_pustkowie.png'],
+        desc: 'Relacja odległości: SEKTOR / TRAKT — orientacja na szlaku między pustkowiem a wejściem.'
+      }
+    ];
 
     function playBellAlarmBeep() {
       try {
@@ -473,6 +533,16 @@
       selectedAction = null;
       const panel = document.getElementById('actionStepPanel');
       if (panel) panel.classList.add('hidden');
+      renderEntryMainTiles();
+    }
+
+    function chooseDistanceRelation(distId) {
+      selectedDistance = distId;
+      const hit = DISTANCE_TILES.find(function (d) { return d.id === distId; });
+      const note = document.getElementById('distanceRelationNote');
+      if (note && hit) {
+        note.textContent = hit.desc;
+      }
       renderEntryMainTiles();
     }
 
@@ -687,7 +757,7 @@
       grid.style.setProperty('--cols', String(cols));
       const A = window.VaultCore.assets;
 
-      const mainTiles = [
+      const actionTiles = [
         window.VaultCore.renderTileItem({
           kind: 'primary',
           label: 'BUDUJE KRYPTĘ',
@@ -718,9 +788,21 @@
         })
       ];
 
+      const distTiles = DISTANCE_TILES.map(function (d) {
+        return window.VaultCore.renderTileItem({
+          kind: 'primary',
+          label: d.label,
+          img: d.img,
+          fallbacks: d.fallbacks,
+          selected: selectedDistance === d.id,
+          onclick: "chooseDistanceRelation('" + d.id + "')"
+        });
+      });
+
+      const combined = actionTiles.concat(distTiles);
       const outputTiles = showDeadStreets
-        ? window.VaultCore.fillWithDeadStreets(mainTiles, mainTiles.length, cols)
-        : mainTiles;
+        ? window.VaultCore.fillWithDeadStreets(combined, combined.length, cols)
+        : combined;
       grid.innerHTML = outputTiles.join('');
     }
 

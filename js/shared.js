@@ -307,18 +307,45 @@ function fsReadImageFileAsAvatar(file, maxSize, onDone) {
   reader.readAsDataURL(file);
 }
 
+function fsGetConfiguredLabelPos() {
+  try {
+    const sel = document.getElementById('ctrlTileLabelPos');
+    if (sel && sel.value) return sel.value;
+  } catch (e) {}
+  return null;
+}
+
 function fsRenderTileItem(cfg) {
   const kind = cfg.kind === 'secondary' ? 'secondary' : 'primary';
   const variantClass = cfg.variant === 'exit' ? ' fs-tile--exit' : '';
   const selectedClass = cfg.selected ? ' is-selected' : '';
-  const labelClass = kind === 'secondary' ? 'fs-tile-label--bottom' : 'fs-tile-label--top';
+  const overridePos = fsGetConfiguredLabelPos();
+  const effectivePos = overridePos || (kind === 'secondary' ? 'bottom' : 'top');
+
+  let labelClass = kind === 'secondary' ? 'fs-tile-label--bottom' : 'fs-tile-label--top';
+  if (effectivePos === 'overlay') {
+    labelClass = 'fs-tile-label--overlay';
+  } else if (effectivePos === 'bottom') {
+    labelClass = 'fs-tile-label--bottom';
+  } else {
+    labelClass = 'fs-tile-label--top';
+  }
+
   const labelHtml = '<div class="' + labelClass + '">' + (cfg.label || '') + '</div>';
   const fbAttr = JSON.stringify(cfg.fallbacks || []).replace(/"/g, '&quot;');
   const mediaHtml =
     '<div class="fs-tile-media">' +
       '<img class="fs-tile-img" src="' + (cfg.img || '') + '" alt="' + (cfg.label || '') + '" data-fallbacks="' + fbAttr + '" onerror="window.VaultCore.smartImgError(this)" />' +
+      (effectivePos === 'overlay' ? labelHtml : '') +
     '</div>';
-  const inner = kind === 'secondary' ? (mediaHtml + labelHtml) : (labelHtml + mediaHtml);
+
+  let inner = mediaHtml;
+  if (effectivePos === 'bottom') {
+    inner = mediaHtml + labelHtml;
+  } else if (effectivePos === 'top') {
+    inner = labelHtml + mediaHtml;
+  }
+
   const onclickAttr = cfg.onclick ? ' onclick="' + cfg.onclick + '"' : '';
   return '<button type="button" class="fs-tile' + variantClass + selectedClass + '"' + onclickAttr + '>' + inner + '</button>';
 }

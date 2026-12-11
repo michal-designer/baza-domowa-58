@@ -15,6 +15,9 @@
     const ctrlPanelBgFile = document.getElementById('ctrlPanelBgFile');
     const clearPanelBgBtn = document.getElementById('clearPanelBgBtn');
     const ctrlPanelBgOpacity = document.getElementById('ctrlPanelBgOpacity');
+    const ctrlTileLabelPos = document.getElementById('ctrlTileLabelPos');
+    const ctrlTileMediaTop = document.getElementById('ctrlTileMediaTop');
+    const ctrlTileMediaBottom = document.getElementById('ctrlTileMediaBottom');
     const ctrlBandGap = document.getElementById('ctrlBandGap');
     const ctrlFrameGap = document.getElementById('ctrlFrameGap');
     const ctrlSsize = document.getElementById('ctrlSsize');
@@ -46,6 +49,8 @@
       const bpVal = ctrlBreakpoint ? Number(ctrlBreakpoint.value) : 760;
       const ghostFrame = Boolean(ctrlGhostFrame && ctrlGhostFrame.checked);
       const panelBgOpacityVal = ctrlPanelBgOpacity ? Number(ctrlPanelBgOpacity.value) : 0.28;
+      const mediaTopVal = ctrlTileMediaTop ? Number(ctrlTileMediaTop.value) : 0;
+      const mediaBottomVal = ctrlTileMediaBottom ? Number(ctrlTileMediaBottom.value) : 0;
       const bandGapVal = ctrlBandGap ? Number(ctrlBandGap.value) : 14;
       const frameGapVal = ctrlFrameGap ? Number(ctrlFrameGap.value) : 14;
       const sSizeVal = ctrlSsize ? Number(ctrlSsize.value) : 112;
@@ -59,6 +64,8 @@
 
       root.style.setProperty('--layout-breakpoint', bpVal + 'px');
       root.style.setProperty('--panel-bg-opacity', String(panelBgOpacityVal));
+      root.style.setProperty('--tune-tile-media-top', mediaTopVal + 'px');
+      root.style.setProperty('--tune-tile-media-bottom', mediaBottomVal + 'px');
       root.style.setProperty('--tune-band-gap', bandGapVal + 'px');
       root.style.setProperty('--tune-frame-gap', frameGapVal + 'px');
       root.style.setProperty('--tune-s-size', sSizeVal + 'px');
@@ -83,6 +90,8 @@
 
       setText('valLayoutBreakpoint', String(bpVal));
       setText('valPanelBgOpacity', panelBgOpacityVal.toFixed(2));
+      setText('valTileMediaTop', String(mediaTopVal));
+      setText('valTileMediaBottom', String(mediaBottomVal));
       setText('valBandGap', String(bandGapVal));
       setText('valFrameGap', String(frameGapVal));
       setText('valSsize', String(sSizeVal));
@@ -138,7 +147,8 @@
     });
 
     [
-      ctrlBreakpoint, ctrlGhostFrame, ctrlPanelBgOpacity, ctrlBandGap, ctrlFrameGap,
+      ctrlBreakpoint, ctrlGhostFrame, ctrlPanelBgOpacity, ctrlTileLabelPos,
+      ctrlTileMediaTop, ctrlTileMediaBottom, ctrlBandGap, ctrlFrameGap,
       ctrlSsize, ctrlBandRatio, ctrlTitleOffset, ctrlBandFont, ctrlBandFontSize,
       ctrlTilePad, ctrlTileFont, ctrlTileFontScale
     ]
@@ -158,6 +168,9 @@
         if (ctrlPanelBgOpacity) ctrlPanelBgOpacity.value = '0.28';
         root.style.setProperty('--panel-bg-image', 'none');
         if (ctrlPanelBgFile) ctrlPanelBgFile.value = '';
+        if (ctrlTileLabelPos) ctrlTileLabelPos.value = 'top';
+        if (ctrlTileMediaTop) ctrlTileMediaTop.value = '0';
+        if (ctrlTileMediaBottom) ctrlTileMediaBottom.value = '0';
         if (ctrlBandGap) ctrlBandGap.value = '14';
         if (ctrlFrameGap) ctrlFrameGap.value = '14';
         if (ctrlSsize) ctrlSsize.value = '112';
@@ -186,6 +199,8 @@
           '  --tune-title-offset-y: ' + (ctrlTitleOffset ? ctrlTitleOffset.value : 0) + 'px;',
           '  --tune-band-font-size: ' + (ctrlBandFontSize ? ctrlBandFontSize.value : 24) + 'px;',
           '  --tune-tile-pad: ' + (ctrlTilePad ? ctrlTilePad.value : 8) + 'px;',
+          '  --tune-tile-media-top: ' + (ctrlTileMediaTop ? ctrlTileMediaTop.value : 0) + 'px;',
+          '  --tune-tile-media-bottom: ' + (ctrlTileMediaBottom ? ctrlTileMediaBottom.value : 0) + 'px;',
           '  --tune-tile-scale: ' + (ctrlTileFontScale ? ctrlTileFontScale.value : 1) + ';',
           '}'
         ].join('\n');

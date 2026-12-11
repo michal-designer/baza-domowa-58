@@ -59,6 +59,8 @@
   --tune-band-font: var(--font-display);
   --tune-band-font-size: 24px;
   --tune-tile-pad: 8px;
+  --tune-tile-media-top: 0px;
+  --tune-tile-media-bottom: 0px;
   --tune-tile-font: inherit;
   --tune-tile-scale: 1;
 
@@ -200,6 +202,27 @@ body.ghost-main-frame .shell-card {
   border-color: transparent;
   background-color: transparent;
   box-shadow: 0 14px 32px rgba(14, 34, 64, 0.78);
+}
+
+/* Dekoracje świąteczne na aktywnych motywach świątecznych */
+body.theme-christmas .hero-title-text::after,
+body.theme-crimson_fest .hero-title-text::after {
+  content: " 🎄";
+  font-style: normal;
+  text-shadow: none;
+}
+
+body.theme-christmas .shell-card::after,
+body.theme-crimson_fest .shell-card::after {
+  content: "🎁 ✨ 🎁";
+  position: absolute;
+  right: 14px;
+  bottom: 8px;
+  z-index: 2;
+  font-size: 13px;
+  opacity: 0.85;
+  pointer-events: none;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.65);
 }
 
 .hero-header {
@@ -431,6 +454,7 @@ body.ghost-main-frame .shell-card {
   display: grid;
   grid-template-columns: repeat(var(--cols, 4), minmax(0, 1fr));
   gap: var(--tune-frame-gap);
+  width: 100%;
 }
 
 body.compact-tiles .fs-tile,
@@ -444,7 +468,8 @@ body.compact-tiles .fs-dead-tile {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 6px;
+  gap: 4px;
+  width: 100%;
   aspect-ratio: var(--tile-aspect);
   padding: var(--tune-tile-pad);
   border-radius: 12px;
@@ -492,6 +517,8 @@ body.compact-tiles .fs-dead-tile {
   width: 100%;
   flex: 1 1 auto;
   min-height: 0;
+  margin-top: var(--tune-tile-media-top);
+  margin-bottom: var(--tune-tile-media-bottom);
   border-radius: 9px;
   border: 1px solid rgba(255, 255, 255, 0.16);
   overflow: hidden;
@@ -544,6 +571,31 @@ body.compact-tiles .fs-dead-tile {
   overflow: hidden;
   text-overflow: ellipsis;
   text-shadow: 0 0 7px var(--vt-green-glow);
+}
+
+.fs-tile-label--overlay {
+  position: absolute;
+  left: 6px;
+  right: 6px;
+  bottom: 6px;
+  z-index: 3;
+  padding: 4px 6px;
+  border-radius: 6px;
+  background: rgba(6, 14, 28, 0.72);
+  font-family: var(--tune-tile-font, var(--font-comic));
+  font-size: calc(16px * var(--active-tile-scale));
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--vt-gold);
+  line-height: 1.1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-shadow:
+    0 2px 4px rgba(0, 0, 0, 0.96),
+    1px 1px 0 #050c18,
+    0 0 10px rgba(0, 0, 0, 0.9);
 }
 
 .field-label {
