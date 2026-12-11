@@ -48,6 +48,10 @@
     const ctrlTileShadowColor = document.getElementById('ctrlTileShadowColor');
     const ctrlTileShadowStrength = document.getElementById('ctrlTileShadowStrength');
     const ctrlTilePosY = document.getElementById('ctrlTilePosY');
+    const ctrlPanelBgColor = document.getElementById('ctrlPanelBgColor');
+    const ctrlHeaderShadowStrength = document.getElementById('ctrlHeaderShadowStrength');
+    const ctrlTileBorderColor = document.getElementById('ctrlTileBorderColor');
+    const ctrlTileBarBg = document.getElementById('ctrlTileBarBg');
 
     let vpMode = 'auto';
     let hasCustomHeaderBg = false;
@@ -330,6 +334,23 @@
       setText('valTileGap', String(tileGapVal));
       setText('valTileShadowStrength', tileShadowStrengthVal.toFixed(2));
       setText('valTilePosY', String(tilePosYVal));
+      const panelColorVal = ctrlPanelBgColor ? ctrlPanelBgColor.value : '';
+      const headerShadowVal = ctrlHeaderShadowStrength ? Number(ctrlHeaderShadowStrength.value) : 1.0;
+      const tileBorderVal = ctrlTileBorderColor ? ctrlTileBorderColor.value : '';
+      const tileBarBgVal = ctrlTileBarBg ? ctrlTileBarBg.value : 'radial-gradient(circle at center, var(--crt-bg-center) 0%, var(--crt-bg-edge) 100%)';
+      if (panelColorVal) {
+        root.style.setProperty('--tune-panel-color', panelColorVal);
+      } else {
+        root.style.removeProperty('--tune-panel-color');
+      }
+      root.style.setProperty('--tune-header-shadow-strength', String(headerShadowVal));
+      if (tileBorderVal) {
+        root.style.setProperty('--tune-tile-border', tileBorderVal);
+      } else {
+        root.style.removeProperty('--tune-tile-border');
+      }
+      root.style.setProperty('--tune-tile-bar-bg', tileBarBgVal);
+      setText('valHeaderShadowStrength', headerShadowVal.toFixed(2));
       saveTuneState();
     }
 
@@ -437,7 +458,7 @@
       ctrlPanelBgOpacity, ctrlHeaderBgScale, ctrlHeaderBgOpacity, ctrlTileLabelPos,
       ctrlTileMediaTop, ctrlTileMediaBottom, ctrlBandGap, ctrlFrameGap,
       ctrlSsize, ctrlBandRatio, ctrlTitleOffset, ctrlBandFont, ctrlBandFontSize,
-      ctrlTilePad, ctrlTileFont, ctrlTileFontScale, ctrlTileGap, ctrlTileColor, ctrlTileShadowColor, ctrlTileShadowStrength, ctrlTilePosY
+      ctrlTilePad, ctrlTileFont, ctrlTileFontScale, ctrlTileGap, ctrlTileColor, ctrlTileShadowColor, ctrlTileShadowStrength, ctrlTilePosY, ctrlPanelBgColor, ctrlHeaderShadowStrength, ctrlTileBorderColor, ctrlTileBarBg
     ]
       .filter(Boolean)
       .forEach(function (el) {

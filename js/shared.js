@@ -331,7 +331,7 @@ function fsRenderTileItem(cfg) {
     labelClass = 'fs-tile-label--top';
   }
 
-  const labelHtml = '<div class="' + labelClass + '">' + (cfg.label || '') + '</div>';
+  const labelHtml = '<div class="' + labelClass + '" data-tile-label="1">' + (cfg.label || '') + '</div>';
   const fbAttr = JSON.stringify(cfg.fallbacks || []).replace(/"/g, '&quot;');
   const mediaHtml =
     '<div class="fs-tile-media">' +
