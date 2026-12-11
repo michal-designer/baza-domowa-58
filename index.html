@@ -16,12 +16,15 @@
     }
     .alarm-box {
       display: none; flex-direction: column; gap: 10px; padding: 12px 14px; border-radius: 12px;
-      background: rgba(107, 29, 38, 0.42); border: 1.5px solid #ff6b7b; animation: alarmPulse 1.8s infinite;
+      background: var(--panel-bg); border-width: var(--level-border-width, 1.5px); border-style: solid;
+      border-color: var(--level-border-color, var(--border)); animation: alarmPulse 1.8s infinite;
     }
     .alarm-box.is-visible { display: flex; }
     .alarm-call-row {
       display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
-      padding: 8px 10px; border-radius: 8px; background: rgba(17, 28, 51, 0.78); border: 1px solid var(--border-sub); font-size: 12px;
+      padding: 8px 10px; border-radius: 8px; background: var(--bg);
+      border-width: var(--level-border-width, 1.5px); border-style: solid;
+      border-color: var(--level-border-color, var(--border-sub)); font-size: 12px;
     }
     .stage-panel {
       display: flex;
@@ -30,7 +33,9 @@
       padding: 14px;
       border-radius: 12px;
       background: var(--panel-bg);
-      border: 1.5px solid var(--border-sub);
+      border-width: var(--level-border-width, 1.5px);
+      border-style: solid;
+      border-color: var(--level-border-color, var(--border));
     }
     .form-grid {
       display: grid;
@@ -48,12 +53,11 @@
       grid-template-columns: repeat(8, minmax(0, 1fr));
       gap: 6px;
     }
-    .top-utility-row {
+    .vault-residents-bar {
       display: flex;
       flex-wrap: wrap;
-      justify-content: space-between;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
       font-size: 11px;
       color: var(--muted);
     }
@@ -64,32 +68,6 @@
       gap: 6px;
       font-size: 11px;
       color: var(--muted);
-    }
-    .tile-controls-bar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding: 8px 10px;
-      border-radius: 10px;
-      background: rgba(14, 34, 64, 0.58);
-      border: 1px solid var(--border-sub);
-      font-size: 11px;
-    }
-    .tile-controls-group {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 6px;
-    }
-    .distance-note {
-      font-size: 11px;
-      color: var(--muted);
-      padding: 6px 10px;
-      border-radius: 8px;
-      background: rgba(14, 34, 64, 0.48);
-      border: 1px solid var(--border-sub);
     }
     @media (max-width: 600px) {
       .avatar-grid-all { grid-template-columns: repeat(4, minmax(0, 1fr)); }
@@ -138,7 +116,7 @@
           <input id="ctrlSpillBgToPanel" type="checkbox">
           <span>Rozlej tło strony na panel główny (brak odcięcia)</span>
         </label>
-        <label class="tune-label">Wspólny kolor ramek poziomu (panel górny i kafelki)
+        <label class="tune-label">Wspólny kolor ramek poziomu
           <select id="ctrlLevelBorderColor" class="field-input">
             <option value="">Domyślny (z wybranego motywu)</option>
             <option value="#0E2240">Krypta ciemny (#0E2240)</option>
@@ -259,8 +237,8 @@
         <label class="tune-label">Moc cienia panelu górnego: <span id="valHeaderShadowStrength">1.00</span>
           <input id="ctrlHeaderShadowStrength" type="range" min="0" max="2.2" step="0.1" value="1.0">
         </label>
-        <label class="tune-label">Odstęp góra/dół przy żółtym pasku (px): <span id="valBandGap">14</span>
-          <input id="ctrlBandGap" type="range" min="0" max="32" step="1" value="14">
+        <label class="tune-label">Odstęp góra/dół przy pasku (px): <span id="valBandGap">12</span>
+          <input id="ctrlBandGap" type="range" min="0" max="32" step="1" value="12">
         </label>
         <label class="tune-label">Odstęp od ramki / między elementami (px): <span id="valFrameGap">14</span>
           <input id="ctrlFrameGap" type="range" min="4" max="32" step="1" value="14">
@@ -268,8 +246,8 @@
         <label class="tune-label">Rozmiar grafik i loga S (px): <span id="valSsize">112</span>
           <input id="ctrlSsize" type="range" min="64" max="168" step="2" value="112">
         </label>
-        <label class="tune-label">Skala dolnego pasa względem B: <span id="valBandRatio">1.00</span>
-          <input id="ctrlBandRatio" type="range" min="0.5" max="1.6" step="0.05" value="1.0">
+        <label class="tune-label">Skala dolnego pasa względem B: <span id="valBandRatio">0.75</span>
+          <input id="ctrlBandRatio" type="range" min="0.4" max="1.6" step="0.05" value="0.75">
         </label>
         <label class="tune-label">Odchył napisu góra/dół (px): <span id="valTitleOffset">0</span>
           <input id="ctrlTitleOffset" type="range" min="-30" max="30" step="1" value="0">
@@ -282,8 +260,8 @@
             <option value="var(--font-ui, system-ui, -apple-system, sans-serif)">UI (sans-serif)</option>
           </select>
         </label>
-        <label class="tune-label">Wysokość / rozmiar napisu w pasie (px): <span id="valBandFontSize">24</span>
-          <input id="ctrlBandFontSize" type="range" min="14" max="64" step="1" value="24">
+        <label class="tune-label">Wysokość / rozmiar napisu w pasie (px): <span id="valBandFontSize">20</span>
+          <input id="ctrlBandFontSize" type="range" min="14" max="64" step="1" value="20">
         </label>
       </div>
     </details>
@@ -464,40 +442,24 @@
         </div>
       </header>
 
-      <div class="top-utility-row">
-        <div id="savedAccountsBox" class="saved-accounts-list"></div>
-      </div>
-
       <div id="alarmPendingBox" class="alarm-box">
-        <div style="font-family:var(--font-display);font-size:15px;letter-spacing:0.06em;color:#ff9aa6;">
+        <div style="font-family:var(--font-display);font-size:15px;letter-spacing:0.06em;color:var(--accent);">
           🔔 DOMOFON DO KRYPTY — OCZEKIWANIE NA ZGODĘ ADMINISTRATORA
         </div>
         <div id="alarmCallsList" style="display:flex;flex-direction:column;gap:6px;"></div>
       </div>
 
-      <div class="tile-controls-bar" aria-label="Kontrola kafelków wejścia">
-        <div class="tile-controls-group">
-          <strong>Akcje wejścia:</strong>
-        </div>
-        <div class="tile-controls-group">
-          <button type="button" class="ui-btn" style="padding:4px 8px;font-size:11px;" onclick="chooseEntryAction('build')">Buduj</button>
-          <button type="button" class="ui-btn" style="padding:4px 8px;font-size:11px;" onclick="chooseEntryAction('enter')">Wejdź</button>
-          <button type="button" class="ui-btn" style="padding:4px 8px;font-size:11px;" onclick="chooseEntryAction('intercom')">Domofon</button>
-          <button type="button" class="ui-btn" style="padding:4px 8px;font-size:11px;" onclick="openAvatarStudio()">Avatar</button>
-          <button type="button" id="clearSelectedActionBtn" class="ui-btn" style="padding:4px 8px;font-size:11px;" onclick="clearSelectedEntryAction()">Ukryj panel akcji</button>
-        </div>
-      </div>
-
       <nav id="entryMainTilesGrid" class="tiles-grid" aria-label="Główne akcje wejścia"></nav>
-
-      <div id="distanceRelationNote" class="distance-note">
-        Relacja odległości: wybierz kafelek dystansu (BLISKO / OKOLICE / PUSTKOWIE / ORIENTACJA), aby dopasować zakres wejścia i podgląd.
-      </div>
 
       <div id="actionStepPanel" class="stage-panel hidden">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
           <strong id="actionStepHeading" style="font-family:var(--font-display);font-size:15px;letter-spacing:0.06em;color:var(--accent);">AKCJA</strong>
           <button type="button" class="ui-btn" onclick="openAvatarStudio()">Wybierz / stwórz avatara</button>
+        </div>
+
+        <div id="vaultResidentsBar" class="vault-residents-bar hidden">
+          <span>Domownicy Krypty:</span>
+          <span id="vaultResidentsList" class="saved-accounts-list"></span>
         </div>
 
         <div id="freeVaultsBar" class="free-vaults-bar hidden">
@@ -512,7 +474,7 @@
           </div>
           <div>
             <label class="field-label" for="loginInput">Imię / login</label>
-            <input id="loginInput" class="field-input" type="text" placeholder="Podaj imię lub wybierz zapisane" oninput="refreshEntryUi()" />
+            <input id="loginInput" class="field-input" type="text" placeholder="Podaj imię lub wybierz z Krypty" oninput="refreshEntryUi()" />
           </div>
           <div>
             <label id="passLabel" class="field-label" for="passInput">Hasło</label>
@@ -600,42 +562,9 @@
     window.assets = window.VaultCore.assets;
 
     let selectedAction = null;
-    let selectedDistance = 'near';
     let selectedAvatar = null;
     let avatarTabMode = 'preset';
     const showDeadStreets = true;
-    const compactTilesMode = false;
-
-    const DISTANCE_TILES = [
-      {
-        id: 'near',
-        label: 'BLISKO (PRÓG)',
-        img: 'assets/krypta_srodek_2.jpg',
-        fallbacks: ['assets/krypta_hall_glowny3.jpg'],
-        desc: 'Relacja odległości: BLISKO — bezpośredni próg Krypty i natychmiastowe zgłoszenie wejścia.'
-      },
-      {
-        id: 'surroundings',
-        label: 'OKOLICE KRYPTY',
-        img: 'assets/krypta_wasteland.jpg',
-        fallbacks: ['assets/krypta.jpeg'],
-        desc: 'Relacja odległości: OKOLICE KRYPTY — patrol i podgląd zewnętrznego otoczenia wejścia.'
-      },
-      {
-        id: 'wasteland',
-        label: 'DALEKIE PUSTKOWIE',
-        img: 'assets/komiksowe_pustkowie.png',
-        fallbacks: ['assets/panorama.jpg'],
-        desc: 'Relacja odległości: DALEKIE PUSTKOWIE — dalszy szlak na otwartym Wastelandzie.'
-      },
-      {
-        id: 'sector',
-        label: 'SEKTOR / TRAKT',
-        img: 'assets/panorama.jpg',
-        fallbacks: ['assets/komiksowe_pustkowie.png'],
-        desc: 'Relacja odległości: SEKTOR / TRAKT — orientacja na szlaku między pustkowiem a wejściem.'
-      }
-    ];
 
     function playBellAlarmBeep() {
       try {
@@ -726,24 +655,6 @@
       }
     }
 
-    function clearSelectedEntryAction() {
-      selectedAction = null;
-      const panel = document.getElementById('actionStepPanel');
-      if (panel) panel.classList.add('hidden');
-      renderEntryMainTiles();
-    }
-
-    function chooseDistanceRelation(distId) {
-      selectedDistance = distId;
-      const hit = DISTANCE_TILES.find(function (d) { return d.id === distId; });
-      const note = document.getElementById('distanceRelationNote');
-      if (note && hit) {
-        note.setAttribute('data-manual-picked', '1');
-        note.textContent = hit.desc;
-      }
-      renderEntryMainTiles();
-    }
-
     function openDesignerAuth() {
       const modal = document.getElementById('designerAuthModal');
       const inp = document.getElementById('designerPassInput');
@@ -824,23 +735,67 @@
       });
     }
 
-    function renderSavedDeviceAccounts() {
-      const box = document.getElementById('savedAccountsBox');
-      if (!box) return;
-      const list = readJson(K.deviceAccounts, []);
-      if (!Array.isArray(list) || !list.length) {
-        box.innerHTML = '';
+    function getVaultResidents(vKey) {
+      const admittedMap = readJson(K.admitted, {});
+      const creatorsMap = readJson(K.creators, {});
+      const list = Array.isArray(admittedMap[vKey]) ? admittedMap[vKey].slice() : [];
+      const creatorName = creatorsMap[vKey];
+      const out = [];
+      const seen = new Set();
+
+      if (creatorName) {
+        const hit = list.find(function (p) { return p && String(p.login).toLowerCase() === String(creatorName).toLowerCase(); });
+        out.push({
+          login: creatorName,
+          avatarSrc: (hit && hit.avatarSrc) || window.VaultCore.assets.defaultAvatar
+        });
+        seen.add(String(creatorName).toLowerCase());
+      }
+
+      list.forEach(function (p) {
+        if (!p || !p.login) return;
+        const low = String(p.login).toLowerCase();
+        if (seen.has(low)) return;
+        seen.add(low);
+        out.push({
+          login: p.login,
+          avatarSrc: p.avatarSrc || window.VaultCore.assets.defaultAvatar
+        });
+      });
+
+      return out;
+    }
+
+    function renderVaultResidentsForEntry(vKey) {
+      const bar = document.getElementById('vaultResidentsBar');
+      const listEl = document.getElementById('vaultResidentsList');
+      if (!bar || !listEl) return;
+      const residents = getVaultResidents(vKey);
+      if (!residents.length || selectedAction === 'build') {
+        bar.classList.add('hidden');
+        listEl.innerHTML = '';
         return;
       }
-      box.innerHTML = list.map(function (acc, idx) {
-        const av = acc.avatarSrc || window.VaultCore.assets.whoAvatar;
+      bar.classList.remove('hidden');
+      listEl.innerHTML = residents.map(function (person, idx) {
+        const av = person.avatarSrc || window.VaultCore.assets.defaultAvatar;
         return (
-          '<button type="button" class="saved-account-chip" onclick="applySavedAccount(' + idx + ')">' +
+          '<button type="button" class="saved-account-chip" onclick="pickVaultResident(' + idx + ')">' +
             '<img src="' + av + '" alt="" onerror="this.style.display=\'none\'" />' +
-            '<span>' + acc.login + ' (' + (acc.vault || DEFAULT_VAULT) + ')</span>' +
+            '<span>' + person.login + '</span>' +
           '</button>'
         );
       }).join('');
+    }
+
+    function pickVaultResident(idx) {
+      const vKey = normalizeVault(document.getElementById('vaultInput').value, DEFAULT_VAULT);
+      const residents = getVaultResidents(vKey);
+      const person = residents[idx];
+      if (!person) return;
+      document.getElementById('loginInput').value = person.login || '';
+      if (person.avatarSrc) selectedAvatar = person.avatarSrc;
+      refreshEntryUi();
     }
 
     function openCleanupPanel() {
@@ -926,22 +881,12 @@
       }
 
       closeCleanupPanel();
-      renderSavedDeviceAccounts();
       const curVaultInput = document.getElementById('vaultInput');
-      renderBellCalls(normalizeVault(curVaultInput && curVaultInput.value, DEFAULT_VAULT));
+      const vNow = normalizeVault(curVaultInput && curVaultInput.value, DEFAULT_VAULT);
+      renderBellCalls(vNow);
+      renderVaultResidentsForEntry(vNow);
       const note = document.getElementById('entryStatusNote');
       if (note) note.textContent = 'Zaktualizowano wybrane krypty i postacie.';
-    }
-
-    function applySavedAccount(idx) {
-      const list = readJson(K.deviceAccounts, []);
-      const acc = Array.isArray(list) ? list[idx] : null;
-      if (!acc) return;
-      document.getElementById('loginInput').value = acc.login || '';
-      if (acc.vault) document.getElementById('vaultInput').value = acc.vault;
-      if (acc.avatarSrc) selectedAvatar = acc.avatarSrc;
-      if (!selectedAction) selectedAction = 'enter';
-      refreshEntryUi();
     }
 
     function renderEntryMainTiles() {
@@ -977,37 +922,15 @@
           kind: 'primary',
           label: 'STWÓRZ AVATARA',
           img: A.createAvatarTile,
-          selected: selectedAction === 'create_avatar',
+          selected: false,
           onclick: "chooseEntryAction('create_avatar')"
         })
       ];
 
-      const distTiles = DISTANCE_TILES.map(function (d) {
-        return window.VaultCore.renderTileItem({
-          kind: 'primary',
-          label: d.label,
-          img: d.img,
-          fallbacks: d.fallbacks,
-          selected: selectedDistance === d.id,
-          onclick: "chooseDistanceRelation('" + d.id + "')"
-        });
-      });
-
-      const combined = actionTiles.concat(distTiles);
-      const remainder = combined.length % Math.max(1, cols);
-      const deadCount = (showDeadStreets && remainder !== 0) ? (Math.max(1, cols) - remainder) : 0;
       const outputTiles = showDeadStreets
-        ? window.VaultCore.fillWithDeadStreets(combined, combined.length, cols)
-        : combined;
+        ? window.VaultCore.fillWithDeadStreets(actionTiles, actionTiles.length, cols)
+        : actionTiles;
       grid.innerHTML = outputTiles.join('');
-      const note = document.getElementById('distanceRelationNote');
-      if (note && !note.getAttribute('data-manual-picked')) {
-        const hit = DISTANCE_TILES.find(function (d) { return d.id === selectedDistance; }) || DISTANCE_TILES[0];
-        const deadInfo = showDeadStreets
-          ? (' Automatyczne ślepe uliczki: ' + deadCount + ' (siatka ' + cols + ' kol.).')
-          : ' Automatyczne ślepe uliczki wyłączone.';
-        note.textContent = hit.desc + deadInfo;
-      }
     }
 
     function pickSuggestedVault(vk) {
@@ -1045,7 +968,6 @@
 
     function chooseEntryAction(actionKey) {
       if (actionKey === 'create_avatar') {
-        selectedAction = selectedAction || 'enter';
         renderEntryMainTiles();
         openAvatarStudio();
         return;
@@ -1245,7 +1167,6 @@
         playBellAlarmBeep();
         note.textContent = '🔔 Wywołanie domofonem wysłane do Krypty ' + vKey + '. Zgodę wydaje administrator z wnętrza Krypty.';
         renderBellCalls(vKey);
-        renderSavedDeviceAccounts();
         return;
       }
 
@@ -1291,7 +1212,7 @@
       }
 
       syncWastelandPanorama();
-      renderSavedDeviceAccounts();
+      renderVaultResidentsForEntry(vKey);
       renderBellCalls(vKey);
 
       const sess = readJson(K.session, null);
