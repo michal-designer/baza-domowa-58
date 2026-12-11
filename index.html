@@ -720,8 +720,8 @@
       grid.innerHTML = list.map(function (src) {
         const sel = src === selectedAvatar ? 'is-selected' : '';
         return (
-          '<button type="button" class="avatar-choice ' + sel + '" onclick="pickStudioAvatar(\'' + src + '\')">' +
-            '<img src="' + src + '" alt="" onerror="this.style.display=\'none\'" />' +
+          '<button type="button" class="avatar-choice ' + sel + '" onclick="pickStudioAvatar('' + src + '')">' +
+            '<img src="' + src + '" alt="" onerror="this.style.display='none'" />' +
           '</button>'
         );
       }).join('');
@@ -784,7 +784,7 @@
         const av = person.avatarSrc || window.VaultCore.assets.defaultAvatar;
         return (
           '<button type="button" class="saved-account-chip" onclick="pickVaultResident(' + idx + ')">' +
-            '<img src="' + av + '" alt="" onerror="this.style.display=\'none\'" />' +
+            '<img src="' + av + '" alt="" onerror="this.style.display='none'" />' +
             '<span>' + person.login + '</span>' +
           '</button>'
         );
@@ -964,7 +964,7 @@
       }
 
       listEl.innerHTML =
-        '<button type="button" class="ui-btn ui-btn--accent" style="padding:4px 9px;font-size:11px;" onclick="pickSuggestedVault(\'' + nextFree + '\')">' +
+        '<button type="button" class="ui-btn ui-btn--accent" style="padding:4px 9px;font-size:11px;" onclick="pickSuggestedVault('' + nextFree + '')">' +
           'Następny wolny numer: ' + nextFree +
         '</button>';
     }
@@ -1044,14 +1044,14 @@
           ? '✅ Zgoda udzielona przez administratora (wejdź jako domownik)'
           : '🚨 Dzwoni — oczekuje na zgodę administratora wewnątrz Krypty';
         const enterBtn = c.approved
-          ? '<button type="button" class="ui-btn ui-btn--accent" onclick="enterApprovedMember(\'' + vKey + '\', ' + i + ')">Wejdź do Krypty</button>'
+          ? '<button type="button" class="ui-btn ui-btn--accent" onclick="enterApprovedMember('' + vKey + '', ' + i + ')">Wejdź do Krypty</button>'
           : '';
         return (
           '<div class="alarm-call-row">' +
             '<span><strong>' + c.login + '</strong> (Krypta ' + vKey + ') — ' + statusBadge + '</span>' +
             '<div style="display:flex;gap:6px;flex-wrap:wrap;">' +
               enterBtn +
-              '<button type="button" class="ui-btn ui-btn--danger" onclick="cancelCall(\'' + vKey + '\', ' + i + ')">Anuluj zgłoszenie</button>' +
+              '<button type="button" class="ui-btn ui-btn--danger" onclick="cancelCall('' + vKey + '', ' + i + ')">Anuluj zgłoszenie</button>' +
             '</div>' +
           '</div>'
         );

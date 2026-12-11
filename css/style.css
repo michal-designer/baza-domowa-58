@@ -241,7 +241,6 @@ body::before {
   z-index: 1;
 }
 
-/* Pokaż ramkę główną — gdy odznaczone, usuwamy ramkę/podkład panelu głównego, zachowując elementy wewnętrzne */
 body.frameless-main-panel .shell-card,
 body.no-outer-frame .shell-card {
   background: transparent;
@@ -258,7 +257,6 @@ body.spill-bg-to-panel .shell-card {
   border-color: var(--level-border-color, var(--border));
 }
 
-/* Panel górny z regulowaną przezroczystością/przyciemnieniem mapy (zarówno standardowej, jak i własnej) */
 .hero-header {
   position: relative;
   display: flex;
@@ -326,7 +324,6 @@ body.spill-bg-to-panel .shell-card {
   box-shadow: 0 2px 6px rgba(14, 34, 64, 0.65);
 }
 
-/* Dolna część panelu górnego: odstęp A nad napisem (od żółtej kreski) i odstęp A pod napisem (do ramki panelu górnego) */
 .hero-title-band {
   position: relative;
   --A-band: var(--tune-frame-gap, 14px);
@@ -458,7 +455,6 @@ body.fx-dim-others .tiles-grid:hover .fs-tile:not(:hover):not(.is-selected) {
   filter: saturate(0.72);
 }
 
-/* Kafelki na tym samym poziomie co panel górny — podciągają wspólny cień poziomu oraz cień detalu kafelka */
 .fs-tile,
 .fs-dead-tile {
   --combined-tile-shadow: calc(var(--level-shadow-strength, 1) * var(--tune-tile-shadow-strength, 1));
@@ -635,7 +631,6 @@ body.fx-dim-others .tiles-grid:hover .fs-tile:not(:hover):not(.is-selected) {
 .btn-row { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; margin-top: 4px; }
 .status-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; font-size: 11px; color: var(--muted); }
 
-/* Odstęp od ostatniej ramki równy A (--tune-frame-gap) */
 .app-credit {
   margin-top: var(--tune-frame-gap, 14px);
   text-align: center;
