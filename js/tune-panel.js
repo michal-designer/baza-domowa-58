@@ -138,21 +138,24 @@
           osc.frequency.setValueAtTime(880, now + 0.14);
           gain.gain.setValueAtTime(0.06, now);
           gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
-          osc.start(now); osc.stop(now + 0.36);
+          osc.start(now);
+          osc.stop(now + 0.36);
         } else if (type === 'door') {
           osc.type = 'sawtooth';
           osc.frequency.setValueAtTime(95, now);
           osc.frequency.linearRampToValueAtTime(52, now + 0.45);
           gain.gain.setValueAtTime(0.05, now);
           gain.gain.exponentialRampToValueAtTime(0.001, now + 0.48);
-          osc.start(now); osc.stop(now + 0.5);
+          osc.start(now);
+          osc.stop(now + 0.5);
         } else {
           osc.type = 'triangle';
           osc.frequency.setValueAtTime(210, now);
           osc.frequency.exponentialRampToValueAtTime(120, now + 0.16);
           gain.gain.setValueAtTime(0.05, now);
           gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
-          osc.start(now); osc.stop(now + 0.19);
+          osc.start(now);
+          osc.stop(now + 0.19);
         }
       } catch (e) {}
     }
@@ -173,7 +176,14 @@
       const hOp = ctrlHeaderBgOpacity ? Number(ctrlHeaderBgOpacity.value) : 0.62;
       const alphaTop = Math.max(0.08, Math.min(0.92, (1 - hOp) * 0.85 + 0.12));
       const alphaMid = Math.max(0.05, Math.min(0.85, (1 - hOp) * 0.72 + 0.08));
-      const overlay = 'linear-gradient(180deg, rgba(14, 34, 64, ' + alphaTop.toFixed(2) + ') 0%, rgba(19, 47, 90, ' + alphaMid.toFixed(2) + ') 52%, rgba(14, 34, 64, ' + alphaTop.toFixed(2) + ') 100%)';
+      const overlay =
+        'linear-gradient(180deg, rgba(14, 34, 64, ' +
+        alphaTop.toFixed(2) +
+        ') 0%, rgba(19, 47, 90, ' +
+        alphaMid.toFixed(2) +
+        ') 52%, rgba(14, 34, 64, ' +
+        alphaTop.toFixed(2) +
+        ') 100%)';
       if (hasCustomHeaderBg) {
         const customUrl = root.style.getPropertyValue('--header-custom-bg');
         if (hScale > 0) {
