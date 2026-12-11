@@ -62,6 +62,9 @@
   --tune-tile-font: inherit;
   --tune-tile-scale: 1;
 
+  --panel-bg-image: none;
+  --panel-bg-opacity: 0.28;
+
   --layout-breakpoint: 760px;
   --mobile-s-size: 76px;
   --mobile-logo-width-mult: 1.35;
@@ -110,6 +113,26 @@ body.theme-christmas {
   --exit-border: #ff6b78;
 }
 
+body.theme-crimson_fest {
+  --bg: #240810;
+  --surface: #3c0c19;
+  --tile-bg: #69142b;
+  --tile-bg-hover: #851a37;
+  --panel-bg: #4d1020;
+  --border: #e03a52;
+  --border-sub: #8f1d3b;
+  --text: #fff5f7;
+  --muted: #ffd0d8;
+  --gear-blue: #521022;
+  --accent: #ffd447;
+  --accent-shadow: #d49b18;
+  --accent-ink: #240810;
+  --vt-green: #38f288;
+  --exit-bg: #8a1524;
+  --exit-bg-hover: #a81c2e;
+  --exit-border: #ff6b7d;
+}
+
 * { box-sizing: border-box; }
 
 @keyframes hallPanVertical {
@@ -152,6 +175,24 @@ body {
   box-shadow: 0 14px 32px rgba(14, 34, 64, 0.78);
   overflow: hidden;
   transition: border-color 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease;
+}
+
+.shell-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image: var(--panel-bg-image);
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  opacity: var(--panel-bg-opacity);
+}
+
+.shell-card > * {
+  position: relative;
+  z-index: 1;
 }
 
 /* Ramka główna bez obrysu: zachowuje pełną geometrię, padding, gap i cienie */
@@ -390,6 +431,11 @@ body.ghost-main-frame .shell-card {
   display: grid;
   grid-template-columns: repeat(var(--cols, 4), minmax(0, 1fr));
   gap: var(--tune-frame-gap);
+}
+
+body.compact-tiles .fs-tile,
+body.compact-tiles .fs-dead-tile {
+  aspect-ratio: 4 / 3;
 }
 
 .fs-tile,
@@ -704,6 +750,26 @@ body.ghost-main-frame .shell-card {
   color: rgba(200, 216, 248, 0.52);
 }
 
+.app-credit--clickable {
+  cursor: pointer;
+  text-decoration: underline;
+  text-decoration-color: rgba(245, 198, 54, 0.35);
+}
+
+.app-credit--clickable:hover {
+  color: var(--vt-gold);
+}
+
+.copy-feedback {
+  margin-left: 8px;
+  padding: 4px 8px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #0e2240;
+  background: var(--vt-gold);
+}
+
 .hidden { display: none !important; }
 
 .theme-planer {
@@ -781,6 +847,16 @@ body.theme-christmas {
   background-attachment: fixed, fixed;
 }
 
+body.theme-crimson_fest {
+  background-color: #240810;
+  background-image:
+    linear-gradient(180deg, rgba(36, 8, 16, 0.74) 0%, rgba(60, 12, 25, 0.66) 55%, rgba(28, 6, 12, 0.84) 100%),
+    url('assets/tapeta_swiateczna_1.jpg');
+  background-repeat: no-repeat, repeat;
+  background-size: 100% 100%, 340px 340px;
+  background-attachment: fixed, fixed;
+}
+
 body.no-outer-frame .shell-card {
   border-color: transparent;
   box-shadow: none;
@@ -805,6 +881,10 @@ body.no-outer-frame .shell-card {
 
 .tune-toggle-wrap {
   padding: 8px 12px;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
 }
 
 .tune-drawer {
@@ -873,7 +953,6 @@ body.no-outer-frame .shell-card {
   font-weight: 700;
 }
 
-/* Układ telefonowy (wymuszony lub poniżej progu szerokości) */
 body.layout-mobile {
   --active-s-size: var(--mobile-s-size);
   --active-logo-width-mult: var(--mobile-logo-width-mult);
@@ -890,7 +969,6 @@ body.layout-mobile .hero-title-text {
   letter-spacing: 0.08em;
 }
 
-/* Szeroki ekran na telefonie (np. w poziomie): zachowuje styl/proporcje telefonu, ale poszerza logo */
 @media (orientation: landscape) {
   body.layout-mobile {
     --mobile-logo-width-mult: 2.35;

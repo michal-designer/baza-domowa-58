@@ -66,6 +66,24 @@
       font-size: 11px;
       color: var(--muted);
     }
+    .tile-controls-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: rgba(14, 34, 64, 0.58);
+      border: 1px solid var(--border-sub);
+      font-size: 11px;
+    }
+    .tile-controls-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
     @media (max-width: 600px) {
       .avatar-grid-all { grid-template-columns: repeat(4, minmax(0, 1fr)); }
     }
@@ -74,6 +92,7 @@
 <body>
   <div class="tune-toggle-wrap">
     <button type="button" id="toggleTunePanelBtn" class="ui-btn">Ustaw geometrię / wygląd</button>
+    <span id="copyFeedbackBadge" class="copy-feedback hidden">Skopiowano blok :root do schowka!</span>
   </div>
 
   <aside id="tuneDrawer" class="tune-drawer hidden" aria-label="Panel testowy geometrii i wyglądu">
@@ -95,6 +114,18 @@
       <label style="display:flex;align-items:center;gap:6px;font-size:12px;cursor:pointer;">
         <input id="ctrlGhostFrame" type="checkbox">
         <span>Ramka główna bez obrysu (zachowaj geometrie i cienie)</span>
+      </label>
+    </div>
+
+    <div class="tune-group">
+      <label class="tune-label">Podkład graficzny głównego panelu (GIF / APNG / obraz)
+        <input id="ctrlPanelBgFile" class="field-input" type="file" accept="image/*,.gif,.apng,.png,.webp">
+      </label>
+      <div class="tune-row">
+        <button type="button" id="clearPanelBgBtn" class="ui-btn" style="flex:1;">Usuń podkład panelu</button>
+      </div>
+      <label class="tune-label">Przezroczystość podkładu panelu: <span id="valPanelBgOpacity">0.28</span>
+        <input id="ctrlPanelBgOpacity" type="range" min="0.05" max="0.85" step="0.05" value="0.28">
       </label>
     </div>
 
@@ -189,6 +220,7 @@
             <option value="default">Krypta (bazowy)</option>
             <option value="bordeaux">Bordo + Arial Narrow</option>
             <option value="christmas">Świąteczny</option>
+            <option value="crimson_fest">Świąteczna Czerwień i Bordo</option>
           </select>
           <label class="field-label" for="daylightSelect" style="margin:0;">Pora dnia (Europa):</label>
           <select id="daylightSelect" class="field-input" style="width:auto;padding:4px 8px;font-size:11px;" onchange="onDaylightChange(this.value)">
@@ -206,6 +238,22 @@
           🔔 DOMOFON DO KRYPTY — OCZEKIWANIE NA ZGODĘ ADMINISTRATORA
         </div>
         <div id="alarmCallsList" style="display:flex;flex-direction:column;gap:6px;"></div>
+      </div>
+
+      <!-- Kontrola nad kafelkami wejścia -->
+      <div class="tile-controls-bar" aria-label="Kontrola kafelków wejścia">
+        <div class="tile-controls-group">
+          <strong>Kafelki wejścia:</strong>
+          <button type="button" id="toggleDeadTilesBtn" class="ui-btn" style="padding:4px 8px;font-size:11px;" onclick="toggleDeadStreets()">Ślepe uliczki: WŁ.</button>
+          <button type="button" id="toggleCompactTilesBtn" class="ui-btn" style="padding:4px 8px;font-size:11px;" onclick="toggleCompactTiles()">Kafelki kompaktowe: WYŁ.</button>
+        </div>
+        <div class="tile-controls-group">
+          <button type="button" class="ui-btn" style="padding:4px 8px;font-size:11px;" onclick="chooseEntryAction('build')">Buduj</button>
+          <button type="button" class="ui-btn" style="padding:4px 8px;font-size:11px;" onclick="chooseEntryAction('enter')">Wejdź</button>
+          <button type="button" class="ui-btn" style="padding:4px 8px;font-size:11px;" onclick="chooseEntryAction('intercom')">Domofon</button>
+          <button type="button" class="ui-btn" style="padding:4px 8px;font-size:11px;" onclick="openAvatarStudio()">Avatar</button>
+          <button type="button" id="clearSelectedActionBtn" class="ui-btn" style="padding:4px 8px;font-size:11px;" onclick="clearSelectedEntryAction()">Ukryj panel akcji</button>
+        </div>
       </div>
 
       <!-- Kafelki główne na poziomie wejścia (opis na górze, żółty) -->
@@ -246,8 +294,25 @@
       <div id="entryStatusNote" class="status-bar"></div>
     </section>
 
-    <footer class="app-credit">aplikację wykonał DESIGNER PROJEKTOWANIE i WYKONAWSTWO</footer>
+    <footer id="designerTriggerFooter" class="app-credit app-credit--clickable" title="Kliknij, aby otworzyć menu strojenia">aplikację wykonał DESIGNER PROJEKTOWANIE i WYKONAWSTWO</footer>
   </main>
+
+  <!-- Modal hasła do menu strojenia z podpisu DESIGNER -->
+  <div id="designerAuthModal" class="modal-backdrop" onclick="if(event.target===this)closeDesignerAuth()">
+    <div class="modal-card" onclick="event.stopPropagation()">
+      <div class="modal-title">DOSTĘP DO MENU STROJENIA — DESIGNER</div>
+      <div style="font-size:12px;color:var(--muted);">Podaj hasło projektanta, aby otworzyć panel ustawień geometrii i wyglądu (domyślne hasło testowe: <strong>058</strong>).</div>
+      <div>
+        <label class="field-label" for="designerPassInput">Hasło projektanta</label>
+        <input id="designerPassInput" class="field-input" type="password" placeholder="Wpisz hasło..." onkeydown="if(event.key==='Enter')submitDesignerAuth()" />
+      </div>
+      <div id="designerAuthMsg" style="font-size:12px;color:#ff9aa6;"></div>
+      <div class="btn-row">
+        <button type="button" class="ui-btn" onclick="closeDesignerAuth()">Anuluj</button>
+        <button type="button" class="ui-btn ui-btn--accent" onclick="submitDesignerAuth()">Odblokuj panel</button>
+      </div>
+    </div>
+  </div>
 
   <!-- Modal wyboru / tworzenia avatara -->
   <div id="avatarStudioModal" class="modal-backdrop" onclick="if(event.target===this)closeAvatarStudio()">
@@ -306,6 +371,8 @@
     let selectedAction = null;
     let selectedAvatar = null;
     let avatarTabMode = 'preset';
+    let showDeadStreets = true;
+    let compactTilesMode = false;
 
     function playBellAlarmBeep() {
       try {
@@ -386,6 +453,57 @@
         localStorage.setItem(K.daylightOverride, val || 'auto');
       } catch (e) {}
       syncWastelandPanorama();
+    }
+
+    function toggleDeadStreets() {
+      showDeadStreets = !showDeadStreets;
+      const btn = document.getElementById('toggleDeadTilesBtn');
+      if (btn) btn.textContent = showDeadStreets ? 'Ślepe uliczki: WŁ.' : 'Ślepe uliczki: WYŁ.';
+      renderEntryMainTiles();
+    }
+
+    function toggleCompactTiles() {
+      compactTilesMode = !compactTilesMode;
+      const btn = document.getElementById('toggleCompactTilesBtn');
+      if (btn) btn.textContent = compactTilesMode ? 'Kafelki kompaktowe: WŁ.' : 'Kafelki kompaktowe: WYŁ.';
+      document.body.classList.toggle('compact-tiles', compactTilesMode);
+    }
+
+    function clearSelectedEntryAction() {
+      selectedAction = null;
+      const panel = document.getElementById('actionStepPanel');
+      if (panel) panel.classList.add('hidden');
+      renderEntryMainTiles();
+    }
+
+    function openDesignerAuth() {
+      const modal = document.getElementById('designerAuthModal');
+      const inp = document.getElementById('designerPassInput');
+      const msg = document.getElementById('designerAuthMsg');
+      if (msg) msg.textContent = '';
+      if (inp) {
+        inp.value = '';
+        setTimeout(function () { inp.focus(); }, 30);
+      }
+      if (modal) modal.classList.add('is-open');
+    }
+
+    function closeDesignerAuth() {
+      const modal = document.getElementById('designerAuthModal');
+      if (modal) modal.classList.remove('is-open');
+    }
+
+    function submitDesignerAuth() {
+      const inp = document.getElementById('designerPassInput');
+      const msg = document.getElementById('designerAuthMsg');
+      const drawer = document.getElementById('tuneDrawer');
+      const val = inp ? String(inp.value || '').trim() : '';
+      if (val === '058' || val.toLowerCase() === 'designer') {
+        closeDesignerAuth();
+        if (drawer) drawer.classList.remove('hidden');
+      } else if (msg) {
+        msg.textContent = 'Niepoprawne hasło projektanta.';
+      }
     }
 
     function openAvatarStudio() {
@@ -600,8 +718,10 @@
         })
       ];
 
-      const filled = window.VaultCore.fillWithDeadStreets(mainTiles, mainTiles.length, cols);
-      grid.innerHTML = filled.join('');
+      const outputTiles = showDeadStreets
+        ? window.VaultCore.fillWithDeadStreets(mainTiles, mainTiles.length, cols)
+        : mainTiles;
+      grid.innerHTML = outputTiles.join('');
     }
 
     function pickSuggestedVault(vk) {
@@ -897,6 +1017,11 @@
 
     document.getElementById('themeSelect').value = window.VaultCore.getActiveTheme();
     document.getElementById('daylightSelect').value = localStorage.getItem(K.daylightOverride) || 'auto';
+
+    const designerFooter = document.getElementById('designerTriggerFooter');
+    if (designerFooter) {
+      designerFooter.addEventListener('click', openDesignerAuth);
+    }
 
     const initialSess = readJson(K.session, null);
     if (initialSess && initialSess.vault) document.getElementById('vaultInput').value = initialSess.vault;

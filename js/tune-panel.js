@@ -7,10 +7,14 @@
     const closeBtn = document.getElementById('closeTunePanelBtn');
     const resetBtn = document.getElementById('resetTuneBtn');
     const copyBtn = document.getElementById('copyTuneCssBtn');
+    const feedbackBadge = document.getElementById('copyFeedbackBadge');
     const root = document.documentElement;
 
     const ctrlBreakpoint = document.getElementById('ctrlLayoutBreakpoint');
     const ctrlGhostFrame = document.getElementById('ctrlGhostFrame');
+    const ctrlPanelBgFile = document.getElementById('ctrlPanelBgFile');
+    const clearPanelBgBtn = document.getElementById('clearPanelBgBtn');
+    const ctrlPanelBgOpacity = document.getElementById('ctrlPanelBgOpacity');
     const ctrlBandGap = document.getElementById('ctrlBandGap');
     const ctrlFrameGap = document.getElementById('ctrlFrameGap');
     const ctrlSsize = document.getElementById('ctrlSsize');
@@ -41,6 +45,7 @@
     function applyValues() {
       const bpVal = ctrlBreakpoint ? Number(ctrlBreakpoint.value) : 760;
       const ghostFrame = Boolean(ctrlGhostFrame && ctrlGhostFrame.checked);
+      const panelBgOpacityVal = ctrlPanelBgOpacity ? Number(ctrlPanelBgOpacity.value) : 0.28;
       const bandGapVal = ctrlBandGap ? Number(ctrlBandGap.value) : 14;
       const frameGapVal = ctrlFrameGap ? Number(ctrlFrameGap.value) : 14;
       const sSizeVal = ctrlSsize ? Number(ctrlSsize.value) : 112;
@@ -53,6 +58,7 @@
       const scaleVal = ctrlTileFontScale ? Number(ctrlTileFontScale.value) : 1;
 
       root.style.setProperty('--layout-breakpoint', bpVal + 'px');
+      root.style.setProperty('--panel-bg-opacity', String(panelBgOpacityVal));
       root.style.setProperty('--tune-band-gap', bandGapVal + 'px');
       root.style.setProperty('--tune-frame-gap', frameGapVal + 'px');
       root.style.setProperty('--tune-s-size', sSizeVal + 'px');
@@ -76,6 +82,7 @@
       }
 
       setText('valLayoutBreakpoint', String(bpVal));
+      setText('valPanelBgOpacity', panelBgOpacityVal.toFixed(2));
       setText('valBandGap', String(bandGapVal));
       setText('valFrameGap', String(frameGapVal));
       setText('valSsize', String(sSizeVal));
@@ -84,6 +91,28 @@
       setText('valBandFontSize', String(bandFontSizeVal));
       setText('valTilePad', String(tilePadVal));
       setText('valTileFontScale', scaleVal.toFixed(2));
+    }
+
+    if (ctrlPanelBgFile) {
+      ctrlPanelBgFile.addEventListener('change', function (ev) {
+        const file = ev && ev.target && ev.target.files && ev.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function (loadEv) {
+          const dataUrl = loadEv && loadEv.target && loadEv.target.result;
+          if (typeof dataUrl === 'string') {
+            root.style.setProperty('--panel-bg-image', "url('" + dataUrl + "')");
+          }
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    if (clearPanelBgBtn) {
+      clearPanelBgBtn.addEventListener('click', function () {
+        root.style.setProperty('--panel-bg-image', 'none');
+        if (ctrlPanelBgFile) ctrlPanelBgFile.value = '';
+      });
     }
 
     openBtn.addEventListener('click', function () {
@@ -109,8 +138,8 @@
     });
 
     [
-      ctrlBreakpoint, ctrlGhostFrame, ctrlBandGap, ctrlFrameGap, ctrlSsize,
-      ctrlBandRatio, ctrlTitleOffset, ctrlBandFont, ctrlBandFontSize,
+      ctrlBreakpoint, ctrlGhostFrame, ctrlPanelBgOpacity, ctrlBandGap, ctrlFrameGap,
+      ctrlSsize, ctrlBandRatio, ctrlTitleOffset, ctrlBandFont, ctrlBandFontSize,
       ctrlTilePad, ctrlTileFont, ctrlTileFontScale
     ]
       .filter(Boolean)
@@ -126,6 +155,9 @@
         vpMode = 'auto';
         if (ctrlBreakpoint) ctrlBreakpoint.value = '760';
         if (ctrlGhostFrame) ctrlGhostFrame.checked = false;
+        if (ctrlPanelBgOpacity) ctrlPanelBgOpacity.value = '0.28';
+        root.style.setProperty('--panel-bg-image', 'none');
+        if (ctrlPanelBgFile) ctrlPanelBgFile.value = '';
         if (ctrlBandGap) ctrlBandGap.value = '14';
         if (ctrlFrameGap) ctrlFrameGap.value = '14';
         if (ctrlSsize) ctrlSsize.value = '112';
@@ -159,6 +191,10 @@
         ].join('\n');
         if (navigator.clipboard && navigator.clipboard.writeText) {
           navigator.clipboard.writeText(snippet).catch(function () {});
+        }
+        if (feedbackBadge) {
+          feedbackBadge.classList.remove('hidden');
+          setTimeout(function () { feedbackBadge.classList.add('hidden'); }, 2200);
         }
       });
     }

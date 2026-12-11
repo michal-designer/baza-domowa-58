@@ -16,7 +16,8 @@ const FS_DEFAULT_VAULT = '001';
 const FS_THEMES = {
   default: { id: 'default', label: 'Krypta (bazowy)', bodyClass: '' },
   bordeaux: { id: 'bordeaux', label: 'Bordo + Arial Narrow', bodyClass: 'theme-bordeaux' },
-  christmas: { id: 'christmas', label: 'Świąteczny', bodyClass: 'theme-christmas' }
+  christmas: { id: 'christmas', label: 'Świąteczny', bodyClass: 'theme-christmas' },
+  crimson_fest: { id: 'crimson_fest', label: 'Świąteczna Czerwień i Bordo', bodyClass: 'theme-crimson_fest' }
 };
 
 const FS_ASSETS = {
@@ -486,7 +487,8 @@ function fsSyncResponsiveLogos(prefix) {
 }
 
 function fsIsChristmasTheme() {
-  return fsGetActiveTheme() === 'christmas';
+  const t = fsGetActiveTheme();
+  return t === 'christmas' || t === 'crimson_fest';
 }
 
 function fsGetWastelandHeaderBgSrc(prefix) {
