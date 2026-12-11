@@ -124,6 +124,10 @@
           <input id="ctrlGhostFrame" type="checkbox">
           <span>Ramka główna bez obrysu (zachowaj geometrie i cienie)</span>
         </label>
+        <label style="display:flex;align-items:center;gap:6px;font-size:12px;cursor:pointer;">
+          <input id="ctrlShowMainFrame" type="checkbox" checked>
+          <span>Pokaż ramkę główną panelu (obrys i podkład)</span>
+        </label>
       </div>
     </details>
 
@@ -136,11 +140,13 @@
         </label>
         <label class="tune-label">Kolor tła strony (gdy brak spiętej mapy)
           <select id="ctrlPageBgColor" class="field-input">
-            <option value="">Domyślny z motywu</option>
-            <option value="#061224">Głęboki granat (#061224)</option>
+            <option value="">Domyślny (z wybranego motywu)</option>
             <option value="#0E2240">Krypta ciemny (#0E2240)</option>
-            <option value="#1A0810">Bordo nocne (#1A0810)</option>
-            <option value="#081C13">Świerk ciemny (#081C13)</option>
+            <option value="#183A6D">Krypta niebieski (#183A6D)</option>
+            <option value="#FFD23F">Złoto Krypty (#FFD23F)</option>
+            <option value="#19FF75">Zielony Krypty (#19FF75)</option>
+            <option value="#230911">Bordo nocne (#230911)</option>
+            <option value="#0C2419">Świerk ciemny (#0C2419)</option>
             <option value="#141820">Grafit Pustkowia (#141820)</option>
           </select>
         </label>
@@ -183,12 +189,13 @@
         </label>
         <label class="tune-label">Kolor panelu głównego
           <select id="ctrlPanelBgColor" class="field-input">
-            <option value="">Domyślny z motywu</option>
-            <option value="#061224">Głęboki granat (#061224)</option>
+            <option value="">Domyślny (z wybranego motywu)</option>
             <option value="#0E2240">Krypta ciemny (#0E2240)</option>
             <option value="#183A6D">Krypta niebieski (#183A6D)</option>
-            <option value="#1A0810">Bordo nocne (#1A0810)</option>
-            <option value="#081C13">Świerk ciemny (#081C13)</option>
+            <option value="#FFD23F">Złoto Krypty (#FFD23F)</option>
+            <option value="#19FF75">Zielony Krypty (#19FF75)</option>
+            <option value="#230911">Bordo nocne (#230911)</option>
+            <option value="#0C2419">Świerk ciemny (#0C2419)</option>
             <option value="#141820">Grafit Pustkowia (#141820)</option>
           </select>
         </label>
@@ -288,32 +295,35 @@
         </label>
         <label class="tune-label">Kolor ramki kafelka
           <select id="ctrlTileBorderColor" class="field-input">
-            <option value="">Domyślny motywu</option>
+            <option value="">Domyślny (z wybranego motywu)</option>
+            <option value="#0E2240">Krypta ciemny (#0E2240)</option>
+            <option value="#183A6D">Krypta niebieski (#183A6D)</option>
             <option value="#FFD23F">Złoto Krypty (#FFD23F)</option>
-            <option value="#2F66B2">Niebieski Krypty (#2F66B2)</option>
             <option value="#19FF75">Zielony Krypty (#19FF75)</option>
-            <option value="#E03A52">Karmazyn (#E03A52)</option>
-            <option value="#D8E6FF">Jasny stalowy (#D8E6FF)</option>
+            <option value="#230911">Bordo nocne (#230911)</option>
+            <option value="#0C2419">Świerk ciemny (#0C2419)</option>
+            <option value="#141820">Grafit Pustkowia (#141820)</option>
           </select>
         </label>
         <label class="tune-label">Kolor czcionki w kafelku
           <select id="ctrlTileColor" class="field-input">
-            <option value="">Domyślny motywu</option>
+            <option value="">Domyślny (z wybranego motywu)</option>
+            <option value="#0E2240">Krypta ciemny (#0E2240)</option>
+            <option value="#183A6D">Krypta niebieski (#183A6D)</option>
             <option value="#FFD23F">Złoto Krypty (#FFD23F)</option>
             <option value="#19FF75">Zielony Krypty (#19FF75)</option>
-            <option value="#4CFF9F">Zielony CRT (#4CFF9F)</option>
-            <option value="#FFFFFF">Czysta biel (#FFFFFF)</option>
-            <option value="#8AD8FF">Lodowy błękit (#8AD8FF)</option>
-            <option value="#FF9AA6">Koralowy (#FF9AA6)</option>
+            <option value="#230911">Bordo nocne (#230911)</option>
+            <option value="#0C2419">Świerk ciemny (#0C2419)</option>
+            <option value="#141820">Grafit Pustkowia (#141820)</option>
           </select>
         </label>
         <label class="tune-label">Tło / monitor pod tekstem w kafelku
           <select id="ctrlTileBarBg" class="field-input">
-            <option value="radial-gradient(circle at center, var(--crt-bg-center) 0%, var(--crt-bg-edge) 100%)">Monitor CRT (domyślny)</option>
-            <option value="linear-gradient(180deg, #041A0E 0%, #09351D 100%)">Monitor Krypty (ciemna zieleń)</option>
-            <option value="linear-gradient(180deg, #07162B 0%, #0D274D 100%)">Monitor granatowy</option>
-            <option value="rgba(5, 10, 18, 0.78)">Ciemny półprzezroczysty pasek</option>
-            <option value="transparent">Bez tła (sam tekst i cień)</option>
+            <option value="crt">Monitor CRT (domyślny)</option>
+            <option value="vault_green">Monitor Krypty (ciemna zieleń)</option>
+            <option value="navy">Monitor granatowy</option>
+            <option value="dark_bar">Ciemny półprzezroczysty pasek</option>
+            <option value="none">Bez paska / monitora</option>
           </select>
         </label>
         <label class="tune-label">Kolor cienia (czcionka i podkład)
@@ -329,8 +339,16 @@
         <label class="tune-label">Moc cienia: <span id="valTileShadowStrength">1.00</span>
           <input id="ctrlTileShadowStrength" type="range" min="0" max="2.2" step="0.1" value="1.0">
         </label>
-        <label class="tune-label">Pozycja pionowa czcionki i cienia (px): <span id="valTilePosY">0</span>
-          <input id="ctrlTilePosY" type="range" min="-45" max="45" step="1" value="0">
+        <label class="tune-label">Oś / punkt odniesienia w pionie
+          <select id="ctrlTileAlignAnchor" class="field-input">
+            <option value="default">Domyślne położenie w kafelku</option>
+            <option value="axis">Oś pozioma kafelka (0px = środek, góra/dół)</option>
+            <option value="top">Od góry kafelka (+ w dół)</option>
+            <option value="bottom">Od dołu kafelka (- w górę)</option>
+          </select>
+        </label>
+        <label class="tune-label">Przesunięcie w pionie od osi / krawędzi (px): <span id="valTilePosY">0</span>
+          <input id="ctrlTilePosY" type="range" min="-80" max="80" step="1" value="0">
         </label>
       </div>
     </details>

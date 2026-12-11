@@ -52,6 +52,8 @@
     const ctrlHeaderShadowStrength = document.getElementById('ctrlHeaderShadowStrength');
     const ctrlTileBorderColor = document.getElementById('ctrlTileBorderColor');
     const ctrlTileBarBg = document.getElementById('ctrlTileBarBg');
+    const ctrlShowMainFrame = document.getElementById('ctrlShowMainFrame');
+    const ctrlTileAlignAnchor = document.getElementById('ctrlTileAlignAnchor');
 
     let vpMode = 'auto';
     let hasCustomHeaderBg = false;
@@ -250,6 +252,15 @@
       } catch (e) {}
     }
 
+
+    function resolveBarBgCss(mode) {
+      if (mode === 'vault_green') return 'linear-gradient(180deg, #041A0E 0%, #09351D 100%)';
+      if (mode === 'navy') return 'linear-gradient(180deg, #07162B 0%, #0D274D 100%)';
+      if (mode === 'dark_bar') return 'rgba(5, 10, 18, 0.78)';
+      if (mode === 'none') return 'transparent';
+      return 'radial-gradient(circle at center, var(--crt-bg-center) 0%, var(--crt-bg-edge) 100%)';
+    }
+
     function applyValues() {
       const bpVal = ctrlBreakpoint ? Number(ctrlBreakpoint.value) : 760;
       const ghostFrame = Boolean(ctrlGhostFrame && ctrlGhostFrame.checked);
@@ -337,7 +348,8 @@
       const panelColorVal = ctrlPanelBgColor ? ctrlPanelBgColor.value : '';
       const headerShadowVal = ctrlHeaderShadowStrength ? Number(ctrlHeaderShadowStrength.value) : 1.0;
       const tileBorderVal = ctrlTileBorderColor ? ctrlTileBorderColor.value : '';
-      const tileBarBgVal = ctrlTileBarBg ? ctrlTileBarBg.value : 'radial-gradient(circle at center, var(--crt-bg-center) 0%, var(--crt-bg-edge) 100%)';
+      const tileBarBgKey = ctrlTileBarBg ? ctrlTileBarBg.value : 'crt';
+      const tileBarBgVal = resolveBarBgCss(tileBarBgKey);
       if (panelColorVal) {
         root.style.setProperty('--tune-panel-color', panelColorVal);
       } else {
@@ -351,6 +363,12 @@
       }
       root.style.setProperty('--tune-tile-bar-bg', tileBarBgVal);
       setText('valHeaderShadowStrength', headerShadowVal.toFixed(2));
+      const showFrame = ctrlShowMainFrame ? Boolean(ctrlShowMainFrame.checked) : true;
+      const anchorMode = ctrlTileAlignAnchor ? ctrlTileAlignAnchor.value : 'default';
+      document.body.classList.toggle('frameless-main-panel', !showFrame);
+      document.querySelectorAll('.fs-tile').forEach(function (t) {
+        t.setAttribute('data-tile-anchor', anchorMode);
+      });
       saveTuneState();
     }
 

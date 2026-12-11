@@ -1088,3 +1088,38 @@ body.preview-mobile main {
 .tune-acc:not([open]) .tune-acc__summary::before {
   content: "▸ ";
 }
+
+
+/* v15: Wyraźny przełącznik ramki głównego panelu + pełne pozycjonowanie względem osi / góry / dołu kafla */
+body.frameless-main-panel .shell-card {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+}
+
+.fs-tile[data-tile-anchor="axis"] [data-tile-label="1"],
+.fs-tile[data-tile-anchor="top"] [data-tile-label="1"],
+.fs-tile[data-tile-anchor="bottom"] [data-tile-label="1"] {
+  position: absolute;
+  left: 6px;
+  right: 6px;
+  z-index: 4;
+}
+
+.fs-tile[data-tile-anchor="axis"] [data-tile-label="1"] {
+  top: calc(50% + var(--tune-tile-pos-y, 0px));
+  bottom: auto;
+  transform: translateY(-50%);
+}
+
+.fs-tile[data-tile-anchor="top"] [data-tile-label="1"] {
+  top: calc(6px + var(--tune-tile-pos-y, 0px));
+  bottom: auto;
+  transform: translateY(0);
+}
+
+.fs-tile[data-tile-anchor="bottom"] [data-tile-label="1"] {
+  bottom: calc(6px - var(--tune-tile-pos-y, 0px));
+  top: auto;
+  transform: translateY(0);
+}

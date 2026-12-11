@@ -347,7 +347,7 @@ function fsRenderTileItem(cfg) {
   }
 
   const onclickAttr = cfg.onclick ? ' onclick="' + cfg.onclick + '"' : '';
-  return '<button type="button" class="fs-tile' + variantClass + selectedClass + '"' + onclickAttr + '>' + inner + '</button>';
+  return '<button type="button" class="fs-tile' + variantClass + selectedClass + '" data-tile-anchor="default"' + onclickAttr + '>' + inner + '</button>';
 }
 
 function fsFillWithDeadStreets(itemsHtml, totalExistingCount, cols) {
