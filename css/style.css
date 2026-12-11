@@ -26,12 +26,13 @@
   --vt-gold-dark: #D9A420;
   --vt-yellow-official: #F7D117;
 
+  /* Domyślny styl startowy: Krypta granat + złoto */
   --bg: #0E2240;
   --surface: #183A6D;
   --tile-bg: #1A477A;
   --tile-bg-hover: #0066B1;
   --panel-bg: #132F5A;
-  --border: #2F66B2;
+  --border: #F5C636;
   --border-sub: #224B87;
   --text: #F4F7FF;
   --muted: #C8D8F8;
@@ -75,20 +76,22 @@
   --tune-band-ratio: 0.65;
   --tune-title-offset-y: 0px;
   --tune-band-font: var(--font-display);
-  --tune-band-font-size: 24px;
+  --tune-band-font-size: 34px;
   --tune-tile-pad: 8px;
   --tune-tile-media-top: 0px;
   --tune-tile-media-bottom: 0px;
-  --tune-tile-font: inherit;
+  --tune-tile-font: var(--font-display);
   --tune-tile-scale: 1;
 
   --panel-bg-image: none;
   --panel-bg-opacity: 0.28;
   --panel-bg-repeat: repeat;
   --panel-bg-size: 240px 240px;
-  --header-custom-bg: none;
+
+  --header-bg-url: none;
   --header-bg-repeat: no-repeat;
-  --header-bg-size: 100% 100%, 165% auto;
+  --header-bg-size: cover;
+  --header-bg-opacity: 0.62;
 
   --layout-breakpoint: 760px;
   --mobile-s-size: 76px;
@@ -238,19 +241,24 @@ body::before {
   z-index: 1;
 }
 
+/* Pokaż ramkę główną — gdy odznaczone, usuwamy ramkę/podkład panelu głównego, zachowując elementy wewnętrzne */
 body.frameless-main-panel .shell-card,
+body.no-outer-frame .shell-card {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+}
 body.frameless-main-panel .shell-card::before,
-body.spill-bg-to-panel .shell-card,
-body.spill-bg-to-panel .shell-card::before,
-body.no-outer-frame .shell-card,
 body.no-outer-frame .shell-card::before {
-  background: transparent !important;
-  background-image: none !important;
-  border-color: transparent !important;
-  box-shadow: none !important;
+  opacity: 0;
 }
 
-/* Panel górny — ten sam odstęp od krawędzi zewnętrznej (A = --tune-frame-gap) w górę i w dół od kreski */
+body.spill-bg-to-panel .shell-card {
+  background: transparent;
+  border-color: var(--level-border-color, var(--border));
+}
+
+/* Panel górny z regulowaną przezroczystością/przyciemnieniem mapy (zarówno standardowej, jak i własnej) */
 .hero-header {
   position: relative;
   display: flex;
@@ -259,16 +267,34 @@ body.no-outer-frame .shell-card::before {
   gap: 0;
   border-radius: 12px;
   background-color: var(--bg);
-  background-image: linear-gradient(180deg, rgba(14, 34, 64, 0.58) 0%, rgba(19, 47, 90, 0.48) 52%, rgba(14, 34, 64, 0.72) 100%);
-  background-size: var(--header-bg-size);
-  background-position: center, 0% 50%;
-  background-repeat: var(--header-bg-repeat), no-repeat;
-  animation: heroBandPan 20s ease-in-out infinite alternate;
   border-width: var(--level-border-width, 1.5px);
   border-style: solid;
   border-color: var(--level-border-color, var(--border));
   box-shadow: 0 calc(10px * var(--level-shadow-strength, 1) * var(--tune-header-shadow-strength, 1)) calc(24px * var(--level-shadow-strength, 1) * var(--tune-header-shadow-strength, 1)) rgba(6, 15, 30, calc(0.85 * min(1, var(--level-shadow-strength, 1) * var(--tune-header-shadow-strength, 1))));
   overflow: hidden;
+}
+
+.hero-header::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image: var(--header-bg-url);
+  background-repeat: var(--header-bg-repeat);
+  background-size: var(--header-bg-size);
+  background-position: 50% 50%;
+  opacity: var(--header-bg-opacity, 0.62);
+  animation: heroBandPan 20s ease-in-out infinite alternate;
+}
+
+.hero-header::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgba(14, 34, 64, 0.42) 0%, rgba(14, 34, 64, 0.25) 50%, rgba(14, 34, 64, 0.55) 100%);
 }
 
 .hero-header > * {
@@ -300,12 +326,12 @@ body.no-outer-frame .shell-card::before {
   box-shadow: 0 2px 6px rgba(14, 34, 64, 0.65);
 }
 
-/* Dolna część panelu górnego: równy odstęp A od żółtej kreski i od ramki, wysokość dopasowana pod (wysokość pasa - 2*A) */
+/* Dolna część panelu górnego: odstęp A nad napisem (od żółtej kreski) i odstęp A pod napisem (do ramki panelu górnego) */
 .hero-title-band {
   position: relative;
   --A-band: var(--tune-frame-gap, 14px);
-  --band-box-h: max(32px, calc(var(--tune-band-ratio) * (var(--A-band) + var(--active-s-size) + var(--A-band))));
-  min-height: calc(var(--band-box-h) + 2 * var(--A-band));
+  --band-h: max(42px, calc(var(--tune-band-ratio) * (var(--A-band) + var(--active-s-size) + var(--A-band))));
+  min-height: calc(var(--band-h) + 2 * var(--A-band));
   width: 100%;
   display: flex;
   align-items: center;
@@ -320,9 +346,8 @@ body.no-outer-frame .shell-card::before {
 }
 
 .hero-title-text {
-  --max-fit-font: max(12px, calc(var(--band-box-h) - 2 * var(--tune-frame-gap, 14px)));
   font-family: var(--tune-band-font);
-  font-size: min(var(--tune-band-font-size), var(--max-fit-font));
+  font-size: var(--tune-band-font-size);
   font-weight: 700;
   font-style: italic;
   letter-spacing: 0.12em;
