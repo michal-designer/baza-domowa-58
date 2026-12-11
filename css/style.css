@@ -66,6 +66,11 @@
 
   --panel-bg-image: none;
   --panel-bg-opacity: 0.28;
+  --panel-bg-repeat: repeat;
+  --panel-bg-size: 240px 240px;
+  --header-custom-bg: none;
+  --header-bg-repeat: no-repeat;
+  --header-bg-size: 100% 100%, 165% auto;
 
   --layout-breakpoint: 760px;
   --mobile-s-size: 76px;
@@ -186,9 +191,9 @@ body {
   z-index: 0;
   pointer-events: none;
   background-image: var(--panel-bg-image);
-  background-size: cover;
-  background-position: center;
-  background-repeat: no-repeat;
+  background-size: var(--panel-bg-size);
+  background-position: top left;
+  background-repeat: var(--panel-bg-repeat);
   opacity: var(--panel-bg-opacity);
 }
 
@@ -234,8 +239,9 @@ body.theme-crimson_fest .shell-card::after {
   border-radius: 12px;
   background-color: #0E2240;
   background-image: linear-gradient(180deg, rgba(14, 34, 64, 0.62) 0%, rgba(19, 47, 90, 0.54) 52%, rgba(14, 34, 64, 0.76) 100%);
-  background-size: 100% 100%, 165% auto;
+  background-size: var(--header-bg-size);
   background-position: center, 0% 50%;
+  background-repeat: var(--header-bg-repeat), no-repeat;
   animation: heroBandPan 20s ease-in-out infinite alternate;
   border: 2px solid #09172B;
   box-shadow: 0 10px 24px rgba(6, 15, 30, 0.85), var(--tile-shadow);
@@ -1033,4 +1039,32 @@ body.preview-mobile main {
   max-width: 412px;
   margin-left: auto;
   margin-right: auto;
+}
+
+.tune-acc {
+  border-top: 1px solid rgba(255, 255, 255, 0.16);
+  padding-top: 6px;
+}
+
+.tune-acc__summary {
+  cursor: pointer;
+  font-weight: 700;
+  font-size: 12px;
+  color: var(--vt-gold);
+  list-style: none;
+  padding: 4px 2px;
+  user-select: none;
+}
+
+.tune-acc__summary::-webkit-details-marker {
+  display: none;
+}
+
+.tune-acc__summary::before {
+  content: "▾ ";
+  display: inline-block;
+}
+
+.tune-acc:not([open]) .tune-acc__summary::before {
+  content: "▸ ";
 }

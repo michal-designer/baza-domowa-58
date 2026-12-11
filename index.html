@@ -108,96 +108,135 @@
       <button type="button" id="closeTunePanelBtn" class="ui-btn">Zamknij</button>
     </div>
 
-    <div class="tune-group">
-      <span class="tune-label">Urządzenie / układ</span>
-      <div class="tune-row">
-        <button type="button" data-vp="auto" class="ui-btn is-active">Auto (próg)</button>
-        <button type="button" data-vp="desktop" class="ui-btn">Komputer</button>
-        <button type="button" data-vp="mobile" class="ui-btn">Telefon</button>
+    <!-- 1. GŁÓWNA OPRAWA GRAFICZNA -->
+    <details class="tune-acc" open>
+      <summary class="tune-acc__summary">1. Główna oprawa graficzna</summary>
+      <div class="tune-group">
+        <span class="tune-label">Urządzenie / układ</span>
+        <div class="tune-row">
+          <button type="button" data-vp="auto" class="ui-btn is-active">Auto (próg)</button>
+          <button type="button" data-vp="desktop" class="ui-btn">Komputer</button>
+          <button type="button" data-vp="mobile" class="ui-btn">Telefon</button>
+        </div>
+        <label class="tune-label">Próg przeskoku szerokości układu (px): <span id="valLayoutBreakpoint">760</span>
+          <input id="ctrlLayoutBreakpoint" type="range" min="480" max="1024" step="10" value="760">
+        </label>
+        <label style="display:flex;align-items:center;gap:6px;font-size:12px;cursor:pointer;">
+          <input id="ctrlGhostFrame" type="checkbox">
+          <span>Ramka główna bez obrysu (zachowaj geometrie i cienie)</span>
+        </label>
       </div>
-      <label class="tune-label">Próg przeskoku szerokości układu (px): <span id="valLayoutBreakpoint">760</span>
-        <input id="ctrlLayoutBreakpoint" type="range" min="480" max="1024" step="10" value="760">
-      </label>
-      <label style="display:flex;align-items:center;gap:6px;font-size:12px;cursor:pointer;">
-        <input id="ctrlGhostFrame" type="checkbox">
-        <span>Ramka główna bez obrysu (zachowaj geometrie i cienie)</span>
-      </label>
-    </div>
+    </details>
 
-    <div class="tune-group">
-      <label class="tune-label">Podkład graficzny głównego panelu (GIF / APNG / obraz)
-        <input id="ctrlPanelBgFile" class="field-input" type="file" accept="image/*,.gif,.apng,.png,.webp">
-      </label>
-      <div class="tune-row">
-        <button type="button" id="clearPanelBgBtn" class="ui-btn" style="flex:1;">Usuń podkład panelu</button>
+    <!-- 2. TŁO (PANEL GŁÓWNY — POWTARZALNA MAPA / SKALOWANIE) -->
+    <details class="tune-acc" open>
+      <summary class="tune-acc__summary">2. Tło (panel główny / mapa)</summary>
+      <div class="tune-group">
+        <label class="tune-label">Podkład / mapa panelu głównego (GIF / APNG / obraz)
+          <input id="ctrlPanelBgFile" class="field-input" type="file" accept="image/*,.gif,.apng,.png,.webp">
+        </label>
+        <div class="tune-row">
+          <button type="button" id="clearPanelBgBtn" class="ui-btn" style="flex:1;">Usuń podkład tła</button>
+        </div>
+        <label class="tune-label">Tryb wypełnienia tła / mapy
+          <select id="ctrlPanelBgRepeat" class="field-input">
+            <option value="repeat">Powtarzalna mapa (tile / repeat)</option>
+            <option value="cover">Dopasuj pełny obszar (cover)</option>
+            <option value="contain">Wpisz w całości (contain)</option>
+          </select>
+        </label>
+        <label class="tune-label">Skala / rozmiar mapy powtarzalnej (px): <span id="valPanelBgScale">240</span>
+          <input id="ctrlPanelBgScale" type="range" min="48" max="720" step="8" value="240">
+        </label>
+        <label class="tune-label">Przezroczystość tła / mapy: <span id="valPanelBgOpacity">0.28</span>
+          <input id="ctrlPanelBgOpacity" type="range" min="0.05" max="0.95" step="0.05" value="0.28">
+        </label>
       </div>
-      <label class="tune-label">Przezroczystość podkładu panelu: <span id="valPanelBgOpacity">0.28</span>
-        <input id="ctrlPanelBgOpacity" type="range" min="0.05" max="0.85" step="0.05" value="0.28">
-      </label>
-    </div>
+    </details>
 
-    <div class="tune-group">
-      <span class="tune-label"><strong>Kafelki — opis, czcionka i grafika</strong></span>
-      <label class="tune-label">Pozycja opisu w kafelku
-        <select id="ctrlTileLabelPos" class="field-input">
-          <option value="top">Na górze (nad grafiką)</option>
-          <option value="bottom">Na dole (pod grafiką)</option>
-          <option value="overlay">Na grafice (z cieniem pod tekstem)</option>
-        </select>
-      </label>
-      <label class="tune-label">Odsunięcie grafiki od góry kafelka (px): <span id="valTileMediaTop">0</span>
-        <input id="ctrlTileMediaTop" type="range" min="0" max="28" step="1" value="0">
-      </label>
-      <label class="tune-label">Odsunięcie grafiki od dołu kafelka (px): <span id="valTileMediaBottom">0</span>
-        <input id="ctrlTileMediaBottom" type="range" min="0" max="28" step="1" value="0">
-      </label>
-      <label class="tune-label">Odsunięcie obrazka w kafelku (px): <span id="valTilePad">8</span>
-        <input id="ctrlTilePad" type="range" min="0" max="20" step="1" value="8">
-      </label>
-      <label class="tune-label">Czcionka opisów kafelków
-        <select id="ctrlTileFont" class="field-input">
-          <option value="var(--font-comic, 'Bangers', cursive, sans-serif)">Komiksowa (Bangers)</option>
-          <option value="var(--font-vt, 'Share Tech Mono', monospace)">CRT (Share Tech Mono)</option>
-          <option value="var(--font-display, 'Chakra Petch', sans-serif)">Display (Chakra Petch)</option>
-          <option value="var(--font-ui, system-ui, -apple-system, sans-serif)">UI (sans-serif)</option>
-        </select>
-      </label>
-      <label class="tune-label">Skala czcionki kafelka: <span id="valTileFontScale">1.00</span>
-        <input id="ctrlTileFontScale" type="range" min="0.75" max="1.35" step="0.05" value="1">
-      </label>
-    </div>
+    <!-- 3. PANEL GÓRNY (Z LOGO / BANEREM / PODKŁADEM) -->
+    <details class="tune-acc" open>
+      <summary class="tune-acc__summary">3. Panel górny (logo i podkład)</summary>
+      <div class="tune-group">
+        <label class="tune-label">Podkład graficzny panelu górnego (GIF / APNG / obraz)
+          <input id="ctrlHeaderBgFile" class="field-input" type="file" accept="image/*,.gif,.apng,.png,.webp">
+        </label>
+        <div class="tune-row">
+          <button type="button" id="clearHeaderBgBtn" class="ui-btn" style="flex:1;">Przywróć podkład fazy</button>
+        </div>
+        <label class="tune-label">Skala / powtarzanie podkładu górnego (px, 0 = cover): <span id="valHeaderBgScale">0</span>
+          <input id="ctrlHeaderBgScale" type="range" min="0" max="480" step="8" value="0">
+        </label>
+        <label class="tune-label">Odstęp góra/dół przy żółtym pasku (px): <span id="valBandGap">14</span>
+          <input id="ctrlBandGap" type="range" min="0" max="32" step="1" value="14">
+        </label>
+        <label class="tune-label">Odstęp od ramki / między elementami (px): <span id="valFrameGap">14</span>
+          <input id="ctrlFrameGap" type="range" min="4" max="32" step="1" value="14">
+        </label>
+        <label class="tune-label">Rozmiar grafik i loga S (px): <span id="valSsize">112</span>
+          <input id="ctrlSsize" type="range" min="64" max="168" step="2" value="112">
+        </label>
+        <label class="tune-label">Skala dolnego pasa względem B: <span id="valBandRatio">1.00</span>
+          <input id="ctrlBandRatio" type="range" min="0.5" max="1.6" step="0.05" value="1.0">
+        </label>
+        <label class="tune-label">Odchył napisu góra/dół (px): <span id="valTitleOffset">0</span>
+          <input id="ctrlTitleOffset" type="range" min="-30" max="30" step="1" value="0">
+        </label>
+        <label class="tune-label">Czcionka w dolnym pasie
+          <select id="ctrlBandFont" class="field-input">
+            <option value="var(--font-display, 'Chakra Petch', sans-serif)">Display (Chakra Petch)</option>
+            <option value="var(--font-comic, 'Bangers', cursive, sans-serif)">Komiksowa (Bangers)</option>
+            <option value="var(--font-vt, 'Share Tech Mono', monospace)">CRT (Share Tech Mono)</option>
+            <option value="var(--font-ui, system-ui, -apple-system, sans-serif)">UI (sans-serif)</option>
+          </select>
+        </label>
+        <label class="tune-label">Wysokość / rozmiar napisu w pasie (px): <span id="valBandFontSize">24</span>
+          <input id="ctrlBandFontSize" type="range" min="14" max="64" step="1" value="24">
+        </label>
+      </div>
+    </details>
 
-    <div class="tune-group">
-      <label class="tune-label">Odstęp góra/dół przy żółtym pasku (px): <span id="valBandGap">14</span>
-        <input id="ctrlBandGap" type="range" min="0" max="32" step="1" value="14">
-      </label>
-      <label class="tune-label">Odstęp od ramki / między elementami (px): <span id="valFrameGap">14</span>
-        <input id="ctrlFrameGap" type="range" min="4" max="32" step="1" value="14">
-      </label>
-      <label class="tune-label">Rozmiar grafik i loga S (px): <span id="valSsize">112</span>
-        <input id="ctrlSsize" type="range" min="64" max="168" step="2" value="112">
-      </label>
-      <label class="tune-label">Skala dolnego pasa względem B: <span id="valBandRatio">1.00</span>
-        <input id="ctrlBandRatio" type="range" min="0.5" max="1.6" step="0.05" value="1.0">
-      </label>
-      <label class="tune-label">Odchył napisu góra/dół (px): <span id="valTitleOffset">0</span>
-        <input id="ctrlTitleOffset" type="range" min="-30" max="30" step="1" value="0">
-      </label>
-    </div>
+    <!-- 4. KAFELKI GŁÓWNE -->
+    <details class="tune-acc" open>
+      <summary class="tune-acc__summary">4. Kafelki główne</summary>
+      <div class="tune-group">
+        <label class="tune-label">Pozycja opisu w kafelku
+          <select id="ctrlTileLabelPos" class="field-input">
+            <option value="top">Na górze (nad grafiką)</option>
+            <option value="bottom">Na dole (pod grafiką)</option>
+            <option value="overlay">Na grafice (z cieniem pod tekstem)</option>
+          </select>
+        </label>
+        <label class="tune-label">Odsunięcie grafiki od góry kafelka (px): <span id="valTileMediaTop">0</span>
+          <input id="ctrlTileMediaTop" type="range" min="0" max="28" step="1" value="0">
+        </label>
+        <label class="tune-label">Odsunięcie grafiki od dołu kafelka (px): <span id="valTileMediaBottom">0</span>
+          <input id="ctrlTileMediaBottom" type="range" min="0" max="28" step="1" value="0">
+        </label>
+        <label class="tune-label">Odsunięcie obrazka w kafelku (px): <span id="valTilePad">8</span>
+          <input id="ctrlTilePad" type="range" min="0" max="20" step="1" value="8">
+        </label>
+        <label class="tune-label">Czcionka opisów kafelków
+          <select id="ctrlTileFont" class="field-input">
+            <option value="var(--font-comic, 'Bangers', cursive, sans-serif)">Komiksowa (Bangers)</option>
+            <option value="var(--font-vt, 'Share Tech Mono', monospace)">CRT (Share Tech Mono)</option>
+            <option value="var(--font-display, 'Chakra Petch', sans-serif)">Display (Chakra Petch)</option>
+            <option value="var(--font-ui, system-ui, -apple-system, sans-serif)">UI (sans-serif)</option>
+          </select>
+        </label>
+        <label class="tune-label">Skala czcionki kafelka: <span id="valTileFontScale">1.00</span>
+          <input id="ctrlTileFontScale" type="range" min="0.75" max="1.35" step="0.05" value="1">
+        </label>
+      </div>
+    </details>
 
-    <div class="tune-group">
-      <label class="tune-label">Czcionka w dolnym pasie
-        <select id="ctrlBandFont" class="field-input">
-          <option value="var(--font-display, 'Chakra Petch', sans-serif)">Display (Chakra Petch)</option>
-          <option value="var(--font-comic, 'Bangers', cursive, sans-serif)">Komiksowa (Bangers)</option>
-          <option value="var(--font-vt, 'Share Tech Mono', monospace)">CRT (Share Tech Mono)</option>
-          <option value="var(--font-ui, system-ui, -apple-system, sans-serif)">UI (sans-serif)</option>
-        </select>
-      </label>
-      <label class="tune-label">Wysokość / rozmiar napisu w pasie (px): <span id="valBandFontSize">24</span>
-        <input id="ctrlBandFontSize" type="range" min="14" max="64" step="1" value="24">
-      </label>
-    </div>
+    <!-- 5. KAFELKI PODRZĘDNE (ZAREZERWOWANE / DO KOLEJNYCH WIDOKÓW) -->
+    <details class="tune-acc">
+      <summary class="tune-acc__summary">5. Kafelki podrzędne (rezerwa)</summary>
+      <div class="tune-group">
+        <div style="font-size:11px;color:var(--muted);">Osobna sekcja zarezerwowana pod kafelki podrzędne / kalendarza w kolejnych planszach bez mieszania z kafelkami głównymi.</div>
+      </div>
+    </details>
 
     <div class="tune-row">
       <button type="button" id="resetTuneBtn" class="ui-btn">Reset</button>
@@ -608,7 +647,7 @@
       grid.innerHTML = list.map(function (src) {
         const sel = src === selectedAvatar ? 'is-selected' : '';
         return (
-          '<button type="button" class="avatar-choice ' + sel + '" onclick="pickStudioAvatar('' + src + '')">' +
+          '<button type="button" class="avatar-choice ' + sel + '" onclick="pickStudioAvatar(\'' + src + '\')">' +
             '<img src="' + src + '" alt="" onerror="this.style.display='none'" />' +
           '</button>'
         );
