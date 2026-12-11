@@ -1,5 +1,5 @@
+/* === PANEL TESTU GEOMETRII I WYGLĄDU === */
 :root {
-  /* Paleta Vault-Tec */
   --vt-blue: #183A6D;
   --vt-blue-official: #1A477A;
   --vt-blue-bright: #0066B1;
@@ -8,7 +8,6 @@
   --vt-gold-dark: #D9A420;
   --vt-yellow-official: #F7D117;
 
-  /* Motyw bazowy */
   --bg: #0E2240;
   --surface: #183A6D;
   --tile-bg: #1A477A;
@@ -23,7 +22,6 @@
   --accent-shadow: #D9A420;
   --accent-ink: #0E2240;
 
-  /* Phosphor Green / RobCo CRT */
   --crt-bg-center: #0D2612;
   --crt-bg-edge: #061409;
   --vt-green: #28F078;
@@ -47,13 +45,11 @@
   --H-dol: calc(0.6 * var(--B));
   --f-opis: max(12px, calc(var(--H-dol) - 2 * var(--A)));
 
-  /* Fonty: 04 Slanted 3D Retro-Futurism + 12 Bold Comic + 01 Share Tech Mono CRT */
   --font-display: 'Chakra Petch', 'Futura Condensed ExtraBold', 'Arial Narrow', Impact, sans-serif;
   --font-comic: 'Bangers', 'Comic Sans MS', 'Chakra Petch', cursive, sans-serif;
   --font-ui: 'Chakra Petch', 'Gill Sans', 'Trebuchet MS', system-ui, sans-serif;
   --font-vt: 'Share Tech Mono', 'VT323', 'Courier New', monospace;
 
-  /* Zmienne podglądu na żywo z panelu testowego */
   --tune-a: 14px;
   --tune-s-max: 112px;
   --tune-band-ratio: 0.5;
@@ -63,7 +59,6 @@
   --tune-tile-scale: 1;
 }
 
-/* Motyw alternatywny: bordo + Arial Narrow */
 body.theme-bordeaux {
   --bg: #230911;
   --surface: #340e1a;
@@ -83,7 +78,6 @@ body.theme-bordeaux {
   --font-ui: 'Arial Narrow', 'Gill Sans', system-ui, sans-serif;
 }
 
-/* Motyw alternatywny: świąteczny */
 body.theme-christmas {
   --bg: #0c2419;
   --surface: #133626;
@@ -147,7 +141,6 @@ body {
   overflow: hidden;
 }
 
-/* Wspólny panel górny z jednolitym ruchomym tłem po całości, logo w osi kwadracików, lokalizatorem i avatarem */
 .hero-header {
   position: relative;
   display: flex;
@@ -192,7 +185,6 @@ body {
   box-shadow: 0 2px 6px rgba(14, 34, 64, 0.65);
 }
 
-/* Dolny pas z tytułem połączony z całym tłem panelu górnego (bez osobnej ramki) */
 .hero-title-band {
   position: relative;
   height: var(--H-dol);
@@ -212,7 +204,6 @@ body {
   z-index: 1;
 }
 
-/* Styl 04: Slanted 3D Extruded / Retro-Futurism — jednolity rozmiar, ciemnogranatowy kontur i cień pod */
 .hero-title-text {
   font-family: var(--font-display);
   font-size: var(--f-opis);
@@ -232,7 +223,6 @@ body {
     0 7px 14px rgba(4, 10, 22, 0.96);
 }
 
-/* Dominujące koło zębate Vault-Tec (+35% wysokości względem boxów, tekst +70% większy) */
 .gear-emblem {
   position: relative;
   height: var(--S);
@@ -292,7 +282,6 @@ body {
   flex-shrink: 0;
 }
 
-/* Animowane tło lokalizatora miejsca */
 .side-box--animated-place {
   background-color: var(--bg);
   background-image: var(--place-bg-img, none);
@@ -377,7 +366,6 @@ body {
   width: 100%;
 }
 
-/* Wspólna zasada kafelków na wszystkich stronach */
 .tiles-grid {
   display: grid;
   grid-template-columns: repeat(var(--cols, 4), minmax(0, 1fr));
@@ -455,7 +443,6 @@ body {
   filter: grayscale(0.45) brightness(0.76) saturate(0.75);
 }
 
-/* Kafelki główne: Styl 12 Bold Comic z cieniowaniem */
 .fs-tile-label--top {
   font-family: var(--tune-tile-font, var(--font-comic));
   font-size: calc(18px * var(--tune-tile-scale));
@@ -474,7 +461,6 @@ body {
     0 3px 6px rgba(14, 34, 64, 0.92);
 }
 
-/* Kafelki podrzędne: Styl 01 Classic Phosphor Green – Share Tech Mono */
 .fs-tile-label--bottom {
   font-family: var(--tune-tile-font, var(--font-vt));
   font-size: calc(15px * var(--tune-tile-scale));
@@ -808,7 +794,6 @@ body.no-outer-frame .shell-card {
   text-align: center;
 }
 
-/* === PANEL TESTU GEOMETRII I WYGLĄDU === */
 .tune-toggle-wrap {
   padding: 8px 12px;
 }
@@ -820,4 +805,69 @@ body.no-outer-frame .shell-card {
   width: 300px;
   max-width: calc(100vw - 24px);
   max-height: calc(100vh - 24px);
-  overflow-y:
+  overflow-y: auto;
+  z-index: 9999;
+  padding: 12px;
+  border-radius: 10px;
+  background: #132f5a;
+  color: #f4f7fb;
+  border: 2px solid #f5c636;
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.65);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 13px;
+}
+
+.tune-drawer__head,
+.tune-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.tune-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1px solid rgba(255, 255, 255, 0.16);
+}
+
+.tune-label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12px;
+}
+
+.tune-drawer input[type="range"] {
+  width: 100%;
+  cursor: pointer;
+}
+
+.tune-drawer select,
+.tune-drawer button {
+  padding: 6px 8px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  background: #0d2140;
+  color: #fff;
+  cursor: pointer;
+}
+
+.tune-drawer button.is-active {
+  background: #f5c636;
+  color: #111;
+  font-weight: 700;
+}
+
+body.preview-mobile .app-wrap,
+body.preview-mobile .shell-card,
+body.preview-mobile main {
+  max-width: 412px;
+  margin-left: auto;
+  margin-right: auto;
+}

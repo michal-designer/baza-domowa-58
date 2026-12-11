@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" href="data:," />
   <title>WASTELAND — Wejście i Zakładanie Krypty</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -55,3 +56,821 @@
       align-items: center;
       gap: 8px;
       font-size: 11px;
+      color: var(--muted);
+    }
+    @media (max-width: 600px) {
+      .avatar-grid-all { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    }
+  </style>
+</head>
+<body>
+  <div class="tune-toggle-wrap">
+    <button type="button" id="toggleTunePanelBtn" class="ui-btn">Ustaw geometrię / wygląd</button>
+  </div>
+
+  <aside id="tuneDrawer" class="tune-drawer hidden" aria-label="Panel testowy geometrii i wyglądu">
+    <div class="tune-drawer__head">
+      <strong>Podgląd i strojenie</strong>
+      <button type="button" id="closeTunePanelBtn" class="ui-btn">Zamknij</button>
+    </div>
+
+    <div class="tune-group">
+      <span class="tune-label">Urządzenie</span>
+      <div class="tune-row">
+        <button type="button" data-vp="desktop" class="ui-btn is-active">Komputer</button>
+        <button type="button" data-vp="mobile" class="ui-btn">Telefon</button>
+      </div>
+    </div>
+
+    <div class="tune-group">
+      <label class="tune-label">Odstęp A (px): <span id="valA">14</span>
+        <input id="ctrlA" type="range" min="6" max="28" step="1" value="14">
+      </label>
+      <label class="tune-label">Limit kostki S-max (px): <span id="valSmax">112</span>
+        <input id="ctrlSmax" type="range" min="64" max="140" step="2" value="112">
+      </label>
+      <label class="tune-label">Pas dolny względem B: <span id="valBandRatio">0.5</span>
+        <input id="ctrlBandRatio" type="range" min="0.3" max="1.0" step="0.05" value="0.5">
+      </label>
+      <label class="tune-label">Odchył napisu góra/dół (px): <span id="valTitleOffset">0</span>
+        <input id="ctrlTitleOffset" type="range" min="-20" max="20" step="1" value="0">
+      </label>
+      <label class="tune-label">Odsunięcie obrazka w kafelku (px): <span id="valTilePad">8</span>
+        <input id="ctrlTilePad" type="range" min="0" max="20" step="1" value="8">
+      </label>
+    </div>
+
+    <div class="tune-group">
+      <label class="tune-label">Czcionka opisów kafelków
+        <select id="ctrlTileFont" class="field-input">
+          <option value="var(--font-comic, 'Bangers', cursive, sans-serif)">Komiksowa (Bangers)</option>
+          <option value="var(--font-vt, 'Share Tech Mono', monospace)">CRT (Share Tech Mono)</option>
+          <option value="var(--font-display, 'Chakra Petch', sans-serif)">Display (Chakra Petch)</option>
+          <option value="var(--font-ui, system-ui, -apple-system, sans-serif)">UI (sans-serif)</option>
+        </select>
+      </label>
+      <label class="tune-label">Skala czcionki kafelka: <span id="valTileFontScale">1.00</span>
+        <input id="ctrlTileFontScale" type="range" min="0.75" max="1.35" step="0.05" value="1">
+      </label>
+    </div>
+
+    <div class="tune-row">
+      <button type="button" id="resetTuneBtn" class="ui-btn">Reset</button>
+      <button type="button" id="copyTuneCssBtn" class="ui-btn ui-btn--accent">Kopiuj CSS</button>
+    </div>
+  </aside>
+
+  <main class="app-wrap app-wrap--narrow">
+    <section class="shell-card" aria-label="Wasteland — wejście i zakładanie Krypty">
+      <header class="hero-header">
+        <div class="hero-top-row">
+          <div class="side-card">
+            <div class="side-box">
+              <img class="side-main-img" src="assets/krypta_wasteland.jpg" alt="Krypta na pustkowiu" onerror="window.VaultCore.smartImgError(this)" />
+            </div>
+          </div>
+
+          <div class="gear-center-col">
+            <div class="gear-emblem" aria-label="Numer Krypty">
+              <img class="gear-graphic" src="assets/logo_vault_tec_3.svg" alt="" aria-hidden="true" onerror="this.style.display='none'" />
+              <span id="entryVaultNumber" class="gear-number">058</span>
+            </div>
+          </div>
+
+          <div class="side-card">
+            <div class="side-box side-box--avatar side-box--clickable" title="Wybierz lub stwórz avatara" onclick="openAvatarStudio()">
+              <img id="entryAvatarImg" class="side-main-img" src="assets/who.jpg" alt="Avatar" data-fallbacks='["assets/avatar_1.jpg"]' onerror="window.VaultCore.smartImgError(this)" />
+            </div>
+          </div>
+        </div>
+
+        <div class="hero-divider"></div>
+
+        <div class="hero-title-band">
+          <div id="heroTitleDisplay" class="hero-title-text">WASTELAND</div>
+        </div>
+      </header>
+
+      <div class="top-utility-row">
+        <div id="savedAccountsBox" class="saved-accounts-list"></div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+          <label class="field-label" for="themeSelect" style="margin:0;">Motyw:</label>
+          <select id="themeSelect" class="field-input" style="width:auto;padding:4px 8px;font-size:11px;" onchange="onThemeChange(this.value)">
+            <option value="default">Krypta (bazowy)</option>
+            <option value="bordeaux">Bordo + Arial Narrow</option>
+            <option value="christmas">Świąteczny</option>
+          </select>
+          <label class="field-label" for="daylightSelect" style="margin:0;">Pora dnia (Europa):</label>
+          <select id="daylightSelect" class="field-input" style="width:auto;padding:4px 8px;font-size:11px;" onchange="onDaylightChange(this.value)">
+            <option value="auto">Auto (Europa)</option>
+            <option value="day">Dzień</option>
+            <option value="night">Zmierzch / Noc</option>
+          </select>
+          <label style="display:inline-flex;align-items:center;gap:4px;cursor:pointer;font-size:11px;"><input id="noFrameToggle" type="checkbox" onchange="window.VaultCore.setNoOuterFrame(this.checked)" /><span>Bez ramki zewnętrznej</span></label>
+          <button type="button" class="ui-btn ui-btn--danger" style="padding:4px 8px;font-size:11px;" onclick="resetAllVaultsAndCharacters()">Wyczyść krypty i postacie</button>
+        </div>
+      </div>
+
+      <div id="alarmPendingBox" class="alarm-box">
+        <div style="font-family:var(--font-display);font-size:15px;letter-spacing:0.06em;color:#ff9aa6;">
+          🔔 DOMOFON DO KRYPTY — OCZEKIWANIE NA ZGODĘ ADMINISTRATORA
+        </div>
+        <div id="alarmCallsList" style="display:flex;flex-direction:column;gap:6px;"></div>
+      </div>
+
+      <!-- Kafelki główne na poziomie wejścia (opis na górze, żółty) -->
+      <nav id="entryMainTilesGrid" class="tiles-grid" aria-label="Główne akcje wejścia"></nav>
+
+      <!-- Panel kroku wybranej akcji -->
+      <div id="actionStepPanel" class="stage-panel hidden">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+          <strong id="actionStepHeading" style="font-family:var(--font-display);font-size:15px;letter-spacing:0.06em;color:var(--accent);">AKCJA</strong>
+          <button type="button" class="ui-btn" onclick="openAvatarStudio()">Wybierz / stwórz avatara</button>
+        </div>
+
+        <div class="form-grid">
+          <div>
+            <label class="field-label" for="vaultInput">Numer Krypty</label>
+            <input id="vaultInput" class="field-input" type="text" value="001" oninput="refreshEntryUi(); renderFreeVaultsSuggestions();" />
+          </div>
+          <div>
+            <label class="field-label" for="loginInput">Imię / login</label>
+            <input id="loginInput" class="field-input" type="text" placeholder="Podaj imię lub wybierz zapisane" oninput="refreshEntryUi()" />
+          </div>
+          <div>
+            <label id="passLabel" class="field-label" for="passInput">Hasło</label>
+            <input id="passInput" class="field-input" type="password" placeholder="Hasło" />
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button id="confirmActionBtn" type="button" class="ui-btn ui-btn--accent" onclick="confirmSelectedEntryAction()">Zatwierdź</button>
+        </div>
+      </div>
+
+      <div id="entryStatusNote" class="status-bar"></div>
+    </section>
+
+    <footer class="app-credit">aplikację wykonał DESIGNER PROJEKTOWANIE i WYKONAWSTWO</footer>
+  </main>
+
+  <!-- Modal wyboru / tworzenia avatara -->
+  <div id="avatarStudioModal" class="modal-backdrop" onclick="if(event.target===this)closeAvatarStudio()">
+    <div class="modal-card" onclick="event.stopPropagation()">
+      <div class="modal-title">WYBÓR LUB TWORZENIE AVATARA</div>
+      <div class="avatar-tabs-row">
+        <button id="tabPresetAvatars" type="button" class="ui-btn ui-btn--accent" onclick="setAvatarTab('preset')">Standardowe</button>
+        <button id="tabGifAvatars" type="button" class="ui-btn" onclick="setAvatarTab('gif')">GIF (Instytut / ruchome)</button>
+      </div>
+      <div id="studioAvatarGrid" class="avatar-grid-all"></div>
+      <div>
+        <label class="field-label" for="studioCustomFile">Lub wgraj własny obraz / GIF</label>
+        <input id="studioCustomFile" class="field-input" type="file" accept="image/*,.gif" onchange="onStudioCustomFile(event)" />
+      </div>
+      <div class="btn-row">
+        <button type="button" class="ui-btn ui-btn--accent" onclick="closeAvatarStudio()">Zatwierdź avatar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal usuwania krypt i postaci -->
+  <div id="cleanupPanelModal" class="modal-backdrop" onclick="if(event.target===this)closeCleanupPanel()">
+    <div class="modal-card" onclick="event.stopPropagation()">
+      <div class="modal-title">PANEL USUWANIA — KRYPTY I POSTACIE</div>
+      <div style="font-size:12px;color:var(--muted);">Zaznacz konkretnie, co chcesz usunąć, aby przygotować czyste krypty lub postacie do testów.</div>
+
+      <div style="display:flex;flex-direction:column;gap:6px;">
+        <div class="field-label">Krypty (dane krypty, mieszkańcy, domofon, planer)</div>
+        <div id="cleanupVaultsList" style="display:flex;flex-direction:column;gap:4px;"></div>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:6px;">
+        <div class="field-label">Postacie / dwelerzy (zapisane na Wastelandzie oraz w kryptach)</div>
+        <div id="cleanupCharactersList" style="display:flex;flex-direction:column;gap:4px;"></div>
+      </div>
+
+      <div class="btn-row" style="justify-content:space-between;">
+        <button type="button" class="ui-btn ui-btn--danger" onclick="executeSelectiveCleanup(true)">Wyczyść wszystko</button>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="ui-btn" onclick="closeCleanupPanel()">Anuluj</button>
+          <button type="button" class="ui-btn ui-btn--accent" onclick="executeSelectiveCleanup(false)">Usuń zaznaczone</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/shared.js"></script>
+  <script>
+    const K = window.VaultCore.keys;
+    const readJson = window.VaultCore.readJson;
+    const writeJson = window.VaultCore.writeJson;
+    const DEFAULT_VAULT = window.VaultCore.defaultVault;
+    const normalizeVault = window.VaultCore.normalizeVault;
+    window.assets = window.VaultCore.assets;
+
+    let selectedAction = null;
+    let selectedAvatar = null;
+    let avatarTabMode = 'preset';
+
+    function playBellAlarmBeep() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(660, ctx.currentTime);
+        osc.frequency.setValueAtTime(880, ctx.currentTime + 0.14);
+        gain.gain.setValueAtTime(0.08, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.35);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.36);
+      } catch (e) {}
+    }
+
+    function syncWastelandPanorama() {
+      const bannerSrc = window.VaultCore.getWastelandHeaderBgSrc('');
+      window.VaultCore.applyHeaderBg(document.querySelector('.hero-header'), bannerSrc);
+    }
+
+    function persistAvatarOverwriteAtEntry(avatarUrl) {
+      if (!avatarUrl) return;
+      const vKey = normalizeVault(document.getElementById('vaultInput') && document.getElementById('vaultInput').value, DEFAULT_VAULT);
+      const loginVal = ((document.getElementById('loginInput') && document.getElementById('loginInput').value) || '').trim();
+      const sess = readJson(K.session, null);
+      const targetLogin = loginVal || (sess && sess.login) || '';
+      if (targetLogin) {
+        window.VaultCore.rememberDeviceAccount({
+          login: targetLogin,
+          avatarSrc: avatarUrl,
+          vault: vKey,
+          isCreator: Boolean(sess && sess.isCreator)
+        });
+        const admittedMap = readJson(K.admitted, {});
+        const list = Array.isArray(admittedMap[vKey]) ? admittedMap[vKey].slice() : [];
+        let changedAdmitted = false;
+        admittedMap[vKey] = list.map(function (p) {
+          if (p && p.login && String(p.login).toLowerCase() === targetLogin.toLowerCase()) {
+            changedAdmitted = true;
+            return Object.assign({}, p, { avatarSrc: avatarUrl });
+          }
+          return p;
+        });
+        if (changedAdmitted) writeJson(K.admitted, admittedMap);
+
+        const presenceMap = readJson(K.presence, {});
+        const pList = Array.isArray(presenceMap[vKey]) ? presenceMap[vKey].slice() : [];
+        let changedPresence = false;
+        presenceMap[vKey] = pList.map(function (p) {
+          if (p && p.login && String(p.login).toLowerCase() === targetLogin.toLowerCase()) {
+            changedPresence = true;
+            return Object.assign({}, p, { avatarSrc: avatarUrl });
+          }
+          return p;
+        });
+        if (changedPresence) writeJson(K.presence, presenceMap);
+      }
+      if (sess) {
+        if (!targetLogin || String(sess.login || '').toLowerCase() === targetLogin.toLowerCase()) {
+          sess.avatarSrc = avatarUrl;
+          writeJson(K.session, sess);
+        }
+      }
+    }
+
+    function onThemeChange(val) {
+      window.VaultCore.applyTheme(val);
+      syncWastelandPanorama();
+    }
+
+    function onDaylightChange(val) {
+      try {
+        localStorage.setItem(K.daylightOverride, val || 'auto');
+      } catch (e) {}
+      syncWastelandPanorama();
+    }
+
+    function openAvatarStudio() {
+      renderStudioAvatarGrid();
+      document.getElementById('avatarStudioModal').classList.add('is-open');
+    }
+
+    function closeAvatarStudio() {
+      document.getElementById('avatarStudioModal').classList.remove('is-open');
+      renderFreeVaultsSuggestions();
+      refreshEntryUi();
+    }
+
+    function setAvatarTab(mode) {
+      avatarTabMode = mode === 'gif' ? 'gif' : 'preset';
+      document.getElementById('tabPresetAvatars').classList.toggle('ui-btn--accent', avatarTabMode === 'preset');
+      document.getElementById('tabGifAvatars').classList.toggle('ui-btn--accent', avatarTabMode === 'gif');
+      renderStudioAvatarGrid();
+    }
+
+    function pickStudioAvatar(src) {
+      selectedAvatar = src;
+      persistAvatarOverwriteAtEntry(src);
+      renderStudioAvatarGrid();
+      refreshEntryUi();
+    }
+
+    function renderStudioAvatarGrid() {
+      const grid = document.getElementById('studioAvatarGrid');
+      if (!grid) return;
+      const list = avatarTabMode === 'gif' ? window.VaultCore.gifAvatars : window.VaultCore.avatarPresets;
+      grid.innerHTML = list.map(function (src) {
+        const sel = src === selectedAvatar ? 'is-selected' : '';
+        return (
+          '<button type="button" class="avatar-choice ' + sel + '" onclick="pickStudioAvatar('' + src + '')">' +
+            '<img src="' + src + '" alt="" onerror="this.style.display='none'" />' +
+          '</button>'
+        );
+      }).join('');
+    }
+
+    function onStudioCustomFile(ev) {
+      const file = ev && ev.target && ev.target.files && ev.target.files[0];
+      if (!file) return;
+      window.VaultCore.readImageFileAsAvatar(file, 240, function (dataUrl) {
+        selectedAvatar = dataUrl;
+        persistAvatarOverwriteAtEntry(dataUrl);
+        renderStudioAvatarGrid();
+        refreshEntryUi();
+      });
+    }
+
+    function renderSavedDeviceAccounts() {
+      const box = document.getElementById('savedAccountsBox');
+      if (!box) return;
+      const list = readJson(K.deviceAccounts, []);
+      if (!Array.isArray(list) || !list.length) {
+        box.innerHTML = '';
+        return;
+      }
+      box.innerHTML = list.map(function (acc, idx) {
+        const av = acc.avatarSrc || window.VaultCore.assets.whoAvatar;
+        return (
+          '<button type="button" class="saved-account-chip" onclick="applySavedAccount(' + idx + ')">' +
+            '<img src="' + av + '" alt="" onerror="this.style.display='none'" />' +
+            '<span>' + acc.login + ' (' + (acc.vault || DEFAULT_VAULT) + ')</span>' +
+          '</button>'
+        );
+      }).join('');
+    }
+
+    function resetAllVaultsAndCharacters() {
+      openCleanupPanel();
+    }
+
+    function openCleanupPanel() {
+      const modal = document.getElementById('cleanupPanelModal');
+      const vBox = document.getElementById('cleanupVaultsList');
+      const cBox = document.getElementById('cleanupCharactersList');
+      if (!modal || !vBox || !cBox) return;
+
+      const vaults = window.VaultCore.getKnownVaults ? window.VaultCore.getKnownVaults() : [DEFAULT_VAULT];
+      const creators = readJson(K.creators, {});
+      vBox.innerHTML = vaults.map(function (vk) {
+        const cr = creators[vk] ? (' — twórca: ' + creators[vk]) : '';
+        return (
+          '<label style="display:flex;align-items:center;gap:8px;padding:6px 8px;border:1px solid var(--border-sub);border-radius:8px;cursor:pointer;">' +
+            '<input type="checkbox" class="cleanup-vault-chk" value="' + vk + '" />' +
+            '<span>Krypta <strong>' + vk + '</strong>' + cr + '</span>' +
+          '</label>'
+        );
+      }).join('');
+
+      const accs = readJson(K.deviceAccounts, []);
+      if (!Array.isArray(accs) || !accs.length) {
+        cBox.innerHTML = '<div style="font-size:12px;color:var(--muted);">Brak zapisanych postaci na Wastelandzie.</div>';
+      } else {
+        cBox.innerHTML = accs.map(function (acc, idx) {
+          return (
+            '<label style="display:flex;align-items:center;gap:8px;padding:6px 8px;border:1px solid var(--border-sub);border-radius:8px;cursor:pointer;">' +
+              '<input type="checkbox" class="cleanup-char-chk" value="' + idx + '" />' +
+              '<span><strong>' + acc.login + '</strong> (Krypta ' + (acc.vault || DEFAULT_VAULT) + ')</span>' +
+            '</label>'
+          );
+        }).join('');
+      }
+
+      modal.classList.add('is-open');
+    }
+
+    function closeCleanupPanel() {
+      const modal = document.getElementById('cleanupPanelModal');
+      if (modal) modal.classList.remove('is-open');
+    }
+
+    function executeSelectiveCleanup(wipeEverything) {
+      if (wipeEverything) {
+        window.VaultCore.resetVaultAndWastelandData('');
+      } else {
+        const selectedVaults = Array.from(document.querySelectorAll('.cleanup-vault-chk:checked')).map(function (el) { return el.value; });
+        selectedVaults.forEach(function (vk) {
+          window.VaultCore.resetVaultAndWastelandData(vk);
+        });
+        if (selectedVaults.length) {
+          const accsAfterVaults = readJson(K.deviceAccounts, []);
+          if (Array.isArray(accsAfterVaults)) {
+            const filteredAccs = accsAfterVaults.filter(function (a) {
+              return selectedVaults.indexOf(String((a && a.vault) || DEFAULT_VAULT)) === -1;
+            });
+            writeJson(K.deviceAccounts, filteredAccs);
+          }
+        }
+
+        const selectedCharIdxs = Array.from(document.querySelectorAll('.cleanup-char-chk:checked')).map(function (el) { return parseInt(el.value, 10); });
+        if (selectedCharIdxs.length) {
+          const accs = readJson(K.deviceAccounts, []);
+          const targets = selectedCharIdxs.map(function (i) { return accs[i]; }).filter(Boolean);
+          const remaining = accs.filter(function (_, i) { return selectedCharIdxs.indexOf(i) === -1; });
+          writeJson(K.deviceAccounts, remaining);
+
+          targets.forEach(function (t) {
+            if (!t || !t.login) return;
+            const vk = String(t.vault || DEFAULT_VAULT).trim();
+            const adm = readJson(K.admitted, {});
+            if (Array.isArray(adm[vk])) {
+              adm[vk] = adm[vk].filter(function (p) { return !(p && String(p.login).toLowerCase() === String(t.login).toLowerCase()); });
+              writeJson(K.admitted, adm);
+            }
+            const pres = readJson(K.presence, {});
+            if (Array.isArray(pres[vk])) {
+              pres[vk] = pres[vk].filter(function (p) { return !(p && String(p.login).toLowerCase() === String(t.login).toLowerCase()); });
+              writeJson(K.presence, pres);
+            }
+          });
+        }
+      }
+
+      closeCleanupPanel();
+      renderSavedDeviceAccounts();
+      const curVaultInput = document.getElementById('vaultInput');
+      renderBellCalls(normalizeVault(curVaultInput && curVaultInput.value, DEFAULT_VAULT));
+      const note = document.getElementById('entryStatusNote');
+      if (note) note.textContent = 'Zaktualizowano wybrane krypty i postacie.';
+    }
+
+    function applySavedAccount(idx) {
+      const list = readJson(K.deviceAccounts, []);
+      const acc = Array.isArray(list) ? list[idx] : null;
+      if (!acc) return;
+      document.getElementById('loginInput').value = acc.login || '';
+      if (acc.vault) document.getElementById('vaultInput').value = acc.vault;
+      if (acc.avatarSrc) selectedAvatar = acc.avatarSrc;
+      if (!selectedAction) selectedAction = 'enter';
+      refreshEntryUi();
+    }
+
+    function renderEntryMainTiles() {
+      const grid = document.getElementById('entryMainTilesGrid');
+      const cols = window.VaultCore.getGridCols();
+      grid.style.setProperty('--cols', String(cols));
+      const A = window.VaultCore.assets;
+
+      const mainTiles = [
+        window.VaultCore.renderTileItem({
+          kind: 'primary',
+          label: 'BUDUJE KRYPTĘ',
+          img: A.buildTile,
+          selected: selectedAction === 'build',
+          onclick: "chooseEntryAction('build')"
+        }),
+        window.VaultCore.renderTileItem({
+          kind: 'primary',
+          label: 'WCHODZĘ DO KRYPTY',
+          img: A.enterTile,
+          selected: selectedAction === 'enter',
+          onclick: "chooseEntryAction('enter')"
+        }),
+        window.VaultCore.renderTileItem({
+          kind: 'primary',
+          label: 'DOMOFON DO KRYPTY',
+          img: A.intercomTile,
+          selected: selectedAction === 'intercom',
+          onclick: "chooseEntryAction('intercom')"
+        }),
+        window.VaultCore.renderTileItem({
+          kind: 'primary',
+          label: 'STWÓRZ AVATARA',
+          img: A.createAvatarTile,
+          selected: selectedAction === 'create_avatar',
+          onclick: "chooseEntryAction('create_avatar')"
+        })
+      ];
+
+      const filled = window.VaultCore.fillWithDeadStreets(mainTiles, mainTiles.length, cols);
+      grid.innerHTML = filled.join('');
+    }
+
+    function pickSuggestedVault(vk) {
+      const inp = document.getElementById('vaultInput');
+      if (inp) {
+        inp.value = vk;
+        inp.dispatchEvent(new Event('input', { bubbles: true }));
+      }
+      const note = document.getElementById('entryStatusNote');
+      if (note) note.textContent = 'Wybrano kolejny wolny numer Krypty: ' + vk + '.';
+    }
+
+    function renderFreeVaultsSuggestions() {
+      const bar = document.getElementById('freeVaultsBar');
+      const listEl = document.getElementById('freeVaultsList');
+      const inp = document.getElementById('vaultInput');
+      if (!bar || !listEl) return;
+
+      if (selectedAction !== 'build') {
+        bar.classList.add('hidden');
+        return;
+      }
+
+      bar.classList.remove('hidden');
+      const nextFree = window.VaultCore.getNextAvailableVaultNumber ? window.VaultCore.getNextAvailableVaultNumber(1) : '001';
+      if (inp && (!inp.value || window.VaultCore.isVaultOccupied(inp.value))) {
+        inp.value = nextFree;
+      }
+
+      listEl.innerHTML =
+        '<button type="button" class="ui-btn ui-btn--accent" style="padding:4px 9px;font-size:11px;" onclick="pickSuggestedVault('' + nextFree + '')">' +
+          'Następny wolny numer: ' + nextFree +
+        '</button>';
+    }
+
+    function chooseEntryAction(actionKey) {
+      if (actionKey === 'create_avatar') {
+        selectedAction = selectedAction || 'enter';
+        renderEntryMainTiles();
+        openAvatarStudio();
+        return;
+      }
+      selectedAction = actionKey;
+      renderEntryMainTiles();
+
+      const panel = document.getElementById('actionStepPanel');
+      panel.classList.remove('hidden');
+
+      const headingEl = document.getElementById('actionStepHeading');
+      const passLabelEl = document.getElementById('passLabel');
+      const confirmBtn = document.getElementById('confirmActionBtn');
+
+      if (actionKey === 'build') {
+        headingEl.textContent = 'BUDUJE KRYPTĘ — KROK ZATWIERDZENIA';
+        passLabelEl.textContent = 'Hasło administratora (założyciela Krypty)';
+        confirmBtn.textContent = 'Załóż Kryptę i wejdź';
+      } else if (actionKey === 'intercom') {
+        headingEl.textContent = 'DOMOFON DO KRYPTY — WYŚLIJ ZGŁOSZENIE';
+        passLabelEl.textContent = 'Hasło (opcjonalne)';
+        confirmBtn.textContent = 'Zadzwoń domofonem';
+      } else {
+        headingEl.textContent = 'WCHODZĘ DO KRYPTY — KROK WEJŚCIA';
+        passLabelEl.textContent = 'Hasło mieszkańca / administratora';
+        confirmBtn.textContent = 'Wejdź do Krypty';
+      }
+
+      renderFreeVaultsSuggestions();
+      refreshEntryUi();
+      if (!selectedAvatar) {
+        openAvatarStudio();
+      }
+    }
+
+    function isPersonAdmitted(vKey, loginName) {
+      if (!loginName) return false;
+      const admittedMap = readJson(K.admitted, {});
+      const list = Array.isArray(admittedMap[vKey]) ? admittedMap[vKey] : [];
+      return list.some(function (p) {
+        return p && p.login && String(p.login).toLowerCase() === String(loginName).toLowerCase();
+      });
+    }
+
+    function isVaultCreatorLogin(vKey, loginName) {
+      if (!loginName) return false;
+      const creatorsMap = readJson(K.creators, {});
+      const creatorName = creatorsMap[vKey];
+      if (creatorName && String(creatorName).toLowerCase() === String(loginName).toLowerCase()) return true;
+      const admittedMap = readJson(K.admitted, {});
+      const list = Array.isArray(admittedMap[vKey]) ? admittedMap[vKey] : [];
+      return Boolean(list[0] && String(list[0].login).toLowerCase() === String(loginName).toLowerCase());
+    }
+
+    function renderBellCalls(vKey) {
+      const bellMap = readJson(K.bellCalls, {});
+      const rawCalls = Array.isArray(bellMap[vKey]) ? bellMap[vKey] : [];
+      const calls = rawCalls.filter(function (c) { return c && !c.approved; });
+      const box = document.getElementById('alarmPendingBox');
+      const listEl = document.getElementById('alarmCallsList');
+
+      if (!calls.length) {
+        box.classList.remove('is-visible');
+        listEl.innerHTML = '';
+        return;
+      }
+
+      box.classList.add('is-visible');
+      listEl.innerHTML = calls.map(function (c, i) {
+        const statusBadge = c.approved
+          ? '✅ Zgoda udzielona przez administratora (wejdź jako domownik)'
+          : '🚨 Dzwoni — oczekuje na zgodę administratora wewnątrz Krypty';
+        const enterBtn = c.approved
+          ? '<button type="button" class="ui-btn ui-btn--accent" onclick="enterApprovedMember('' + vKey + '', ' + i + ')">Wejdź do Krypty</button>'
+          : '';
+        return (
+          '<div class="alarm-call-row">' +
+            '<span><strong>' + c.login + '</strong> (Krypta ' + vKey + ') — ' + statusBadge + '</span>' +
+            '<div style="display:flex;gap:6px;flex-wrap:wrap;">' +
+              enterBtn +
+              '<button type="button" class="ui-btn ui-btn--danger" onclick="cancelCall('' + vKey + '', ' + i + ')">Anuluj zgłoszenie</button>' +
+            '</div>' +
+          '</div>'
+        );
+      }).join('');
+    }
+
+    function cancelCall(vKey, idx) {
+      const bellMap = readJson(K.bellCalls, {});
+      const calls = Array.isArray(bellMap[vKey]) ? bellMap[vKey].slice() : [];
+      calls.splice(idx, 1);
+      bellMap[vKey] = calls;
+      writeJson(K.bellCalls, bellMap);
+      renderBellCalls(vKey);
+    }
+
+    function enterApprovedMember(vKey, idx) {
+      const bellMap = readJson(K.bellCalls, {});
+      const calls = Array.isArray(bellMap[vKey]) ? bellMap[vKey].slice() : [];
+      const item = calls[idx];
+      if (!item || !item.approved) return;
+      calls.splice(idx, 1);
+      bellMap[vKey] = calls;
+      writeJson(K.bellCalls, bellMap);
+      completeVaultEntry(vKey, item.login, item.avatarSrc || window.VaultCore.assets.defaultAvatar, false);
+    }
+
+    function completeVaultEntry(vKey, loginName, avatarSrc, isCreator) {
+      const finalAvatar = avatarSrc || window.VaultCore.assets.defaultAvatar;
+      window.VaultCore.rememberDeviceAccount({
+        login: loginName,
+        avatarSrc: finalAvatar,
+        vault: vKey,
+        isCreator: Boolean(isCreator)
+      });
+
+      const admittedMap = readJson(K.admitted, {});
+      const list = Array.isArray(admittedMap[vKey]) ? admittedMap[vKey].slice() : [];
+      const idx = list.findIndex(function (p) {
+        return p && p.login && String(p.login).toLowerCase() === String(loginName).toLowerCase();
+      });
+      if (idx >= 0) list[idx] = { login: loginName, avatarSrc: finalAvatar };
+      else list.push({ login: loginName, avatarSrc: finalAvatar });
+      admittedMap[vKey] = list;
+      writeJson(K.admitted, admittedMap);
+
+      const presenceMap = readJson(K.presence, {});
+      const pList = Array.isArray(presenceMap[vKey]) ? presenceMap[vKey].slice() : [];
+      const filtered = pList.filter(function (p) {
+        return p && p.login && String(p.login).toLowerCase() !== String(loginName).toLowerCase();
+      });
+      filtered.push({ login: loginName, avatarSrc: finalAvatar, room: 'hall', lastSeen: Date.now() });
+      presenceMap[vKey] = filtered;
+      writeJson(K.presence, presenceMap);
+
+      writeJson(K.session, {
+        vault: vKey,
+        login: loginName,
+        avatarSrc: finalAvatar,
+        isCreator: Boolean(isCreator),
+        role: isCreator ? 'admin' : 'member',
+        inVault: true,
+        exitReason: null
+      });
+
+      window.location.href = 'krypta.html';
+    }
+
+    function confirmSelectedEntryAction() {
+      const vKey = normalizeVault(document.getElementById('vaultInput').value, DEFAULT_VAULT);
+      const loginName = (document.getElementById('loginInput').value || '').trim();
+      const passVal = (document.getElementById('passInput').value || '').trim();
+      const note = document.getElementById('entryStatusNote');
+
+      if (!loginName) {
+        note.textContent = 'Podaj imię / login przed zatwierdzeniem.';
+        return;
+      }
+
+      const avatarToUse = selectedAvatar || window.VaultCore.assets.defaultAvatar;
+
+      if (selectedAction === 'build') {
+        const creatorsMap = readJson(K.creators, {});
+        const admittedMap = readJson(K.admitted, {});
+        const existingCreator = creatorsMap[vKey];
+        const existingMembers = Array.isArray(admittedMap[vKey]) ? admittedMap[vKey] : [];
+        const vaultAlreadyExists = Boolean(existingCreator) || existingMembers.length > 0;
+        if (vaultAlreadyExists) {
+          note.textContent = 'Krypta ' + vKey + ' już istnieje (administrator: ' + (existingCreator || 'nieznany') + '). Krypty nie mogą się dublować — użyj wejścia do Krypty, domofonu albo wybierz inny numer Krypty.';
+          return;
+        }
+        creatorsMap[vKey] = loginName;
+        writeJson(K.creators, creatorsMap);
+        if (passVal) {
+          const credsMap = readJson(K.credentials, {});
+          const vCreds = credsMap[vKey] || {};
+          vCreds[loginName] = passVal;
+          credsMap[vKey] = vCreds;
+          writeJson(K.credentials, credsMap);
+        }
+        completeVaultEntry(vKey, loginName, avatarToUse, true);
+        return;
+      }
+
+      if (selectedAction === 'intercom') {
+        const bellMap = readJson(K.bellCalls, {});
+        const calls = Array.isArray(bellMap[vKey]) ? bellMap[vKey].slice() : [];
+        const existingIdx = calls.findIndex(function (c) {
+          return c && String(c.login).toLowerCase() === loginName.toLowerCase();
+        });
+        const rec = { login: loginName, avatarSrc: avatarToUse, approved: false, ts: Date.now() };
+        if (existingIdx >= 0) calls[existingIdx] = rec;
+        else calls.push(rec);
+        bellMap[vKey] = calls;
+        writeJson(K.bellCalls, bellMap);
+        window.VaultCore.rememberDeviceAccount({ login: loginName, avatarSrc: avatarToUse, vault: vKey, isCreator: false });
+        playBellAlarmBeep();
+        note.textContent = '🔔 Wywołanie domofonem wysłane do Krypty ' + vKey + '. Zgodę wydaje administrator z wnętrza Krypty.';
+        renderBellCalls(vKey);
+        renderSavedDeviceAccounts();
+        return;
+      }
+
+      const isCreator = isVaultCreatorLogin(vKey, loginName);
+      const admitted = isPersonAdmitted(vKey, loginName);
+      const credsMap = readJson(K.credentials, {});
+      const vCreds = credsMap[vKey] || {};
+
+      if (isCreator) {
+        if (vCreds[loginName] && passVal && vCreds[loginName] !== passVal) {
+          note.textContent = 'Niepoprawne hasło administratora dla Krypty ' + vKey + '.';
+          return;
+        }
+        if (passVal) {
+          vCreds[loginName] = passVal;
+          credsMap[vKey] = vCreds;
+          writeJson(K.credentials, credsMap);
+        }
+        completeVaultEntry(vKey, loginName, avatarToUse, true);
+        return;
+      }
+
+      if (admitted) {
+        if (vCreds[loginName] && passVal && vCreds[loginName] !== passVal) {
+          note.textContent = 'Niepoprawne hasło dla mieszkańca ' + loginName + '.';
+          return;
+        }
+        completeVaultEntry(vKey, loginName, avatarToUse, false);
+        return;
+      }
+
+      note.textContent = 'Brak wpisu na liście mieszkańców Krypty ' + vKey + '. Wybierz kafelek DOMOFON DO KRYPTY i poczekaj na zgodę administratora.';
+    }
+
+    function refreshEntryUi() {
+      const vKey = normalizeVault(document.getElementById('vaultInput').value, DEFAULT_VAULT);
+      document.getElementById('entryVaultNumber').textContent = vKey;
+
+      const avatarImg = document.getElementById('entryAvatarImg');
+      if (avatarImg) {
+        avatarImg.style.display = 'block';
+        avatarImg.src = selectedAvatar || window.VaultCore.assets.whoAvatar;
+      }
+
+      syncWastelandPanorama();
+      renderSavedDeviceAccounts();
+      renderBellCalls(vKey);
+
+      const sess = readJson(K.session, null);
+      const note = document.getElementById('entryStatusNote');
+      if (sess && sess.exitReason === 'idle_10m' && !note.textContent) {
+        note.textContent = 'Wylogowano po 10 minutach bezczynności.';
+      }
+    }
+
+    document.getElementById('themeSelect').value = window.VaultCore.getActiveTheme();
+    document.getElementById('daylightSelect').value = localStorage.getItem(K.daylightOverride) || 'auto';
+
+    const initialSess = readJson(K.session, null);
+    if (initialSess && initialSess.vault) document.getElementById('vaultInput').value = initialSess.vault;
+    if (initialSess && initialSess.login) document.getElementById('loginInput').value = initialSess.login;
+    if (initialSess && initialSess.avatarSrc) selectedAvatar = initialSess.avatarSrc;
+
+    window.addEventListener('resize', renderEntryMainTiles);
+    renderEntryMainTiles();
+    refreshEntryUi();
+  </script>
+  <script src="js/tune-panel.js"></script>
+</body>
+</html>

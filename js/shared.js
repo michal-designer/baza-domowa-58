@@ -113,7 +113,6 @@ function fsApplyTheme(themeId) {
   return key;
 }
 
-/* Wykrywanie pory dnia / jasności w Europie (z opcjonalnym podglądem auto/day/night) */
 function fsIsEuropeDaylight() {
   const override = localStorage.getItem(FS_KEYS.daylightOverride) || 'auto';
   if (override === 'day') return true;
@@ -255,8 +254,8 @@ function fsRenderAvatarPicker(containerId, selectedSrc, onPickFnName, options) {
   grid.innerHTML = items.map(function (src) {
     const sel = src === selectedSrc ? 'is-selected' : '';
     return (
-      '<button type="button" class="avatar-choice ' + sel + '" onclick="' + onPickFnName + '(\'' + src + '\')">' +
-        '<img src="' + src + '" alt="" onerror="this.style.display=\'none\'" />' +
+      '<button type="button" class="avatar-choice ' + sel + '" onclick="' + onPickFnName + '('' + src + '')">' +
+        '<img src="' + src + '" alt="" onerror="this.style.display='none'" />' +
       '</button>'
     );
   }).join('');
@@ -304,10 +303,6 @@ function fsReadImageFileAsAvatar(file, maxSize, onDone) {
   reader.readAsDataURL(file);
 }
 
-/* Wspólny renderer kafelków:
- * kind: 'primary' (opis na górze, żółty) | 'secondary' (opis na dole, zielony)
- * variant: 'default' | 'exit'
- */
 function fsRenderTileItem(cfg) {
   const kind = cfg.kind === 'secondary' ? 'secondary' : 'primary';
   const variantClass = cfg.variant === 'exit' ? ' fs-tile--exit' : '';
@@ -333,7 +328,7 @@ function fsFillWithDeadStreets(itemsHtml, totalExistingCount, cols) {
     const src = FS_DEAD_STREETS[i % FS_DEAD_STREETS.length];
     out.push(
       '<div class="fs-dead-tile" aria-hidden="true">' +
-        '<div class="fs-tile-media"><img class="fs-tile-img" src="' + src + '" alt="" onerror="this.style.display=\'none\'" /></div>' +
+        '<div class="fs-tile-media"><img class="fs-tile-img" src="' + src + '" alt="" onerror="this.style.display='none'" /></div>' +
       '</div>'
     );
   }
@@ -354,7 +349,7 @@ function fsBuildGridWithExitAtEnd(mainTilesHtml, exitTileHtml, cols) {
     const src = FS_DEAD_STREETS[i % FS_DEAD_STREETS.length];
     out.push(
       '<div class="fs-dead-tile" aria-hidden="true">' +
-        '<div class="fs-tile-media"><img class="fs-tile-img" src="' + src + '" alt="" onerror="this.style.display=\'none\'" /></div>' +
+        '<div class="fs-tile-media"><img class="fs-tile-img" src="' + src + '" alt="" onerror="this.style.display='none'" /></div>' +
       '</div>'
     );
   }
@@ -610,21 +605,3 @@ window.VaultCore = {
   setNoOuterFrame: fsSetNoOuterFrame,
   getNoOuterFrame: fsGetNoOuterFrame
 };
-```[cite: 6]
-
-<Steps>
-  <Step subtitle="1 min" title="Podmień plik js/shared.js">
-    Nadpisz istniejący plik `js/shared.js` powyższym pełnym kodem i upewnij się, że zapisujesz go w kodowaniu UTF-8.
-    *Verification:* Plik `js/shared.js` ma nową zawartość, a przeglądarka przy twardym odświeżeniu (`Ctrl+F5`) pobiera go bez błędu `404` w zakładce **Sieć**.
-  </Step>
-  <Step subtitle="1 min" title="Sprawdź, czy na stronie pojawiły się kafelki">
-    Po twardym odświeżeniu `index.html` powinny wyrenderować się kafelki główne (`BUDUJE KRYPTĘ`, `WCHODZĘ DO KRYPTY`, `DOMOFON DO KRYPTY`, `STWÓRZ AVATARA`) oraz przycisk `Ustaw geometrię / wygląd`[cite: 3].
-    *Verification:* Zamiast samego niebieskiego tła widać główną kartę Krypty, kafelki i pasek opcji na stronie[cite: 3, 4].
-  </Step>
-</Steps>
-
-<ElicitationsGroup message="Co sprawdzamy dalej?">
-  <Elicitation label="Ekran nadal niebieski" query="Po podmienieniu shared.js nadal widzę tylko niebieski ekran tła. Co sprawdzić dalej?"/>
-  <Elicitation label="Kafelki są, sprawdzam panel" query="Kafelki już widać. Sprawdźmy teraz działanie panelu strojenia i suwaków."/>
-  <Elicitation label="Sprawdzimy planer.html" query="Przejdźmy do sprawdzenia planer.html z Pracoplanerem i Żarłoplanem."/>
-</ElicitationsGroup>
