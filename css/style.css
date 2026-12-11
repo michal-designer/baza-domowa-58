@@ -50,7 +50,7 @@
   --font-ui: 'Chakra Petch', 'Gill Sans', 'Trebuchet MS', system-ui, sans-serif;
   --font-vt: 'Share Tech Mono', 'VT323', 'Courier New', monospace;
 
-  /* Zmienne podglądu na żywo z panelu testowego */
+  /* Zmienne podglądu na żywo i układów */
   --tune-band-gap: 14px;
   --tune-frame-gap: 14px;
   --tune-s-size: 112px;
@@ -61,6 +61,14 @@
   --tune-tile-pad: 8px;
   --tune-tile-font: inherit;
   --tune-tile-scale: 1;
+
+  --layout-breakpoint: 760px;
+  --mobile-s-size: 76px;
+  --mobile-logo-width-mult: 1.35;
+  --mobile-tile-scale: 0.86;
+  --active-s-size: var(--tune-s-size);
+  --active-logo-width-mult: 2.85;
+  --active-tile-scale: var(--tune-tile-scale);
 }
 
 body.theme-bordeaux {
@@ -143,6 +151,14 @@ body {
   border-radius: 16px;
   box-shadow: 0 14px 32px rgba(14, 34, 64, 0.78);
   overflow: hidden;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease;
+}
+
+/* Ramka główna bez obrysu: zachowuje pełną geometrię, padding, gap i cienie */
+body.ghost-main-frame .shell-card {
+  border-color: transparent;
+  background-color: transparent;
+  box-shadow: 0 14px 32px rgba(14, 34, 64, 0.78);
 }
 
 .hero-header {
@@ -169,16 +185,17 @@ body {
 
 .hero-top-row {
   display: grid;
-  grid-template-columns: var(--tune-s-size) minmax(0, 1fr) var(--tune-s-size);
+  grid-template-columns: var(--active-s-size) minmax(0, 1fr) var(--active-s-size);
   align-items: center;
   gap: var(--tune-frame-gap);
-  min-height: var(--tune-s-size);
+  min-height: var(--active-s-size);
 }
 
 .gear-center-col {
   display: flex;
   align-items: center;
   justify-content: center;
+  min-width: 0;
 }
 
 .hero-divider {
@@ -191,7 +208,7 @@ body {
 
 .hero-title-band {
   position: relative;
-  --top-B: calc(var(--tune-frame-gap) + var(--tune-s-size) + var(--tune-frame-gap));
+  --top-B: calc(var(--tune-frame-gap) + var(--active-s-size) + var(--tune-frame-gap));
   min-height: calc(var(--tune-band-ratio) * var(--top-B));
   width: 100%;
   display: flex;
@@ -211,7 +228,7 @@ body {
 
 .hero-title-text {
   font-family: var(--tune-band-font);
-  font-size: var(--tune-band-font-size);
+  font-size: calc(var(--tune-band-font-size) * var(--active-tile-scale) / max(0.01, var(--tune-tile-scale)));
   font-weight: 700;
   font-style: italic;
   letter-spacing: 0.14em;
@@ -230,9 +247,9 @@ body {
 
 .gear-emblem {
   position: relative;
-  height: var(--tune-s-size);
-  min-height: var(--tune-s-size);
-  width: calc(var(--tune-s-size) * 2.85);
+  height: var(--active-s-size);
+  min-height: var(--active-s-size);
+  width: calc(var(--active-s-size) * var(--active-logo-width-mult));
   max-width: 100%;
   margin: 0 auto;
   display: flex;
@@ -254,7 +271,7 @@ body {
   position: relative;
   z-index: 2;
   font-family: var(--font-display);
-  font-size: calc(var(--tune-s-size) * 0.34);
+  font-size: calc(var(--active-s-size) * 0.34);
   font-weight: 700;
   font-style: italic;
   letter-spacing: 0.04em;
@@ -275,8 +292,8 @@ body {
 
 .side-box {
   position: relative;
-  width: var(--tune-s-size);
-  height: var(--tune-s-size);
+  width: var(--active-s-size);
+  height: var(--active-s-size);
   border-radius: 12px;
   border: 2px solid var(--vt-gold);
   overflow: hidden;
@@ -448,7 +465,7 @@ body {
 
 .fs-tile-label--top {
   font-family: var(--tune-tile-font, var(--font-comic));
-  font-size: calc(18px * var(--tune-tile-scale));
+  font-size: calc(18px * var(--active-tile-scale));
   font-weight: 400;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -466,7 +483,7 @@ body {
 
 .fs-tile-label--bottom {
   font-family: var(--tune-tile-font, var(--font-vt));
-  font-size: calc(15px * var(--tune-tile-scale));
+  font-size: calc(15px * var(--active-tile-scale));
   font-weight: 400;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -699,17 +716,6 @@ body {
   --panel-bg: #162847;
 }
 
-@media (max-width: 760px) and (orientation: portrait) {
-  :root {
-    --side-box: 78px;
-  }
-  body { padding: 10px; }
-  .shell-card { padding: 12px; gap: 10px; }
-  .gear-number { font-size: 26px; }
-  .fs-tile-label--top { font-size: 15px; }
-  .fs-tile-label--bottom { font-size: 13px; }
-}
-
 .gear-emblem--clickable {
   cursor: pointer;
   transition: transform 0.14s ease, filter 0.14s ease;
@@ -805,7 +811,7 @@ body.no-outer-frame .shell-card {
   position: fixed;
   top: 12px;
   right: 12px;
-  width: 300px;
+  width: 310px;
   max-width: calc(100vw - 24px);
   max-height: calc(100vh - 24px);
   overflow-y: auto;
@@ -828,7 +834,7 @@ body.no-outer-frame .shell-card {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: 6px;
 }
 
 .tune-group {
@@ -865,6 +871,30 @@ body.no-outer-frame .shell-card {
   background: #f5c636;
   color: #111;
   font-weight: 700;
+}
+
+/* Układ telefonowy (wymuszony lub poniżej progu szerokości) */
+body.layout-mobile {
+  --active-s-size: var(--mobile-s-size);
+  --active-logo-width-mult: var(--mobile-logo-width-mult);
+  --active-tile-scale: calc(var(--tune-tile-scale) * var(--mobile-tile-scale));
+  padding: 10px;
+}
+
+body.layout-mobile .shell-card {
+  padding: min(12px, var(--tune-frame-gap));
+  gap: min(10px, var(--tune-frame-gap));
+}
+
+body.layout-mobile .hero-title-text {
+  letter-spacing: 0.08em;
+}
+
+/* Szeroki ekran na telefonie (np. w poziomie): zachowuje styl/proporcje telefonu, ale poszerza logo */
+@media (orientation: landscape) {
+  body.layout-mobile {
+    --mobile-logo-width-mult: 2.35;
+  }
 }
 
 body.preview-mobile .app-wrap,

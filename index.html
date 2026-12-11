@@ -83,11 +83,19 @@
     </div>
 
     <div class="tune-group">
-      <span class="tune-label">Urządzenie</span>
+      <span class="tune-label">Urządzenie / układ</span>
       <div class="tune-row">
-        <button type="button" data-vp="desktop" class="ui-btn is-active">Komputer</button>
+        <button type="button" data-vp="auto" class="ui-btn is-active">Auto (próg)</button>
+        <button type="button" data-vp="desktop" class="ui-btn">Komputer</button>
         <button type="button" data-vp="mobile" class="ui-btn">Telefon</button>
       </div>
+      <label class="tune-label">Próg przeskoku szerokości układu (px): <span id="valLayoutBreakpoint">760</span>
+        <input id="ctrlLayoutBreakpoint" type="range" min="480" max="1024" step="10" value="760">
+      </label>
+      <label style="display:flex;align-items:center;gap:6px;font-size:12px;cursor:pointer;">
+        <input id="ctrlGhostFrame" type="checkbox">
+        <span>Ramka główna bez obrysu (zachowaj geometrie i cienie)</span>
+      </label>
     </div>
 
     <div class="tune-group">

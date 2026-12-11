@@ -9,6 +9,8 @@
     const copyBtn = document.getElementById('copyTuneCssBtn');
     const root = document.documentElement;
 
+    const ctrlBreakpoint = document.getElementById('ctrlLayoutBreakpoint');
+    const ctrlGhostFrame = document.getElementById('ctrlGhostFrame');
     const ctrlBandGap = document.getElementById('ctrlBandGap');
     const ctrlFrameGap = document.getElementById('ctrlFrameGap');
     const ctrlSsize = document.getElementById('ctrlSsize');
@@ -20,12 +22,25 @@
     const ctrlTileFont = document.getElementById('ctrlTileFont');
     const ctrlTileFontScale = document.getElementById('ctrlTileFontScale');
 
+    let vpMode = 'auto';
+
     function setText(id, val) {
       const el = document.getElementById(id);
       if (el) el.textContent = val;
     }
 
+    function resolveIsMobileLayout(breakpointPx) {
+      if (vpMode === 'mobile') return true;
+      if (vpMode === 'desktop') return false;
+      const effectiveWidth = document.body.classList.contains('preview-mobile')
+        ? Math.min(window.innerWidth || 412, 412)
+        : (window.innerWidth || 1024);
+      return effectiveWidth <= breakpointPx;
+    }
+
     function applyValues() {
+      const bpVal = ctrlBreakpoint ? Number(ctrlBreakpoint.value) : 760;
+      const ghostFrame = Boolean(ctrlGhostFrame && ctrlGhostFrame.checked);
       const bandGapVal = ctrlBandGap ? Number(ctrlBandGap.value) : 14;
       const frameGapVal = ctrlFrameGap ? Number(ctrlFrameGap.value) : 14;
       const sSizeVal = ctrlSsize ? Number(ctrlSsize.value) : 112;
@@ -37,6 +52,7 @@
       const fontVal = ctrlTileFont ? ctrlTileFont.value : 'inherit';
       const scaleVal = ctrlTileFontScale ? Number(ctrlTileFontScale.value) : 1;
 
+      root.style.setProperty('--layout-breakpoint', bpVal + 'px');
       root.style.setProperty('--tune-band-gap', bandGapVal + 'px');
       root.style.setProperty('--tune-frame-gap', frameGapVal + 'px');
       root.style.setProperty('--tune-s-size', sSizeVal + 'px');
@@ -48,6 +64,18 @@
       root.style.setProperty('--tune-tile-font', fontVal);
       root.style.setProperty('--tune-tile-scale', String(scaleVal));
 
+      document.body.classList.toggle('ghost-main-frame', ghostFrame);
+      const isMobile = resolveIsMobileLayout(bpVal);
+      document.body.classList.toggle('layout-mobile', isMobile);
+
+      if (window.VaultCore && typeof window.VaultCore.syncResponsiveLogos === 'function') {
+        window.VaultCore.syncResponsiveLogos('');
+      }
+      if (typeof window.renderEntryMainTiles === 'function') {
+        window.renderEntryMainTiles();
+      }
+
+      setText('valLayoutBreakpoint', String(bpVal));
       setText('valBandGap', String(bandGapVal));
       setText('valFrameGap', String(frameGapVal));
       setText('valSsize', String(sSizeVal));
@@ -70,17 +98,20 @@
 
     drawer.querySelectorAll('[data-vp]').forEach(function (btn) {
       btn.addEventListener('click', function () {
+        vpMode = btn.dataset.vp || 'auto';
         drawer.querySelectorAll('[data-vp]').forEach(function (b) {
           b.classList.remove('is-active');
         });
         btn.classList.add('is-active');
-        document.body.classList.toggle('preview-mobile', btn.dataset.vp === 'mobile');
+        document.body.classList.toggle('preview-mobile', vpMode === 'mobile');
+        applyValues();
       });
     });
 
     [
-      ctrlBandGap, ctrlFrameGap, ctrlSsize, ctrlBandRatio, ctrlTitleOffset,
-      ctrlBandFont, ctrlBandFontSize, ctrlTilePad, ctrlTileFont, ctrlTileFontScale
+      ctrlBreakpoint, ctrlGhostFrame, ctrlBandGap, ctrlFrameGap, ctrlSsize,
+      ctrlBandRatio, ctrlTitleOffset, ctrlBandFont, ctrlBandFontSize,
+      ctrlTilePad, ctrlTileFont, ctrlTileFontScale
     ]
       .filter(Boolean)
       .forEach(function (el) {
@@ -88,8 +119,13 @@
         el.addEventListener('change', applyValues);
       });
 
+    window.addEventListener('resize', applyValues);
+
     if (resetBtn) {
       resetBtn.addEventListener('click', function () {
+        vpMode = 'auto';
+        if (ctrlBreakpoint) ctrlBreakpoint.value = '760';
+        if (ctrlGhostFrame) ctrlGhostFrame.checked = false;
         if (ctrlBandGap) ctrlBandGap.value = '14';
         if (ctrlFrameGap) ctrlFrameGap.value = '14';
         if (ctrlSsize) ctrlSsize.value = '112';
@@ -100,7 +136,7 @@
         if (ctrlTileFontScale) ctrlTileFontScale.value = '1';
         document.body.classList.remove('preview-mobile');
         drawer.querySelectorAll('[data-vp]').forEach(function (b) {
-          b.classList.toggle('is-active', b.dataset.vp === 'desktop');
+          b.classList.toggle('is-active', b.dataset.vp === 'auto');
         });
         applyValues();
       });
@@ -110,6 +146,7 @@
       copyBtn.addEventListener('click', function () {
         const snippet = [
           ':root {',
+          '  --layout-breakpoint: ' + (ctrlBreakpoint ? ctrlBreakpoint.value : 760) + 'px;',
           '  --tune-band-gap: ' + (ctrlBandGap ? ctrlBandGap.value : 14) + 'px;',
           '  --tune-frame-gap: ' + (ctrlFrameGap ? ctrlFrameGap.value : 14) + 'px;',
           '  --tune-s-size: ' + (ctrlSsize ? ctrlSsize.value : 112) + 'px;',

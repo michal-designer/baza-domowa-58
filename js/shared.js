@@ -196,6 +196,9 @@ function fsSmartImgError(imgEl) {
 }
 
 function fsGetGridCols() {
+  if (document && document.body && document.body.classList.contains('layout-mobile')) {
+    return window.matchMedia('(orientation: landscape)').matches ? 4 : 2;
+  }
   if (window.innerWidth <= 760) {
     return window.matchMedia('(orientation: landscape)').matches ? 4 : 2;
   }
@@ -465,7 +468,8 @@ function fsGetKnownVaults() {
 
 function fsGetLogoSrc(prefix) {
   const p = prefix || '';
-  if (typeof window !== 'undefined' && window.innerWidth && window.innerWidth <= 640) {
+  const isMobileLayout = typeof document !== 'undefined' && document.body && document.body.classList.contains('layout-mobile');
+  if (isMobileLayout || (typeof window !== 'undefined' && window.innerWidth && window.innerWidth <= 640)) {
     return p + 'assets/logo_vault_tec_4.svg';
   }
   return p + 'assets/logo_vault_tec_3.svg';
