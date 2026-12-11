@@ -97,21 +97,32 @@
       <label class="tune-label">Odstęp od ramki / między elementami (px): <span id="valFrameGap">14</span>
         <input id="ctrlFrameGap" type="range" min="4" max="32" step="1" value="14">
       </label>
-      <label class="tune-label">Limit kostki S-max (px): <span id="valSmax">112</span>
-        <input id="ctrlSmax" type="range" min="64" max="140" step="2" value="112">
+      <label class="tune-label">Rozmiar grafik i loga S (px): <span id="valSsize">112</span>
+        <input id="ctrlSsize" type="range" min="64" max="168" step="2" value="112">
       </label>
-      <label class="tune-label">Pas dolny względem B: <span id="valBandRatio">0.6</span>
-        <input id="ctrlBandRatio" type="range" min="0.5" max="1.2" step="0.05" value="0.6">
+      <label class="tune-label">Skala dolnego pasa względem B: <span id="valBandRatio">1.00</span>
+        <input id="ctrlBandRatio" type="range" min="0.5" max="1.6" step="0.05" value="1.0">
       </label>
       <label class="tune-label">Odchył napisu góra/dół (px): <span id="valTitleOffset">0</span>
-        <input id="ctrlTitleOffset" type="range" min="-20" max="20" step="1" value="0">
-      </label>
-      <label class="tune-label">Odsunięcie obrazka w kafelku (px): <span id="valTilePad">8</span>
-        <input id="ctrlTilePad" type="range" min="0" max="20" step="1" value="8">
+        <input id="ctrlTitleOffset" type="range" min="-30" max="30" step="1" value="0">
       </label>
     </div>
 
     <div class="tune-group">
+      <label class="tune-label">Czcionka w dolnym pasie
+        <select id="ctrlBandFont" class="field-input">
+          <option value="var(--font-display, 'Chakra Petch', sans-serif)">Display (Chakra Petch)</option>
+          <option value="var(--font-comic, 'Bangers', cursive, sans-serif)">Komiksowa (Bangers)</option>
+          <option value="var(--font-vt, 'Share Tech Mono', monospace)">CRT (Share Tech Mono)</option>
+          <option value="var(--font-ui, system-ui, -apple-system, sans-serif)">UI (sans-serif)</option>
+        </select>
+      </label>
+      <label class="tune-label">Wysokość / rozmiar napisu w pasie (px): <span id="valBandFontSize">24</span>
+        <input id="ctrlBandFontSize" type="range" min="14" max="64" step="1" value="24">
+      </label>
+      <label class="tune-label">Odsunięcie obrazka w kafelku (px): <span id="valTilePad">8</span>
+        <input id="ctrlTilePad" type="range" min="0" max="20" step="1" value="8">
+      </label>
       <label class="tune-label">Czcionka opisów kafelków
         <select id="ctrlTileFont" class="field-input">
           <option value="var(--font-comic, 'Bangers', cursive, sans-serif)">Komiksowa (Bangers)</option>
