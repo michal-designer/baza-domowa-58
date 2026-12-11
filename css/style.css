@@ -1,5 +1,15 @@
 /* === PANEL TESTU GEOMETRII I WYGLĄDU === */
 :root {
+  --page-bg-color: ;
+  --page-bg-image: none;
+  --page-bg-size: 280px 280px;
+  --page-bg-opacity: 0.35;
+  --tune-tile-gap: var(--tune-frame-gap);
+  --tune-tile-media-border: var(--border);
+  --tune-tile-color: ;
+  --tune-tile-shadow-color: rgba(14, 34, 64, 0.92);
+  --tune-tile-shadow-strength: 1;
+  --tune-tile-pos-y: 0px;
   --vt-blue: #183A6D;
   --vt-blue-official: #1A477A;
   --vt-blue-bright: #0066B1;
@@ -154,11 +164,32 @@ body.theme-crimson_fest {
 }
 
 body {
+  position: relative;
   margin: 0;
   padding: 16px;
-  background: var(--bg);
+  background-color: var(--page-bg-color, var(--bg));
+  background-image: var(--bg-gradient, none);
   color: var(--text);
   font-family: var(--font-ui);
+  min-height: 100vh;
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-image: var(--page-bg-image, none);
+  background-repeat: repeat;
+  background-size: var(--page-bg-size, 280px 280px);
+  background-position: top left;
+  opacity: var(--page-bg-opacity, 0.35);
+}
+
+.app-wrap {
+  position: relative;
+  z-index: 1;
 }
 
 .app-wrap {
@@ -459,7 +490,7 @@ body.theme-crimson_fest .shell-card::after {
 .tiles-grid {
   display: grid;
   grid-template-columns: repeat(var(--cols, 4), minmax(0, 1fr));
-  gap: var(--tune-frame-gap);
+  gap: var(--tune-tile-gap, var(--tune-frame-gap));
   width: 100%;
 }
 
@@ -526,7 +557,8 @@ body.compact-tiles .fs-dead-tile {
   margin-top: var(--tune-tile-media-top);
   margin-bottom: var(--tune-tile-media-bottom);
   border-radius: 9px;
-  border: 1px solid rgba(255, 255, 255, 0.16);
+  border: 1.5px solid var(--tune-tile-media-border, var(--border));
+  box-shadow: inset 0 0 0 1px rgba(255, 210, 63, 0.28);
   overflow: hidden;
   background: var(--bg);
 }
@@ -548,16 +580,16 @@ body.compact-tiles .fs-dead-tile {
   font-weight: 400;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--vt-gold);
+  color: var(--tune-tile-color, var(--vt-gold));
   line-height: 1.08;
   flex-shrink: 0;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  transform: translateY(var(--tune-tile-pos-y, 0px));
   text-shadow:
-    1px 1px 0 #0E2240,
-    2px 2px 0 #0E2240,
-    0 3px 6px rgba(14, 34, 64, 0.92);
+    0 calc(3px * var(--tune-tile-shadow-strength, 1)) calc(8px * var(--tune-tile-shadow-strength, 1)) var(--tune-tile-shadow-color, rgba(14, 34, 64, 0.92)),
+    0 0 calc(12px * var(--tune-tile-shadow-strength, 1)) var(--tune-tile-shadow-color, rgba(14, 34, 64, 0.92));
 }
 
 .fs-tile-label--bottom {
@@ -566,7 +598,7 @@ body.compact-tiles .fs-dead-tile {
   font-weight: 400;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: var(--vt-green);
+  color: var(--tune-tile-color, var(--vt-green));
   background: radial-gradient(circle at center, var(--crt-bg-center) 0%, var(--crt-bg-edge) 100%);
   border: 1px solid rgba(40, 240, 120, 0.32);
   border-radius: 5px;
@@ -576,7 +608,9 @@ body.compact-tiles .fs-dead-tile {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  text-shadow: 0 0 7px var(--vt-green-glow);
+  transform: translateY(var(--tune-tile-pos-y, 0px));
+  box-shadow: 0 calc(2px * var(--tune-tile-shadow-strength, 1)) calc(8px * var(--tune-tile-shadow-strength, 1)) var(--tune-tile-shadow-color, rgba(14, 34, 64, 0.92));
+  text-shadow: 0 0 calc(9px * var(--tune-tile-shadow-strength, 1)) var(--tune-tile-shadow-color, var(--vt-green-glow));
 }
 
 .fs-tile-label--overlay {
@@ -593,15 +627,16 @@ body.compact-tiles .fs-dead-tile {
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: var(--vt-gold);
+  color: var(--tune-tile-color, var(--vt-gold));
   line-height: 1.1;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  transform: translateY(var(--tune-tile-pos-y, 0px));
+  box-shadow: 0 calc(2px * var(--tune-tile-shadow-strength, 1)) calc(10px * var(--tune-tile-shadow-strength, 1)) var(--tune-tile-shadow-color, rgba(0, 0, 0, 0.9));
   text-shadow:
-    0 2px 4px rgba(0, 0, 0, 0.96),
-    1px 1px 0 #050c18,
-    0 0 10px rgba(0, 0, 0, 0.9);
+    0 calc(2px * var(--tune-tile-shadow-strength, 1)) calc(6px * var(--tune-tile-shadow-strength, 1)) var(--tune-tile-shadow-color, rgba(0, 0, 0, 0.96)),
+    0 0 calc(12px * var(--tune-tile-shadow-strength, 1)) var(--tune-tile-shadow-color, rgba(0, 0, 0, 0.9));
 }
 
 .field-label {

@@ -43,6 +43,11 @@
     const ctrlTilePad = document.getElementById('ctrlTilePad');
     const ctrlTileFont = document.getElementById('ctrlTileFont');
     const ctrlTileFontScale = document.getElementById('ctrlTileFontScale');
+    const ctrlTileGap = document.getElementById('ctrlTileGap');
+    const ctrlTileColor = document.getElementById('ctrlTileColor');
+    const ctrlTileShadowColor = document.getElementById('ctrlTileShadowColor');
+    const ctrlTileShadowStrength = document.getElementById('ctrlTileShadowStrength');
+    const ctrlTilePosY = document.getElementById('ctrlTilePosY');
 
     let vpMode = 'auto';
     let hasCustomHeaderBg = false;
@@ -103,8 +108,10 @@
 
       if (pageColorVal) {
         root.style.setProperty('--page-bg-color', pageColorVal);
+        document.body.style.backgroundColor = pageColorVal;
       } else {
         root.style.removeProperty('--page-bg-color');
+        document.body.style.backgroundColor = '';
       }
 
       if (customPanelBgUrl) {
@@ -131,6 +138,9 @@
         root.style.setProperty('--page-bg-image', "url('" + effectivePanelUrl + "')");
         root.style.setProperty('--page-bg-size', panelBgScaleVal + 'px ' + panelBgScaleVal + 'px');
         root.style.setProperty('--page-bg-opacity', String(panelBgOpacityVal));
+        if (!customPanelBgUrl) {
+          root.style.setProperty('--panel-bg-image', "url('" + effectivePanelUrl + "')");
+        }
       } else if (customPageBgUrl) {
         root.style.setProperty('--page-bg-image', "url('" + customPageBgUrl + "')");
         root.style.setProperty('--page-bg-size', pageScaleVal + 'px ' + pageScaleVal + 'px');
@@ -303,6 +313,23 @@
       setText('valBandFontSize', String(bandFontSizeVal));
       setText('valTilePad', String(tilePadVal));
       setText('valTileFontScale', scaleVal.toFixed(2));
+      const tileGapVal = ctrlTileGap ? Number(ctrlTileGap.value) : frameGapVal;
+      const tileColorVal = ctrlTileColor ? ctrlTileColor.value : '';
+      const tileShadowColorVal = ctrlTileShadowColor ? ctrlTileShadowColor.value : 'rgba(14, 34, 64, 0.92)';
+      const tileShadowStrengthVal = ctrlTileShadowStrength ? Number(ctrlTileShadowStrength.value) : 1.0;
+      const tilePosYVal = ctrlTilePosY ? Number(ctrlTilePosY.value) : 0;
+      root.style.setProperty('--tune-tile-gap', tileGapVal + 'px');
+      if (tileColorVal) {
+        root.style.setProperty('--tune-tile-color', tileColorVal);
+      } else {
+        root.style.removeProperty('--tune-tile-color');
+      }
+      root.style.setProperty('--tune-tile-shadow-color', tileShadowColorVal);
+      root.style.setProperty('--tune-tile-shadow-strength', String(tileShadowStrengthVal));
+      root.style.setProperty('--tune-tile-pos-y', tilePosYVal + 'px');
+      setText('valTileGap', String(tileGapVal));
+      setText('valTileShadowStrength', tileShadowStrengthVal.toFixed(2));
+      setText('valTilePosY', String(tilePosYVal));
       saveTuneState();
     }
 
@@ -410,7 +437,7 @@
       ctrlPanelBgOpacity, ctrlHeaderBgScale, ctrlHeaderBgOpacity, ctrlTileLabelPos,
       ctrlTileMediaTop, ctrlTileMediaBottom, ctrlBandGap, ctrlFrameGap,
       ctrlSsize, ctrlBandRatio, ctrlTitleOffset, ctrlBandFont, ctrlBandFontSize,
-      ctrlTilePad, ctrlTileFont, ctrlTileFontScale
+      ctrlTilePad, ctrlTileFont, ctrlTileFontScale, ctrlTileGap, ctrlTileColor, ctrlTileShadowColor, ctrlTileShadowStrength, ctrlTilePosY
     ]
       .filter(Boolean)
       .forEach(function (el) {

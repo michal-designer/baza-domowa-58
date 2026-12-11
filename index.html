@@ -269,6 +269,34 @@
         <label class="tune-label">Skala czcionki kafelka: <span id="valTileFontScale">1.00</span>
           <input id="ctrlTileFontScale" type="range" min="0.75" max="1.35" step="0.05" value="1">
         </label>
+        <label class="tune-label">Odstępy między kafelkami (px): <span id="valTileGap">14</span>
+          <input id="ctrlTileGap" type="range" min="2" max="36" step="1" value="14">
+        </label>
+        <label class="tune-label">Kolor czcionki w kafelku
+          <select id="ctrlTileColor" class="field-input">
+            <option value="">Domyślny motywu</option>
+            <option value="#FFD23F">Złoto Krypty (#FFD23F)</option>
+            <option value="#FFFFFF">Czysta biel (#FFFFFF)</option>
+            <option value="#4CFF9F">Zielony CRT (#4CFF9F)</option>
+            <option value="#8AD8FF">Lodowy błękit (#8AD8FF)</option>
+            <option value="#FF9AA6">Koralowy (#FF9AA6)</option>
+          </select>
+        </label>
+        <label class="tune-label">Kolor cienia (czcionka i podkład)
+          <select id="ctrlTileShadowColor" class="field-input">
+            <option value="rgba(14, 34, 64, 0.92)">Granatowy cień (#0E2240)</option>
+            <option value="rgba(0, 0, 0, 0.95)">Głęboka czerń (#000000)</option>
+            <option value="rgba(35, 9, 17, 0.92)">Bordowy cień (#230911)</option>
+            <option value="rgba(12, 36, 25, 0.92)">Świerkowy cień (#0C2419)</option>
+            <option value="rgba(255, 210, 63, 0.45)">Złota poświata</option>
+          </select>
+        </label>
+        <label class="tune-label">Moc cienia: <span id="valTileShadowStrength">1.00</span>
+          <input id="ctrlTileShadowStrength" type="range" min="0" max="2.2" step="0.1" value="1.0">
+        </label>
+        <label class="tune-label">Pozycja pionowa czcionki i cienia (px): <span id="valTilePosY">0</span>
+          <input id="ctrlTilePosY" type="range" min="-28" max="28" step="1" value="0">
+        </label>
       </div>
     </details>
 
