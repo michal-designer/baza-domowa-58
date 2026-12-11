@@ -9,7 +9,7 @@
     const copyBtn = document.getElementById('copyTuneCssBtn');
     const exportJsonBtn = document.getElementById('exportTuneJsonBtn');
     const importJsonInput = document.getElementById('importTuneJsonInput');
-    const TUNE_STORAGE_KEY = 'fs_tune_state_v12';
+    const TUNE_STORAGE_KEY = 'fs_tune_state_v13';
     const feedbackBadge = document.getElementById('copyFeedbackBadge');
     const root = document.documentElement;
 
@@ -289,13 +289,13 @@
         subTileBarBg: ctrlSubTileBarBg ? ctrlSubTileBarBg.value : 'auto',
         fxDimOthers: Boolean(ctrlFxDimOthers && ctrlFxDimOthers.checked),
         fxSound: Boolean(ctrlFxSound && ctrlFxSound.checked),
-        bandGap: ctrlBandGap ? Number(ctrlBandGap.value) : 14,
+        bandGap: ctrlBandGap ? Number(ctrlBandGap.value) : 12,
         frameGap: ctrlFrameGap ? Number(ctrlFrameGap.value) : 14,
         sSize: ctrlSsize ? Number(ctrlSsize.value) : 112,
-        bandRatio: ctrlBandRatio ? Number(ctrlBandRatio.value) : 1.0,
+        bandRatio: ctrlBandRatio ? Number(ctrlBandRatio.value) : 0.75,
         titleOffset: ctrlTitleOffset ? Number(ctrlTitleOffset.value) : 0,
         bandFont: ctrlBandFont ? ctrlBandFont.value : '',
-        bandFontSize: ctrlBandFontSize ? Number(ctrlBandFontSize.value) : 24
+        bandFontSize: ctrlBandFontSize ? Number(ctrlBandFontSize.value) : 20
       };
     }
 
@@ -363,13 +363,13 @@
       const bpVal = ctrlBreakpoint ? Number(ctrlBreakpoint.value) : 760;
       const mediaTopVal = ctrlTileMediaTop ? Number(ctrlTileMediaTop.value) : 0;
       const mediaBottomVal = ctrlTileMediaBottom ? Number(ctrlTileMediaBottom.value) : 0;
-      const bandGapVal = ctrlBandGap ? Number(ctrlBandGap.value) : 14;
+      const bandGapVal = ctrlBandGap ? Number(ctrlBandGap.value) : 12;
       const frameGapVal = ctrlFrameGap ? Number(ctrlFrameGap.value) : 14;
       const sSizeVal = ctrlSsize ? Number(ctrlSsize.value) : 112;
-      const ratioVal = ctrlBandRatio ? Number(ctrlBandRatio.value) : 1.0;
+      const ratioVal = ctrlBandRatio ? Number(ctrlBandRatio.value) : 0.75;
       const offsetVal = ctrlTitleOffset ? Number(ctrlTitleOffset.value) : 0;
       const bandFontVal = ctrlBandFont ? ctrlBandFont.value : "var(--font-display, 'Chakra Petch', sans-serif)";
-      const bandFontSizeVal = ctrlBandFontSize ? Number(ctrlBandFontSize.value) : 24;
+      const bandFontSizeVal = ctrlBandFontSize ? Number(ctrlBandFontSize.value) : 20;
       const tilePadVal = ctrlTilePad ? Number(ctrlTilePad.value) : 8;
       const fontVal = ctrlTileFont ? ctrlTileFont.value : 'inherit';
       const scaleVal = ctrlTileFontScale ? Number(ctrlTileFontScale.value) : 1;
@@ -448,15 +448,15 @@
 
       const bgCol = ctrlPageBgColor ? ctrlPageBgColor.value : '';
       if (bgCol === '#F5C636' || bgCol === '#28F078') {
-        root.style.setProperty('--tune-credit-color', 'rgba(14, 34, 64, 0.62)');
+        root.style.setProperty('--tune-credit-color', 'rgba(14, 34, 64, 0.58)');
       } else if (bgCol === '#230911') {
-        root.style.setProperty('--tune-credit-color', 'rgba(242, 196, 209, 0.45)');
+        root.style.setProperty('--tune-credit-color', 'rgba(242, 196, 209, 0.42)');
       } else if (bgCol === '#0C2419') {
-        root.style.setProperty('--tune-credit-color', 'rgba(201, 235, 215, 0.45)');
+        root.style.setProperty('--tune-credit-color', 'rgba(201, 235, 215, 0.42)');
       } else if (bgCol === '#141820') {
-        root.style.setProperty('--tune-credit-color', 'rgba(215, 224, 240, 0.45)');
+        root.style.setProperty('--tune-credit-color', 'rgba(215, 224, 240, 0.42)');
       } else {
-        root.style.setProperty('--tune-credit-color', 'rgba(200, 216, 248, 0.48)');
+        root.style.setProperty('--tune-credit-color', 'rgba(200, 216, 248, 0.45)');
       }
 
       const anchorMode = ctrlTileAlignAnchor ? ctrlTileAlignAnchor.value : 'default';
@@ -510,232 +510,4 @@
 
     if (ctrlPageBgFile) {
       ctrlPageBgFile.addEventListener('change', function (ev) {
-        const file = ev && ev.target && ev.target.files && ev.target.files[0];
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = function (loadEv) {
-          const dataUrl = loadEv && loadEv.target && loadEv.target.result;
-          if (typeof dataUrl === 'string') {
-            customPageBgUrl = dataUrl;
-            applyPageAndPanelBg();
-          }
-        };
-        reader.readAsDataURL(file);
-      });
-    }
-
-    if (clearPageBgBtn) {
-      clearPageBgBtn.addEventListener('click', function () {
-        customPageBgUrl = '';
-        if (ctrlPageBgFile) ctrlPageBgFile.value = '';
-        if (ctrlPageBgColor) ctrlPageBgColor.value = '';
-        applyPageAndPanelBg();
-      });
-    }
-
-    if (ctrlPanelBgFile) {
-      ctrlPanelBgFile.addEventListener('change', function (ev) {
-        const file = ev && ev.target && ev.target.files && ev.target.files[0];
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = function (loadEv) {
-          const dataUrl = loadEv && loadEv.target && loadEv.target.result;
-          if (typeof dataUrl === 'string') {
-            customPanelBgUrl = dataUrl;
-            applyPageAndPanelBg();
-          }
-        };
-        reader.readAsDataURL(file);
-      });
-    }
-
-    if (clearPanelBgBtn) {
-      clearPanelBgBtn.addEventListener('click', function () {
-        customPanelBgUrl = '';
-        root.style.setProperty('--panel-bg-image', 'none');
-        if (ctrlPanelBgFile) ctrlPanelBgFile.value = '';
-        applyPageAndPanelBg();
-      });
-    }
-
-    if (ctrlHeaderBgFile) {
-      ctrlHeaderBgFile.addEventListener('change', function (ev) {
-        const file = ev && ev.target && ev.target.files && ev.target.files[0];
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = function (loadEv) {
-          const dataUrl = loadEv && loadEv.target && loadEv.target.result;
-          if (typeof dataUrl === 'string') {
-            hasCustomHeaderBg = true;
-            root.style.setProperty('--header-custom-bg', "url('" + dataUrl + "')");
-            applyHeaderBgMode();
-          }
-        };
-        reader.readAsDataURL(file);
-      });
-    }
-
-    if (clearHeaderBgBtn) {
-      clearHeaderBgBtn.addEventListener('click', function () {
-        hasCustomHeaderBg = false;
-        root.style.setProperty('--header-custom-bg', 'none');
-        if (ctrlHeaderBgFile) ctrlHeaderBgFile.value = '';
-        applyHeaderBgMode();
-      });
-    }
-
-    openBtn.addEventListener('click', function () {
-      drawer.classList.toggle('hidden');
-    });
-
-    if (closeBtn) {
-      closeBtn.addEventListener('click', function () {
-        drawer.classList.add('hidden');
-      });
-    }
-
-    drawer.querySelectorAll('[data-vp]').forEach(function (btn) {
-      btn.addEventListener('click', function () {
-        vpMode = btn.dataset.vp || 'auto';
-        drawer.querySelectorAll('[data-vp]').forEach(function (b) {
-          b.classList.remove('is-active');
-        });
-        btn.classList.add('is-active');
-        document.body.classList.toggle('preview-mobile', vpMode === 'mobile');
-        applyValues();
-      });
-    });
-
-    [
-      ctrlSpillBgToPanel, ctrlBreakpoint, ctrlSyncBgWithMain, ctrlPageBgColor,
-      ctrlPageBgScale, ctrlPageBgOpacity, ctrlPanelBgRepeat, ctrlPanelBgScale,
-      ctrlPanelBgOpacity, ctrlHeaderBgScale, ctrlHeaderBgOpacity, ctrlTileLabelPos,
-      ctrlTileMediaTop, ctrlTileMediaBottom, ctrlBandGap, ctrlFrameGap,
-      ctrlSsize, ctrlBandRatio, ctrlTitleOffset, ctrlBandFont, ctrlBandFontSize,
-      ctrlTilePad, ctrlTileFont, ctrlTileFontScale, ctrlTileGap, ctrlTileColor,
-      ctrlTileShadowColor, ctrlTileShadowStrength, ctrlTilePosY, ctrlPanelBgColor,
-      ctrlHeaderShadowStrength, ctrlTileBorderColor, ctrlTileBarBg, ctrlShowMainFrame,
-      ctrlTileAlignAnchor, ctrlLevelBorderColor, ctrlLevelBorderWidth, ctrlLevelShadowStrength,
-      ctrlSubTileColor, ctrlSubTileBarBg, ctrlFxDimOthers, ctrlFxSound
-    ]
-      .filter(Boolean)
-      .forEach(function (el) {
-        el.addEventListener('input', applyValues);
-        el.addEventListener('change', applyValues);
-      });
-
-    window.addEventListener('resize', applyValues);
-
-    if (resetBtn) {
-      resetBtn.addEventListener('click', function () {
-        vpMode = 'auto';
-        hasCustomHeaderBg = false;
-        customPageBgUrl = '';
-        customPanelBgUrl = '';
-        if (ctrlStylePreset) ctrlStylePreset.value = 'custom';
-        if (ctrlShowMainFrame) ctrlShowMainFrame.checked = true;
-        if (ctrlSpillBgToPanel) ctrlSpillBgToPanel.checked = false;
-        if (ctrlBreakpoint) ctrlBreakpoint.value = '760';
-        if (ctrlSyncBgWithMain) ctrlSyncBgWithMain.checked = false;
-        if (ctrlPageBgColor) ctrlPageBgColor.value = '';
-        if (ctrlPageBgScale) ctrlPageBgScale.value = '280';
-        if (ctrlPageBgOpacity) ctrlPageBgOpacity.value = '0.35';
-        if (ctrlPanelBgRepeat) ctrlPanelBgRepeat.value = 'repeat';
-        if (ctrlPanelBgScale) ctrlPanelBgScale.value = '240';
-        if (ctrlPanelBgOpacity) ctrlPanelBgOpacity.value = '0.28';
-        if (ctrlPanelBgColor) ctrlPanelBgColor.value = '';
-        if (ctrlHeaderBgScale) ctrlHeaderBgScale.value = '0';
-        if (ctrlHeaderBgOpacity) ctrlHeaderBgOpacity.value = '0.62';
-        if (ctrlHeaderShadowStrength) ctrlHeaderShadowStrength.value = '1.0';
-        if (ctrlLevelBorderColor) ctrlLevelBorderColor.value = '';
-        if (ctrlLevelBorderWidth) ctrlLevelBorderWidth.value = '1.5';
-        if (ctrlLevelShadowStrength) ctrlLevelShadowStrength.value = '1.0';
-        if (ctrlTileBorderColor) ctrlTileBorderColor.value = '';
-        if (ctrlTileColor) ctrlTileColor.value = '';
-        if (ctrlTileBarBg) ctrlTileBarBg.value = 'auto';
-        if (ctrlSubTileColor) ctrlSubTileColor.value = '';
-        if (ctrlSubTileBarBg) ctrlSubTileBarBg.value = 'auto';
-        if (ctrlFxDimOthers) ctrlFxDimOthers.checked = false;
-        if (ctrlFxSound) ctrlFxSound.checked = false;
-        root.style.setProperty('--panel-bg-image', 'none');
-        root.style.setProperty('--page-bg-image', 'none');
-        root.style.setProperty('--header-custom-bg', 'none');
-        root.style.removeProperty('--page-bg-color');
-        if (ctrlPageBgFile) ctrlPageBgFile.value = '';
-        if (ctrlPanelBgFile) ctrlPanelBgFile.value = '';
-        if (ctrlHeaderBgFile) ctrlHeaderBgFile.value = '';
-        document.body.classList.remove('preview-mobile');
-        drawer.querySelectorAll('[data-vp]').forEach(function (b) {
-          b.classList.toggle('is-active', b.dataset.vp === 'auto');
-        });
-        try { localStorage.removeItem(TUNE_STORAGE_KEY); } catch (e) {}
-        applyValues();
-      });
-    }
-
-    if (copyBtn) {
-      copyBtn.addEventListener('click', function () {
-        const snippet = [
-          ':root {',
-          '  --layout-breakpoint: ' + (ctrlBreakpoint ? ctrlBreakpoint.value : 760) + 'px;',
-          '  --level-border-width: ' + (ctrlLevelBorderWidth ? ctrlLevelBorderWidth.value : 1.5) + 'px;',
-          '  --level-shadow-strength: ' + (ctrlLevelShadowStrength ? ctrlLevelShadowStrength.value : 1.0) + ';',
-          '  --tune-frame-gap: ' + (ctrlFrameGap ? ctrlFrameGap.value : 14) + 'px;',
-          '  --tune-tile-gap: ' + (ctrlTileGap ? ctrlTileGap.value : 14) + 'px;',
-          '  --tune-tile-scale: ' + (ctrlTileFontScale ? ctrlTileFontScale.value : 1) + ';',
-          '}'
-        ].join('\n');
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(snippet).catch(function () {});
-        }
-        if (feedbackBadge) {
-          feedbackBadge.classList.remove('hidden');
-          setTimeout(function () { feedbackBadge.classList.add('hidden'); }, 2200);
-        }
-      });
-    }
-
-    try {
-      const savedRaw = localStorage.getItem(TUNE_STORAGE_KEY);
-      if (savedRaw) applyTuneState(JSON.parse(savedRaw));
-    } catch (e) {}
-
-    if (exportJsonBtn) {
-      exportJsonBtn.addEventListener('click', function () {
-        const blob = new Blob([JSON.stringify(collectTuneState(), null, 2)], { type: 'application/json' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = 'wasteland-layout-metadata.json';
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        URL.revokeObjectURL(url);
-      });
-    }
-
-    if (importJsonInput) {
-      importJsonInput.addEventListener('change', function (ev) {
-        const file = ev && ev.target && ev.target.files && ev.target.files[0];
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = function (loadEv) {
-          try {
-            const parsed = JSON.parse(String(loadEv.target.result || '{}'));
-            applyTuneState(parsed);
-            applyValues();
-          } catch (e) {}
-        };
-        reader.readAsText(file);
-      });
-    }
-
-    applyValues();
-  }
-
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initTunePanel);
-  } else {
-    initTunePanel();
-  }
-})();
+        const file = ev && ev.target
