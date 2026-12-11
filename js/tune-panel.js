@@ -9,12 +9,13 @@
     const copyBtn = document.getElementById('copyTuneCssBtn');
     const exportJsonBtn = document.getElementById('exportTuneJsonBtn');
     const importJsonInput = document.getElementById('importTuneJsonInput');
-    const TUNE_STORAGE_KEY = 'fs_tune_state_v10';
+    const TUNE_STORAGE_KEY = 'fs_tune_state_v12';
     const feedbackBadge = document.getElementById('copyFeedbackBadge');
     const root = document.documentElement;
 
+    const ctrlStylePreset = document.getElementById('ctrlStylePreset');
+    const ctrlSpillBgToPanel = document.getElementById('ctrlSpillBgToPanel');
     const ctrlBreakpoint = document.getElementById('ctrlLayoutBreakpoint');
-    const ctrlGhostFrame = document.getElementById('ctrlGhostFrame');
     const ctrlSyncBgWithMain = document.getElementById('ctrlSyncBgWithMain');
     const ctrlPageBgColor = document.getElementById('ctrlPageBgColor');
     const ctrlPageBgFile = document.getElementById('ctrlPageBgFile');
@@ -54,11 +55,13 @@
     const ctrlTileBarBg = document.getElementById('ctrlTileBarBg');
     const ctrlShowMainFrame = document.getElementById('ctrlShowMainFrame');
     const ctrlTileAlignAnchor = document.getElementById('ctrlTileAlignAnchor');
-
     const ctrlLevelBorderColor = document.getElementById('ctrlLevelBorderColor');
     const ctrlLevelBorderWidth = document.getElementById('ctrlLevelBorderWidth');
     const ctrlLevelShadowStrength = document.getElementById('ctrlLevelShadowStrength');
-
+    const ctrlSubTileColor = document.getElementById('ctrlSubTileColor');
+    const ctrlSubTileBarBg = document.getElementById('ctrlSubTileBarBg');
+    const ctrlFxDimOthers = document.getElementById('ctrlFxDimOthers');
+    const ctrlFxSound = document.getElementById('ctrlFxSound');
 
     let vpMode = 'auto';
     let hasCustomHeaderBg = false;
@@ -77,6 +80,90 @@
         ? Math.min(window.innerWidth || 412, 412)
         : (window.innerWidth || 1024);
       return effectiveWidth <= breakpointPx;
+    }
+
+    function applyStylePreset(presetKey) {
+      if (!presetKey || presetKey === 'custom') return;
+      if (presetKey === 'vault_navy_gold') {
+        if (ctrlPageBgColor) ctrlPageBgColor.value = '#0E2240';
+        if (ctrlPanelBgColor) ctrlPanelBgColor.value = '#0E2240';
+        if (ctrlLevelBorderColor) ctrlLevelBorderColor.value = '#F5C636';
+        if (ctrlTileBorderColor) ctrlTileBorderColor.value = '#F5C636';
+        if (ctrlTileColor) ctrlTileColor.value = '#F5C636';
+        if (ctrlTileBarBg) ctrlTileBarBg.value = 'navy';
+      } else if (presetKey === 'vault_navy_green') {
+        if (ctrlPageBgColor) ctrlPageBgColor.value = '#0E2240';
+        if (ctrlPanelBgColor) ctrlPanelBgColor.value = '#0E2240';
+        if (ctrlLevelBorderColor) ctrlLevelBorderColor.value = '#28F078';
+        if (ctrlTileBorderColor) ctrlTileBorderColor.value = '#28F078';
+        if (ctrlTileColor) ctrlTileColor.value = '#28F078';
+        if (ctrlTileBarBg) ctrlTileBarBg.value = 'vault_green';
+      } else if (presetKey === 'wasteland_gold') {
+        if (ctrlPageBgColor) ctrlPageBgColor.value = '#141820';
+        if (ctrlPanelBgColor) ctrlPanelBgColor.value = '#141820';
+        if (ctrlLevelBorderColor) ctrlLevelBorderColor.value = '#F5C636';
+        if (ctrlTileBorderColor) ctrlTileBorderColor.value = '#F5C636';
+        if (ctrlTileColor) ctrlTileColor.value = '#F5C636';
+        if (ctrlTileBarBg) ctrlTileBarBg.value = 'dark_bar';
+      } else if (presetKey === 'bordeaux_night') {
+        if (ctrlPageBgColor) ctrlPageBgColor.value = '#230911';
+        if (ctrlPanelBgColor) ctrlPanelBgColor.value = '#230911';
+        if (ctrlLevelBorderColor) ctrlLevelBorderColor.value = '#F5C636';
+        if (ctrlTileBorderColor) ctrlTileBorderColor.value = '#F5C636';
+        if (ctrlTileColor) ctrlTileColor.value = '#F5C636';
+        if (ctrlTileBarBg) ctrlTileBarBg.value = 'dark_bar';
+      } else if (presetKey === 'spruce_crt') {
+        if (ctrlPageBgColor) ctrlPageBgColor.value = '#0C2419';
+        if (ctrlPanelBgColor) ctrlPanelBgColor.value = '#0C2419';
+        if (ctrlLevelBorderColor) ctrlLevelBorderColor.value = '#28F078';
+        if (ctrlTileBorderColor) ctrlTileBorderColor.value = '#28F078';
+        if (ctrlTileColor) ctrlTileColor.value = '#28F078';
+        if (ctrlTileBarBg) ctrlTileBarBg.value = 'vault_green';
+      }
+    }
+
+    function playFxTone(type) {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        const now = ctx.currentTime;
+        if (type === 'intercom') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(660, now);
+          osc.frequency.setValueAtTime(880, now + 0.14);
+          gain.gain.setValueAtTime(0.06, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+          osc.start(now); osc.stop(now + 0.36);
+        } else if (type === 'door') {
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(95, now);
+          osc.frequency.linearRampToValueAtTime(52, now + 0.45);
+          gain.gain.setValueAtTime(0.05, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.48);
+          osc.start(now); osc.stop(now + 0.5);
+        } else {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(210, now);
+          osc.frequency.exponentialRampToValueAtTime(120, now + 0.16);
+          gain.gain.setValueAtTime(0.05, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+          osc.start(now); osc.stop(now + 0.19);
+        }
+      } catch (e) {}
+    }
+
+    function resolveBarBgCss(mode) {
+      if (!mode || mode === 'auto') return '';
+      if (mode === 'vault_green') return 'linear-gradient(180deg, #041A0E 0%, #09351D 100%)';
+      if (mode === 'navy') return 'linear-gradient(180deg, #07162B 0%, #0D274D 100%)';
+      if (mode === 'dark_bar') return 'rgba(5, 10, 18, 0.78)';
+      if (mode === 'none') return 'transparent';
+      return 'radial-gradient(circle at center, var(--crt-bg-center) 0%, var(--crt-bg-edge) 100%)';
     }
 
     function applyHeaderBgMode() {
@@ -163,12 +250,13 @@
       }
     }
 
-
     function collectTuneState() {
       return {
+        stylePreset: ctrlStylePreset ? ctrlStylePreset.value : 'custom',
         vpMode: vpMode,
         breakpoint: ctrlBreakpoint ? Number(ctrlBreakpoint.value) : 760,
-        ghostFrame: Boolean(ctrlGhostFrame && ctrlGhostFrame.checked),
+        showMainFrame: Boolean(ctrlShowMainFrame ? ctrlShowMainFrame.checked : true),
+        spillBgToPanel: Boolean(ctrlSpillBgToPanel && ctrlSpillBgToPanel.checked),
         syncBgWithMain: Boolean(ctrlSyncBgWithMain && ctrlSyncBgWithMain.checked),
         pageBgColor: ctrlPageBgColor ? ctrlPageBgColor.value : '',
         pageBgScale: ctrlPageBgScale ? Number(ctrlPageBgScale.value) : 280,
@@ -176,32 +264,44 @@
         panelBgRepeat: ctrlPanelBgRepeat ? ctrlPanelBgRepeat.value : 'repeat',
         panelBgScale: ctrlPanelBgScale ? Number(ctrlPanelBgScale.value) : 240,
         panelBgOpacity: ctrlPanelBgOpacity ? Number(ctrlPanelBgOpacity.value) : 0.28,
+        panelBgColor: ctrlPanelBgColor ? ctrlPanelBgColor.value : '',
         headerBgScale: ctrlHeaderBgScale ? Number(ctrlHeaderBgScale.value) : 0,
         headerBgOpacity: ctrlHeaderBgOpacity ? Number(ctrlHeaderBgOpacity.value) : 0.62,
-        upperTitleText: document.getElementById('ctrlUpperTitleText') ? document.getElementById('ctrlUpperTitleText').value : '',
-        placePresetBg: document.getElementById('ctrlPlacePresetBg') ? document.getElementById('ctrlPlacePresetBg').value : 'auto',
+        headerShadowStrength: ctrlHeaderShadowStrength ? Number(ctrlHeaderShadowStrength.value) : 1.0,
+        levelBorderColor: ctrlLevelBorderColor ? ctrlLevelBorderColor.value : '',
+        levelBorderWidth: ctrlLevelBorderWidth ? Number(ctrlLevelBorderWidth.value) : 1.5,
+        levelShadowStrength: ctrlLevelShadowStrength ? Number(ctrlLevelShadowStrength.value) : 1.0,
         tileLabelPos: ctrlTileLabelPos ? ctrlTileLabelPos.value : 'top',
         tileMediaTop: ctrlTileMediaTop ? Number(ctrlTileMediaTop.value) : 0,
         tileMediaBottom: ctrlTileMediaBottom ? Number(ctrlTileMediaBottom.value) : 0,
         tilePad: ctrlTilePad ? Number(ctrlTilePad.value) : 8,
         tileFont: ctrlTileFont ? ctrlTileFont.value : '',
         tileFontScale: ctrlTileFontScale ? Number(ctrlTileFontScale.value) : 1,
+        tileGap: ctrlTileGap ? Number(ctrlTileGap.value) : 14,
+        tileBorderColor: ctrlTileBorderColor ? ctrlTileBorderColor.value : '',
+        tileColor: ctrlTileColor ? ctrlTileColor.value : '',
+        tileBarBg: ctrlTileBarBg ? ctrlTileBarBg.value : 'auto',
+        tileShadowColor: ctrlTileShadowColor ? ctrlTileShadowColor.value : 'rgba(14, 34, 64, 0.92)',
+        tileShadowStrength: ctrlTileShadowStrength ? Number(ctrlTileShadowStrength.value) : 1.0,
+        tileAlignAnchor: ctrlTileAlignAnchor ? ctrlTileAlignAnchor.value : 'default',
+        tilePosY: ctrlTilePosY ? Number(ctrlTilePosY.value) : 0,
+        subTileColor: ctrlSubTileColor ? ctrlSubTileColor.value : '',
+        subTileBarBg: ctrlSubTileBarBg ? ctrlSubTileBarBg.value : 'auto',
+        fxDimOthers: Boolean(ctrlFxDimOthers && ctrlFxDimOthers.checked),
+        fxSound: Boolean(ctrlFxSound && ctrlFxSound.checked),
         bandGap: ctrlBandGap ? Number(ctrlBandGap.value) : 14,
         frameGap: ctrlFrameGap ? Number(ctrlFrameGap.value) : 14,
         sSize: ctrlSsize ? Number(ctrlSsize.value) : 112,
         bandRatio: ctrlBandRatio ? Number(ctrlBandRatio.value) : 1.0,
         titleOffset: ctrlTitleOffset ? Number(ctrlTitleOffset.value) : 0,
         bandFont: ctrlBandFont ? ctrlBandFont.value : '',
-        bandFontSize: ctrlBandFontSize ? Number(ctrlBandFontSize.value) : 24,
-        customPageBgUrl: customPageBgUrl,
-        customPanelBgUrl: customPanelBgUrl,
-        hasCustomHeaderBg: hasCustomHeaderBg,
-        customHeaderBgCss: root.style.getPropertyValue('--header-custom-bg') || ''
+        bandFontSize: ctrlBandFontSize ? Number(ctrlBandFontSize.value) : 24
       };
     }
 
     function applyTuneState(st) {
       if (!st || typeof st !== 'object') return;
+      if (ctrlStylePreset && st.stylePreset !== undefined) ctrlStylePreset.value = st.stylePreset;
       if (st.vpMode) {
         vpMode = st.vpMode;
         drawer.querySelectorAll('[data-vp]').forEach(function (b) {
@@ -210,7 +310,8 @@
         document.body.classList.toggle('preview-mobile', vpMode === 'mobile');
       }
       if (ctrlBreakpoint && st.breakpoint !== undefined) ctrlBreakpoint.value = String(st.breakpoint);
-      if (ctrlGhostFrame && st.ghostFrame !== undefined) ctrlGhostFrame.checked = Boolean(st.ghostFrame);
+      if (ctrlShowMainFrame && st.showMainFrame !== undefined) ctrlShowMainFrame.checked = Boolean(st.showMainFrame);
+      if (ctrlSpillBgToPanel && st.spillBgToPanel !== undefined) ctrlSpillBgToPanel.checked = Boolean(st.spillBgToPanel);
       if (ctrlSyncBgWithMain && st.syncBgWithMain !== undefined) ctrlSyncBgWithMain.checked = Boolean(st.syncBgWithMain);
       if (ctrlPageBgColor && st.pageBgColor !== undefined) ctrlPageBgColor.value = st.pageBgColor;
       if (ctrlPageBgScale && st.pageBgScale !== undefined) ctrlPageBgScale.value = String(st.pageBgScale);
@@ -218,24 +319,31 @@
       if (ctrlPanelBgRepeat && st.panelBgRepeat !== undefined) ctrlPanelBgRepeat.value = st.panelBgRepeat;
       if (ctrlPanelBgScale && st.panelBgScale !== undefined) ctrlPanelBgScale.value = String(st.panelBgScale);
       if (ctrlPanelBgOpacity && st.panelBgOpacity !== undefined) ctrlPanelBgOpacity.value = String(st.panelBgOpacity);
+      if (ctrlPanelBgColor && st.panelBgColor !== undefined) ctrlPanelBgColor.value = st.panelBgColor;
       if (ctrlHeaderBgScale && st.headerBgScale !== undefined) ctrlHeaderBgScale.value = String(st.headerBgScale);
       if (ctrlHeaderBgOpacity && st.headerBgOpacity !== undefined) ctrlHeaderBgOpacity.value = String(st.headerBgOpacity);
-      const titleInp = document.getElementById('ctrlUpperTitleText');
-      if (titleInp && st.upperTitleText !== undefined) {
-        titleInp.value = st.upperTitleText;
-        if (typeof window.applyUpperTitleOverride === 'function') window.applyUpperTitleOverride(st.upperTitleText);
-      }
-      const presetSel = document.getElementById('ctrlPlacePresetBg');
-      if (presetSel && st.placePresetBg !== undefined) {
-        presetSel.value = st.placePresetBg;
-        if (typeof window.applyPlacePresetBg === 'function') window.applyPlacePresetBg(st.placePresetBg);
-      }
+      if (ctrlHeaderShadowStrength && st.headerShadowStrength !== undefined) ctrlHeaderShadowStrength.value = String(st.headerShadowStrength);
+      if (ctrlLevelBorderColor && st.levelBorderColor !== undefined) ctrlLevelBorderColor.value = st.levelBorderColor;
+      if (ctrlLevelBorderWidth && st.levelBorderWidth !== undefined) ctrlLevelBorderWidth.value = String(st.levelBorderWidth);
+      if (ctrlLevelShadowStrength && st.levelShadowStrength !== undefined) ctrlLevelShadowStrength.value = String(st.levelShadowStrength);
       if (ctrlTileLabelPos && st.tileLabelPos !== undefined) ctrlTileLabelPos.value = st.tileLabelPos;
       if (ctrlTileMediaTop && st.tileMediaTop !== undefined) ctrlTileMediaTop.value = String(st.tileMediaTop);
       if (ctrlTileMediaBottom && st.tileMediaBottom !== undefined) ctrlTileMediaBottom.value = String(st.tileMediaBottom);
       if (ctrlTilePad && st.tilePad !== undefined) ctrlTilePad.value = String(st.tilePad);
       if (ctrlTileFont && st.tileFont) ctrlTileFont.value = st.tileFont;
       if (ctrlTileFontScale && st.tileFontScale !== undefined) ctrlTileFontScale.value = String(st.tileFontScale);
+      if (ctrlTileGap && st.tileGap !== undefined) ctrlTileGap.value = String(st.tileGap);
+      if (ctrlTileBorderColor && st.tileBorderColor !== undefined) ctrlTileBorderColor.value = st.tileBorderColor;
+      if (ctrlTileColor && st.tileColor !== undefined) ctrlTileColor.value = st.tileColor;
+      if (ctrlTileBarBg && st.tileBarBg !== undefined) ctrlTileBarBg.value = st.tileBarBg;
+      if (ctrlTileShadowColor && st.tileShadowColor !== undefined) ctrlTileShadowColor.value = st.tileShadowColor;
+      if (ctrlTileShadowStrength && st.tileShadowStrength !== undefined) ctrlTileShadowStrength.value = String(st.tileShadowStrength);
+      if (ctrlTileAlignAnchor && st.tileAlignAnchor !== undefined) ctrlTileAlignAnchor.value = st.tileAlignAnchor;
+      if (ctrlTilePosY && st.tilePosY !== undefined) ctrlTilePosY.value = String(st.tilePosY);
+      if (ctrlSubTileColor && st.subTileColor !== undefined) ctrlSubTileColor.value = st.subTileColor;
+      if (ctrlSubTileBarBg && st.subTileBarBg !== undefined) ctrlSubTileBarBg.value = st.subTileBarBg;
+      if (ctrlFxDimOthers && st.fxDimOthers !== undefined) ctrlFxDimOthers.checked = Boolean(st.fxDimOthers);
+      if (ctrlFxSound && st.fxSound !== undefined) ctrlFxSound.checked = Boolean(st.fxSound);
       if (ctrlBandGap && st.bandGap !== undefined) ctrlBandGap.value = String(st.bandGap);
       if (ctrlFrameGap && st.frameGap !== undefined) ctrlFrameGap.value = String(st.frameGap);
       if (ctrlSsize && st.sSize !== undefined) ctrlSsize.value = String(st.sSize);
@@ -243,12 +351,6 @@
       if (ctrlTitleOffset && st.titleOffset !== undefined) ctrlTitleOffset.value = String(st.titleOffset);
       if (ctrlBandFont && st.bandFont) ctrlBandFont.value = st.bandFont;
       if (ctrlBandFontSize && st.bandFontSize !== undefined) ctrlBandFontSize.value = String(st.bandFontSize);
-      if (typeof st.customPageBgUrl === 'string') customPageBgUrl = st.customPageBgUrl;
-      if (typeof st.customPanelBgUrl === 'string') customPanelBgUrl = st.customPanelBgUrl;
-      hasCustomHeaderBg = Boolean(st.hasCustomHeaderBg && st.customHeaderBgCss);
-      if (hasCustomHeaderBg) {
-        root.style.setProperty('--header-custom-bg', st.customHeaderBgCss);
-      }
     }
 
     function saveTuneState() {
@@ -257,24 +359,8 @@
       } catch (e) {}
     }
 
-
-    function resolveBarBgCss(mode) {
-      if (mode === 'vault_green') return 'linear-gradient(180deg, #041A0E 0%, #09351D 100%)';
-      if (mode === 'navy') return 'linear-gradient(180deg, #07162B 0%, #0D274D 100%)';
-      if (mode === 'dark_bar') return 'rgba(5, 10, 18, 0.78)';
-      if (mode === 'none') return 'transparent';
-      return 'radial-gradient(circle at center, var(--crt-bg-center) 0%, var(--crt-bg-edge) 100%)';
-    }
-
     function applyValues() {
       const bpVal = ctrlBreakpoint ? Number(ctrlBreakpoint.value) : 760;
-      const ghostFrame = Boolean(ctrlGhostFrame && ctrlGhostFrame.checked);
-      const pageScaleVal = ctrlPageBgScale ? Number(ctrlPageBgScale.value) : 280;
-      const pageOpacityVal = ctrlPageBgOpacity ? Number(ctrlPageBgOpacity.value) : 0.35;
-      const panelBgScaleVal = ctrlPanelBgScale ? Number(ctrlPanelBgScale.value) : 240;
-      const panelBgOpacityVal = ctrlPanelBgOpacity ? Number(ctrlPanelBgOpacity.value) : 0.28;
-      const hScaleVal = ctrlHeaderBgScale ? Number(ctrlHeaderBgScale.value) : 0;
-      const hOpVal = ctrlHeaderBgOpacity ? Number(ctrlHeaderBgOpacity.value) : 0.62;
       const mediaTopVal = ctrlTileMediaTop ? Number(ctrlTileMediaTop.value) : 0;
       const mediaBottomVal = ctrlTileMediaBottom ? Number(ctrlTileMediaBottom.value) : 0;
       const bandGapVal = ctrlBandGap ? Number(ctrlBandGap.value) : 14;
@@ -302,9 +388,7 @@
       root.style.setProperty('--tune-tile-font', fontVal);
       root.style.setProperty('--tune-tile-scale', String(scaleVal));
 
-      document.body.classList.toggle('ghost-main-frame', ghostFrame);
-      const isMobile = resolveIsMobileLayout(bpVal);
-      document.body.classList.toggle('layout-mobile', isMobile);
+      document.body.classList.toggle('layout-mobile', resolveIsMobileLayout(bpVal));
 
       applyPageAndPanelBg();
       applyHeaderBgMode();
@@ -316,13 +400,80 @@
         window.renderEntryMainTiles();
       }
 
+      const tileGapVal = ctrlTileGap ? Number(ctrlTileGap.value) : frameGapVal;
+      const tileColorVal = ctrlTileColor ? ctrlTileColor.value : '';
+      const tileShadowColorVal = ctrlTileShadowColor ? ctrlTileShadowColor.value : 'rgba(14, 34, 64, 0.92)';
+      const tileShadowStrengthVal = ctrlTileShadowStrength ? Number(ctrlTileShadowStrength.value) : 1.0;
+      const tilePosYVal = ctrlTilePosY ? Number(ctrlTilePosY.value) : 0;
+      root.style.setProperty('--tune-tile-gap', tileGapVal + 'px');
+      if (tileColorVal) root.style.setProperty('--tune-tile-color', tileColorVal);
+      else root.style.removeProperty('--tune-tile-color');
+      root.style.setProperty('--tune-tile-shadow-color', tileShadowColorVal);
+      root.style.setProperty('--tune-tile-shadow-strength', String(tileShadowStrengthVal));
+      root.style.setProperty('--tune-tile-pos-y', tilePosYVal + 'px');
+
+      const lvlBorderCol = ctrlLevelBorderColor ? ctrlLevelBorderColor.value : '';
+      const lvlBorderW = ctrlLevelBorderWidth ? Number(ctrlLevelBorderWidth.value) : 1.5;
+      const lvlShadowS = ctrlLevelShadowStrength ? Number(ctrlLevelShadowStrength.value) : 1.0;
+      if (lvlBorderCol) root.style.setProperty('--level-border-color', lvlBorderCol);
+      else root.style.removeProperty('--level-border-color');
+      root.style.setProperty('--level-border-width', lvlBorderW + 'px');
+      root.style.setProperty('--level-shadow-strength', String(lvlShadowS));
+
+      const panelColorVal = ctrlPanelBgColor ? ctrlPanelBgColor.value : '';
+      const headerShadowVal = ctrlHeaderShadowStrength ? Number(ctrlHeaderShadowStrength.value) : 1.0;
+      const tileBorderVal = ctrlTileBorderColor ? ctrlTileBorderColor.value : '';
+      const tileBarBgVal = resolveBarBgCss(ctrlTileBarBg ? ctrlTileBarBg.value : 'auto');
+      if (panelColorVal) root.style.setProperty('--tune-panel-color', panelColorVal);
+      else root.style.removeProperty('--tune-panel-color');
+      root.style.setProperty('--tune-header-shadow-strength', String(headerShadowVal));
+      if (tileBorderVal) root.style.setProperty('--tune-tile-border', tileBorderVal);
+      else root.style.removeProperty('--tune-tile-border');
+      if (tileBarBgVal) root.style.setProperty('--tune-tile-bar-bg', tileBarBgVal);
+      else root.style.removeProperty('--tune-tile-bar-bg');
+
+      const subColorVal = ctrlSubTileColor ? ctrlSubTileColor.value : '';
+      const subBarBgVal = resolveBarBgCss(ctrlSubTileBarBg ? ctrlSubTileBarBg.value : 'auto');
+      if (subColorVal) root.style.setProperty('--tune-subtile-color', subColorVal);
+      else root.style.removeProperty('--tune-subtile-color');
+      if (subBarBgVal) root.style.setProperty('--tune-subtile-bar-bg', subBarBgVal);
+      else root.style.removeProperty('--tune-subtile-bar-bg');
+
+      const showFrame = ctrlShowMainFrame ? Boolean(ctrlShowMainFrame.checked) : true;
+      const spillBg = ctrlSpillBgToPanel ? Boolean(ctrlSpillBgToPanel.checked) : false;
+      const fxDim = ctrlFxDimOthers ? Boolean(ctrlFxDimOthers.checked) : false;
+      document.body.classList.toggle('frameless-main-panel', !showFrame);
+      document.body.classList.toggle('spill-bg-to-panel', spillBg);
+      document.body.classList.toggle('fx-dim-others', fxDim);
+
+      const bgCol = ctrlPageBgColor ? ctrlPageBgColor.value : '';
+      if (bgCol === '#F5C636' || bgCol === '#28F078') {
+        root.style.setProperty('--tune-credit-color', 'rgba(14, 34, 64, 0.62)');
+      } else if (bgCol === '#230911') {
+        root.style.setProperty('--tune-credit-color', 'rgba(242, 196, 209, 0.45)');
+      } else if (bgCol === '#0C2419') {
+        root.style.setProperty('--tune-credit-color', 'rgba(201, 235, 215, 0.45)');
+      } else if (bgCol === '#141820') {
+        root.style.setProperty('--tune-credit-color', 'rgba(215, 224, 240, 0.45)');
+      } else {
+        root.style.setProperty('--tune-credit-color', 'rgba(200, 216, 248, 0.48)');
+      }
+
+      const anchorMode = ctrlTileAlignAnchor ? ctrlTileAlignAnchor.value : 'default';
+      document.querySelectorAll('.fs-tile').forEach(function (t) {
+        t.setAttribute('data-tile-anchor', anchorMode);
+      });
+
       setText('valLayoutBreakpoint', String(bpVal));
-      setText('valPageBgScale', String(pageScaleVal));
-      setText('valPageBgOpacity', pageOpacityVal.toFixed(2));
-      setText('valPanelBgScale', String(panelBgScaleVal));
-      setText('valPanelBgOpacity', panelBgOpacityVal.toFixed(2));
-      setText('valHeaderBgScale', String(hScaleVal));
-      setText('valHeaderBgOpacity', hOpVal.toFixed(2));
+      setText('valPageBgScale', String(ctrlPageBgScale ? ctrlPageBgScale.value : 280));
+      setText('valPageBgOpacity', Number(ctrlPageBgOpacity ? ctrlPageBgOpacity.value : 0.35).toFixed(2));
+      setText('valPanelBgScale', String(ctrlPanelBgScale ? ctrlPanelBgScale.value : 240));
+      setText('valPanelBgOpacity', Number(ctrlPanelBgOpacity ? ctrlPanelBgOpacity.value : 0.28).toFixed(2));
+      setText('valHeaderBgScale', String(ctrlHeaderBgScale ? ctrlHeaderBgScale.value : 0));
+      setText('valHeaderBgOpacity', Number(ctrlHeaderBgOpacity ? ctrlHeaderBgOpacity.value : 0.62).toFixed(2));
+      setText('valHeaderShadowStrength', headerShadowVal.toFixed(2));
+      setText('valLevelBorderWidth', lvlBorderW.toFixed(1));
+      setText('valLevelShadowStrength', lvlShadowS.toFixed(2));
       setText('valTileMediaTop', String(mediaTopVal));
       setText('valTileMediaBottom', String(mediaBottomVal));
       setText('valBandGap', String(bandGapVal));
@@ -333,61 +484,29 @@
       setText('valBandFontSize', String(bandFontSizeVal));
       setText('valTilePad', String(tilePadVal));
       setText('valTileFontScale', scaleVal.toFixed(2));
-      const tileGapVal = ctrlTileGap ? Number(ctrlTileGap.value) : frameGapVal;
-      const tileColorVal = ctrlTileColor ? ctrlTileColor.value : '';
-      const tileShadowColorVal = ctrlTileShadowColor ? ctrlTileShadowColor.value : 'rgba(14, 34, 64, 0.92)';
-      const tileShadowStrengthVal = ctrlTileShadowStrength ? Number(ctrlTileShadowStrength.value) : 1.0;
-      const tilePosYVal = ctrlTilePosY ? Number(ctrlTilePosY.value) : 0;
-      root.style.setProperty('--tune-tile-gap', tileGapVal + 'px');
-      if (tileColorVal) {
-        root.style.setProperty('--tune-tile-color', tileColorVal);
-      } else {
-        root.style.removeProperty('--tune-tile-color');
-      }
-      root.style.setProperty('--tune-tile-shadow-color', tileShadowColorVal);
-      root.style.setProperty('--tune-tile-shadow-strength', String(tileShadowStrengthVal));
-      root.style.setProperty('--tune-tile-pos-y', tilePosYVal + 'px');
       setText('valTileGap', String(tileGapVal));
       setText('valTileShadowStrength', tileShadowStrengthVal.toFixed(2));
       setText('valTilePosY', String(tilePosYVal));
-      const lvlBorderCol = ctrlLevelBorderColor ? ctrlLevelBorderColor.value : '';
-      const lvlBorderW = ctrlLevelBorderWidth ? Number(ctrlLevelBorderWidth.value) : 1.5;
-      const lvlShadowS = ctrlLevelShadowStrength ? Number(ctrlLevelShadowStrength.value) : 1.0;
-      if (lvlBorderCol) {
-        root.style.setProperty('--level-border-color', lvlBorderCol);
-      } else {
-        root.style.removeProperty('--level-border-color');
-      }
-      root.style.setProperty('--level-border-width', lvlBorderW + 'px');
-      root.style.setProperty('--level-shadow-strength', String(lvlShadowS));
-      setText('valLevelBorderWidth', lvlBorderW.toFixed(1));
-      setText('valLevelShadowStrength', lvlShadowS.toFixed(2));
-      const panelColorVal = ctrlPanelBgColor ? ctrlPanelBgColor.value : '';
-      const headerShadowVal = ctrlHeaderShadowStrength ? Number(ctrlHeaderShadowStrength.value) : 1.0;
-      const tileBorderVal = ctrlTileBorderColor ? ctrlTileBorderColor.value : '';
-      const tileBarBgKey = ctrlTileBarBg ? ctrlTileBarBg.value : 'crt';
-      const tileBarBgVal = resolveBarBgCss(tileBarBgKey);
-      if (panelColorVal) {
-        root.style.setProperty('--tune-panel-color', panelColorVal);
-      } else {
-        root.style.removeProperty('--tune-panel-color');
-      }
-      root.style.setProperty('--tune-header-shadow-strength', String(headerShadowVal));
-      if (tileBorderVal) {
-        root.style.setProperty('--tune-tile-border', tileBorderVal);
-      } else {
-        root.style.removeProperty('--tune-tile-border');
-      }
-      root.style.setProperty('--tune-tile-bar-bg', tileBarBgVal);
-      setText('valHeaderShadowStrength', headerShadowVal.toFixed(2));
-      const showFrame = ctrlShowMainFrame ? Boolean(ctrlShowMainFrame.checked) : true;
-      const anchorMode = ctrlTileAlignAnchor ? ctrlTileAlignAnchor.value : 'default';
-      document.body.classList.toggle('frameless-main-panel', !showFrame);
-      document.querySelectorAll('.fs-tile').forEach(function (t) {
-        t.setAttribute('data-tile-anchor', anchorMode);
-      });
+
       saveTuneState();
     }
+
+    if (ctrlStylePreset) {
+      ctrlStylePreset.addEventListener('change', function () {
+        applyStylePreset(ctrlStylePreset.value);
+        applyValues();
+      });
+    }
+
+    document.addEventListener('click', function (ev) {
+      if (!ctrlFxSound || !ctrlFxSound.checked) return;
+      const target = ev.target && ev.target.closest ? ev.target.closest('button, .fs-tile') : null;
+      if (!target) return;
+      const txt = (target.textContent || '').toUpperCase();
+      if (txt.indexOf('DOMOFON') !== -1) playFxTone('intercom');
+      else if (txt.indexOf('WEJD') !== -1 || txt.indexOf('KRYPT') !== -1) playFxTone('door');
+      else playFxTone('build');
+    });
 
     if (ctrlPageBgFile) {
       ctrlPageBgFile.addEventListener('change', function (ev) {
@@ -488,12 +607,16 @@
     });
 
     [
-      ctrlBreakpoint, ctrlGhostFrame, ctrlSyncBgWithMain, ctrlPageBgColor,
+      ctrlSpillBgToPanel, ctrlBreakpoint, ctrlSyncBgWithMain, ctrlPageBgColor,
       ctrlPageBgScale, ctrlPageBgOpacity, ctrlPanelBgRepeat, ctrlPanelBgScale,
       ctrlPanelBgOpacity, ctrlHeaderBgScale, ctrlHeaderBgOpacity, ctrlTileLabelPos,
       ctrlTileMediaTop, ctrlTileMediaBottom, ctrlBandGap, ctrlFrameGap,
       ctrlSsize, ctrlBandRatio, ctrlTitleOffset, ctrlBandFont, ctrlBandFontSize,
-      ctrlTilePad, ctrlTileFont, ctrlTileFontScale, ctrlTileGap, ctrlTileColor, ctrlTileShadowColor, ctrlTileShadowStrength, ctrlTilePosY, ctrlPanelBgColor, ctrlHeaderShadowStrength, ctrlTileBorderColor, ctrlTileBarBg
+      ctrlTilePad, ctrlTileFont, ctrlTileFontScale, ctrlTileGap, ctrlTileColor,
+      ctrlTileShadowColor, ctrlTileShadowStrength, ctrlTilePosY, ctrlPanelBgColor,
+      ctrlHeaderShadowStrength, ctrlTileBorderColor, ctrlTileBarBg, ctrlShowMainFrame,
+      ctrlTileAlignAnchor, ctrlLevelBorderColor, ctrlLevelBorderWidth, ctrlLevelShadowStrength,
+      ctrlSubTileColor, ctrlSubTileBarBg, ctrlFxDimOthers, ctrlFxSound
     ]
       .filter(Boolean)
       .forEach(function (el) {
@@ -509,8 +632,10 @@
         hasCustomHeaderBg = false;
         customPageBgUrl = '';
         customPanelBgUrl = '';
+        if (ctrlStylePreset) ctrlStylePreset.value = 'custom';
+        if (ctrlShowMainFrame) ctrlShowMainFrame.checked = true;
+        if (ctrlSpillBgToPanel) ctrlSpillBgToPanel.checked = false;
         if (ctrlBreakpoint) ctrlBreakpoint.value = '760';
-        if (ctrlGhostFrame) ctrlGhostFrame.checked = false;
         if (ctrlSyncBgWithMain) ctrlSyncBgWithMain.checked = false;
         if (ctrlPageBgColor) ctrlPageBgColor.value = '';
         if (ctrlPageBgScale) ctrlPageBgScale.value = '280';
@@ -518,8 +643,20 @@
         if (ctrlPanelBgRepeat) ctrlPanelBgRepeat.value = 'repeat';
         if (ctrlPanelBgScale) ctrlPanelBgScale.value = '240';
         if (ctrlPanelBgOpacity) ctrlPanelBgOpacity.value = '0.28';
+        if (ctrlPanelBgColor) ctrlPanelBgColor.value = '';
         if (ctrlHeaderBgScale) ctrlHeaderBgScale.value = '0';
         if (ctrlHeaderBgOpacity) ctrlHeaderBgOpacity.value = '0.62';
+        if (ctrlHeaderShadowStrength) ctrlHeaderShadowStrength.value = '1.0';
+        if (ctrlLevelBorderColor) ctrlLevelBorderColor.value = '';
+        if (ctrlLevelBorderWidth) ctrlLevelBorderWidth.value = '1.5';
+        if (ctrlLevelShadowStrength) ctrlLevelShadowStrength.value = '1.0';
+        if (ctrlTileBorderColor) ctrlTileBorderColor.value = '';
+        if (ctrlTileColor) ctrlTileColor.value = '';
+        if (ctrlTileBarBg) ctrlTileBarBg.value = 'auto';
+        if (ctrlSubTileColor) ctrlSubTileColor.value = '';
+        if (ctrlSubTileBarBg) ctrlSubTileBarBg.value = 'auto';
+        if (ctrlFxDimOthers) ctrlFxDimOthers.checked = false;
+        if (ctrlFxSound) ctrlFxSound.checked = false;
         root.style.setProperty('--panel-bg-image', 'none');
         root.style.setProperty('--page-bg-image', 'none');
         root.style.setProperty('--header-custom-bg', 'none');
@@ -527,21 +664,6 @@
         if (ctrlPageBgFile) ctrlPageBgFile.value = '';
         if (ctrlPanelBgFile) ctrlPanelBgFile.value = '';
         if (ctrlHeaderBgFile) ctrlHeaderBgFile.value = '';
-        const titleInp = document.getElementById('ctrlUpperTitleText');
-        if (titleInp) { titleInp.value = ''; applyUpperTitleOverride(''); }
-        const presetSel = document.getElementById('ctrlPlacePresetBg');
-        if (presetSel) { presetSel.value = 'auto'; applyPlacePresetBg('auto'); }
-        if (ctrlTileLabelPos) ctrlTileLabelPos.value = 'top';
-        if (ctrlTileMediaTop) ctrlTileMediaTop.value = '0';
-        if (ctrlTileMediaBottom) ctrlTileMediaBottom.value = '0';
-        if (ctrlBandGap) ctrlBandGap.value = '14';
-        if (ctrlFrameGap) ctrlFrameGap.value = '14';
-        if (ctrlSsize) ctrlSsize.value = '112';
-        if (ctrlBandRatio) ctrlBandRatio.value = '1.0';
-        if (ctrlTitleOffset) ctrlTitleOffset.value = '0';
-        if (ctrlBandFontSize) ctrlBandFontSize.value = '24';
-        if (ctrlTilePad) ctrlTilePad.value = '8';
-        if (ctrlTileFontScale) ctrlTileFontScale.value = '1';
         document.body.classList.remove('preview-mobile');
         drawer.querySelectorAll('[data-vp]').forEach(function (b) {
           b.classList.toggle('is-active', b.dataset.vp === 'auto');
@@ -556,24 +678,13 @@
         const snippet = [
           ':root {',
           '  --layout-breakpoint: ' + (ctrlBreakpoint ? ctrlBreakpoint.value : 760) + 'px;',
-          '  --page-bg-size: ' + (ctrlPageBgScale ? ctrlPageBgScale.value + 'px ' + ctrlPageBgScale.value + 'px' : '280px 280px') + ';',
-          '  --page-bg-opacity: ' + (ctrlPageBgOpacity ? ctrlPageBgOpacity.value : 0.35) + ';',
-          '  --panel-bg-repeat: ' + (ctrlPanelBgRepeat ? ctrlPanelBgRepeat.value : 'repeat') + ';',
-          '  --panel-bg-size: ' + (ctrlPanelBgScale ? ctrlPanelBgScale.value + 'px ' + ctrlPanelBgScale.value + 'px' : '240px 240px') + ';',
-          '  --panel-bg-opacity: ' + (ctrlPanelBgOpacity ? ctrlPanelBgOpacity.value : 0.28) + ';',
-          '  --header-bg-opacity: ' + (ctrlHeaderBgOpacity ? ctrlHeaderBgOpacity.value : 0.62) + ';',
-          '  --tune-band-gap: ' + (ctrlBandGap ? ctrlBandGap.value : 14) + 'px;',
+          '  --level-border-width: ' + (ctrlLevelBorderWidth ? ctrlLevelBorderWidth.value : 1.5) + 'px;',
+          '  --level-shadow-strength: ' + (ctrlLevelShadowStrength ? ctrlLevelShadowStrength.value : 1.0) + ';',
           '  --tune-frame-gap: ' + (ctrlFrameGap ? ctrlFrameGap.value : 14) + 'px;',
-          '  --tune-s-size: ' + (ctrlSsize ? ctrlSsize.value : 112) + 'px;',
-          '  --tune-band-ratio: ' + (ctrlBandRatio ? ctrlBandRatio.value : 1.0) + ';',
-          '  --tune-title-offset-y: ' + (ctrlTitleOffset ? ctrlTitleOffset.value : 0) + 'px;',
-          '  --tune-band-font-size: ' + (ctrlBandFontSize ? ctrlBandFontSize.value : 24) + 'px;',
-          '  --tune-tile-pad: ' + (ctrlTilePad ? ctrlTilePad.value : 8) + 'px;',
-          '  --tune-tile-media-top: ' + (ctrlTileMediaTop ? ctrlTileMediaTop.value : 0) + 'px;',
-          '  --tune-tile-media-bottom: ' + (ctrlTileMediaBottom ? ctrlTileMediaBottom.value : 0) + 'px;',
+          '  --tune-tile-gap: ' + (ctrlTileGap ? ctrlTileGap.value : 14) + 'px;',
           '  --tune-tile-scale: ' + (ctrlTileFontScale ? ctrlTileFontScale.value : 1) + ';',
           '}'
-        ].join('\\n');
+        ].join('\n');
         if (navigator.clipboard && navigator.clipboard.writeText) {
           navigator.clipboard.writeText(snippet).catch(function () {});
         }
@@ -583,7 +694,6 @@
         }
       });
     }
-
 
     try {
       const savedRaw = localStorage.getItem(TUNE_STORAGE_KEY);
