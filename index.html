@@ -89,14 +89,14 @@
     <details class="tune-acc" open>
       <summary class="tune-acc__summary">1. Styl całości, układ i ramki</summary>
       <div class="tune-group">
-        <label class="tune-label">Styl kolorystyczny całości (skala ogólna / rzut)
+        <label class="tune-label">Styl kolorystyczny całości (punkt startowy)
           <select id="ctrlStylePreset" class="field-input">
-            <option value="custom">Własny / bieżący (nie narzucaj)</option>
-            <option value="vault_navy_gold">Granat i złote ramki (#0E2240 + #F5C636)</option>
+            <option value="vault_navy_gold" selected>Granat Krypty i złoto (#0E2240 + #F5C636) — domyślny</option>
             <option value="vault_navy_green">Granat i zieleń Krypty (#0E2240 + #28F078)</option>
             <option value="wasteland_gold">Grafit Pustkowia i złoto (#141820 + #F5C636)</option>
             <option value="bordeaux_night">Bordo nocne (#230911 + #F5C636)</option>
             <option value="spruce_crt">Świerk i monitor (#0C2419 + #28F078)</option>
+            <option value="custom">Własny / ręczne nadpisania</option>
           </select>
         </label>
         <span class="tune-label">Urządzenie / układ</span>
@@ -118,7 +118,7 @@
         </label>
         <label class="tune-label">Wspólny kolor ramek poziomu
           <select id="ctrlLevelBorderColor" class="field-input">
-            <option value="">Domyślny (z wybranego motywu)</option>
+            <option value="">Domyślny (z wybranego stylu)</option>
             <option value="#0E2240">Krypta ciemny (#0E2240)</option>
             <option value="#183A6D">Krypta niebieski (#183A6D)</option>
             <option value="#F5C636">Złoto Krypty (#F5C636)</option>
@@ -146,7 +146,7 @@
         </label>
         <label class="tune-label">Kolor tła strony (gdy brak spiętej mapy)
           <select id="ctrlPageBgColor" class="field-input">
-            <option value="">Domyślny (z wybranego motywu)</option>
+            <option value="">Domyślny (z wybranego stylu)</option>
             <option value="#0E2240">Krypta ciemny (#0E2240)</option>
             <option value="#183A6D">Krypta niebieski (#183A6D)</option>
             <option value="#F5C636">Złoto Krypty (#F5C636)</option>
@@ -195,7 +195,7 @@
         </label>
         <label class="tune-label">Kolor panelu głównego
           <select id="ctrlPanelBgColor" class="field-input">
-            <option value="">Domyślny (z wybranego motywu)</option>
+            <option value="">Domyślny (z wybranego stylu)</option>
             <option value="#0E2240">Krypta ciemny (#0E2240)</option>
             <option value="#183A6D">Krypta niebieski (#183A6D)</option>
             <option value="#F5C636">Złoto Krypty (#F5C636)</option>
@@ -231,23 +231,23 @@
         <label class="tune-label">Skala podkładu górnego (px, 0 = dopasuj): <span id="valHeaderBgScale">0</span>
           <input id="ctrlHeaderBgScale" type="range" min="0" max="520" step="8" value="0">
         </label>
-        <label class="tune-label">Przezroczystość podkładu górnego: <span id="valHeaderBgOpacity">0.62</span>
-          <input id="ctrlHeaderBgOpacity" type="range" min="0.1" max="1.0" step="0.05" value="0.62">
+        <label class="tune-label">Przezroczystość / przyciemnienie mapy górnej: <span id="valHeaderBgOpacity">0.62</span>
+          <input id="ctrlHeaderBgOpacity" type="range" min="0.05" max="1.0" step="0.05" value="0.62">
         </label>
         <label class="tune-label">Moc cienia panelu górnego: <span id="valHeaderShadowStrength">1.00</span>
           <input id="ctrlHeaderShadowStrength" type="range" min="0" max="2.2" step="0.1" value="1.0">
         </label>
-        <label class="tune-label">Odstęp góra/dół przy pasku (px): <span id="valBandGap">12</span>
-          <input id="ctrlBandGap" type="range" min="0" max="32" step="1" value="12">
+        <label class="tune-label">Odstęp góra/dół przy pasku (px): <span id="valBandGap">10</span>
+          <input id="ctrlBandGap" type="range" min="0" max="32" step="1" value="10">
         </label>
-        <label class="tune-label">Odstęp od ramki / między elementami (px): <span id="valFrameGap">14</span>
+        <label class="tune-label">Odstęp A od ramki / nad i pod napisem (px): <span id="valFrameGap">14</span>
           <input id="ctrlFrameGap" type="range" min="4" max="32" step="1" value="14">
         </label>
         <label class="tune-label">Rozmiar grafik i loga S (px): <span id="valSsize">112</span>
           <input id="ctrlSsize" type="range" min="64" max="168" step="2" value="112">
         </label>
-        <label class="tune-label">Skala dolnego pasa względem B: <span id="valBandRatio">0.75</span>
-          <input id="ctrlBandRatio" type="range" min="0.4" max="1.6" step="0.05" value="0.75">
+        <label class="tune-label">Skala dolnego pasa względem B: <span id="valBandRatio">0.65</span>
+          <input id="ctrlBandRatio" type="range" min="0.4" max="1.8" step="0.05" value="0.65">
         </label>
         <label class="tune-label">Odchył napisu góra/dół (px): <span id="valTitleOffset">0</span>
           <input id="ctrlTitleOffset" type="range" min="-30" max="30" step="1" value="0">
@@ -260,14 +260,14 @@
             <option value="var(--font-ui, system-ui, -apple-system, sans-serif)">UI (sans-serif)</option>
           </select>
         </label>
-        <label class="tune-label">Wysokość / rozmiar napisu w pasie (px): <span id="valBandFontSize">20</span>
-          <input id="ctrlBandFontSize" type="range" min="14" max="64" step="1" value="20">
+        <label class="tune-label">Wysokość / rozmiar napisu w pasie (px): <span id="valBandFontSize">34</span>
+          <input id="ctrlBandFontSize" type="range" min="14" max="96" step="1" value="34">
         </label>
       </div>
     </details>
 
     <details class="tune-acc" open>
-      <summary class="tune-acc__summary">5. Kafelki główne (detal nadrzędny nad motywem)</summary>
+      <summary class="tune-acc__summary">5. Kafelki główne (detal nadrzędny nad stylem)</summary>
       <div class="tune-group">
         <label class="tune-label">Pozycja opisu w kafelku
           <select id="ctrlTileLabelPos" class="field-input">
@@ -287,6 +287,7 @@
         </label>
         <label class="tune-label">Czcionka opisów kafelków
           <select id="ctrlTileFont" class="field-input">
+            <option value="__header_band_font__">Jak w panelu górnym (czcionka pasa)</option>
             <option value="var(--font-comic, 'Bangers', cursive, sans-serif)">Komiksowa (Bangers)</option>
             <option value="var(--font-vt, 'Share Tech Mono', monospace)">CRT (Share Tech Mono)</option>
             <option value="var(--font-display, 'Chakra Petch', sans-serif)">Display (Chakra Petch)</option>
@@ -301,7 +302,7 @@
         </label>
         <label class="tune-label">Kolor ramki kafelka (nadpisuje styl ogólny)
           <select id="ctrlTileBorderColor" class="field-input">
-            <option value="">Jak w motywie / stylu ogólnym</option>
+            <option value="">Jak w stylu ogólnym</option>
             <option value="#0E2240">Krypta ciemny (#0E2240)</option>
             <option value="#183A6D">Krypta niebieski (#183A6D)</option>
             <option value="#F5C636">Złoto Krypty (#F5C636)</option>
@@ -311,9 +312,9 @@
             <option value="#141820">Grafit Pustkowia (#141820)</option>
           </select>
         </label>
-        <label class="tune-label">Kolor opisu w kafelku (nadpisuje motyw, gdy wybrany)
+        <label class="tune-label">Kolor opisu w kafelku (nadpisuje styl, gdy wybrany)
           <select id="ctrlTileColor" class="field-input">
-            <option value="">Jak w motywie / stylu ogólnym</option>
+            <option value="">Jak w stylu ogólnym</option>
             <option value="#28F078">Zielony monitor (#28F078)</option>
             <option value="#F5C636">Złoto Krypty (#F5C636)</option>
             <option value="#FFB642">Bursztyn (#FFB642)</option>
@@ -323,7 +324,7 @@
         </label>
         <label class="tune-label">Tło / monitor pod tekstem w kafelku (nadrzędny detal)
           <select id="ctrlTileBarBg" class="field-input">
-            <option value="auto">Jak w motywie / stylu ogólnym</option>
+            <option value="auto">Jak w stylu ogólnym</option>
             <option value="crt">Monitor CRT</option>
             <option value="vault_green">Monitor Krypty (ciemna zieleń)</option>
             <option value="navy">Monitor granatowy</option>
@@ -341,7 +342,7 @@
             <option value="rgba(245, 198, 54, 0.45)">Złota poświata</option>
           </select>
         </label>
-        <label class="tune-label">Moc cienia: <span id="valTileShadowStrength">1.00</span>
+        <label class="tune-label">Moc cienia kafelka: <span id="valTileShadowStrength">1.00</span>
           <input id="ctrlTileShadowStrength" type="range" min="0" max="2.2" step="0.1" value="1.0">
         </label>
         <label class="tune-label">Oś / punkt odniesienia w pionie
@@ -361,10 +362,10 @@
     <details class="tune-acc">
       <summary class="tune-acc__summary">6. Kafelki podrzędne (osobny detal, ten sam model)</summary>
       <div class="tune-group">
-        <div style="font-size:11px;color:var(--muted);">Osobna warstwa pod kafelki podrzędne / kalendarza — bierze bazę z motywu/stylu, a własny kolor opisu lub monitora może ją nadpisać niezależnie od kafelków głównych.</div>
+        <div style="font-size:11px;color:var(--muted);">Osobna warstwa pod kafelki podrzędne / kalendarza — bierze bazę ze stylu, a własny kolor opisu lub monitora może ją nadpisać niezależnie od kafelków głównych.</div>
         <label class="tune-label">Kolor opisu w kafelkach podrzędnych
           <select id="ctrlSubTileColor" class="field-input">
-            <option value="">Jak w motywie / stylu ogólnym</option>
+            <option value="">Jak w stylu ogólnym</option>
             <option value="#28F078">Zielony monitor (#28F078)</option>
             <option value="#F5C636">Złoto Krypty (#F5C636)</option>
             <option value="#FFB642">Bursztyn (#FFB642)</option>
@@ -373,7 +374,7 @@
         </label>
         <label class="tune-label">Monitor / pasek w kafelkach podrzędnych
           <select id="ctrlSubTileBarBg" class="field-input">
-            <option value="auto">Jak w motywie / stylu ogólnym</option>
+            <option value="auto">Jak w stylu ogólnym</option>
             <option value="crt">Monitor CRT</option>
             <option value="vault_green">Monitor Krypty (ciemna zieleń)</option>
             <option value="navy">Monitor granatowy</option>
@@ -606,8 +607,10 @@
       } else if (placePresetMode === 'christmas') {
         bannerSrc = 'assets/wasteland_pano_christmas.jpeg';
       }
-      window.VaultCore.applyHeaderBg(headerEl, bannerSrc);
       window.__fsActivePanelMapSrc = bannerSrc;
+      if (!window.__fsHasCustomHeaderBg && headerEl) {
+        headerEl.style.setProperty('--header-bg-url', "url('" + bannerSrc + "')");
+      }
     }
 
     function persistAvatarOverwriteAtEntry(avatarUrl) {
