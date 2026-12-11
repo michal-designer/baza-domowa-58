@@ -108,7 +108,6 @@
       <button type="button" id="closeTunePanelBtn" class="ui-btn">Zamknij</button>
     </div>
 
-    <!-- 1. GŁÓWNA OPRAWA GRAFICZNA -->
     <details class="tune-acc" open>
       <summary class="tune-acc__summary">1. Główna oprawa graficzna</summary>
       <div class="tune-group">
@@ -128,44 +127,88 @@
       </div>
     </details>
 
-    <!-- 2. TŁO (PANEL GŁÓWNY — POWTARZALNA MAPA / SKALOWANIE) -->
     <details class="tune-acc" open>
-      <summary class="tune-acc__summary">2. Tło (panel główny / mapa)</summary>
+      <summary class="tune-acc__summary">2. Tło strony (poza aplikacją)</summary>
       <div class="tune-group">
-        <label class="tune-label">Podkład / mapa panelu głównego (GIF / APNG / obraz)
+        <label style="display:flex;align-items:center;gap:6px;font-size:12px;cursor:pointer;">
+          <input id="ctrlSyncBgWithMain" type="checkbox">
+          <span>Przelej mapę / grafikę panelu głównego na tło strony</span>
+        </label>
+        <label class="tune-label">Kolor tła strony (gdy brak spiętej mapy)
+          <select id="ctrlPageBgColor" class="field-input">
+            <option value="">Domyślny z motywu</option>
+            <option value="#061224">Głęboki granat (#061224)</option>
+            <option value="#0E2240">Krypta ciemny (#0E2240)</option>
+            <option value="#1A0810">Bordo nocne (#1A0810)</option>
+            <option value="#081C13">Świerk ciemny (#081C13)</option>
+            <option value="#141820">Grafit Pustkowia (#141820)</option>
+          </select>
+        </label>
+        <label class="tune-label">Własna grafika / mapa tła strony (GIF / APNG / obraz)
+          <input id="ctrlPageBgFile" class="field-input" type="file" accept="image/*,.gif,.apng,.png,.webp">
+        </label>
+        <div class="tune-row">
+          <button type="button" id="clearPageBgBtn" class="ui-btn" style="flex:1;">Wyczyść tło strony</button>
+        </div>
+        <label class="tune-label">Skala mapy / grafiki tła strony (px): <span id="valPageBgScale">280</span>
+          <input id="ctrlPageBgScale" type="range" min="48" max="900" step="8" value="280">
+        </label>
+        <label class="tune-label">Przezroczystość mapy / grafiki tła strony: <span id="valPageBgOpacity">0.35</span>
+          <input id="ctrlPageBgOpacity" type="range" min="0.05" max="1.0" step="0.05" value="0.35">
+        </label>
+      </div>
+    </details>
+
+    <details class="tune-acc" open>
+      <summary class="tune-acc__summary">3. Panel główny (karta aplikacji)</summary>
+      <div class="tune-group">
+        <label class="tune-label">Grafika / mapa panelu głównego (GIF / APNG / obraz)
           <input id="ctrlPanelBgFile" class="field-input" type="file" accept="image/*,.gif,.apng,.png,.webp">
         </label>
         <div class="tune-row">
-          <button type="button" id="clearPanelBgBtn" class="ui-btn" style="flex:1;">Usuń podkład tła</button>
+          <button type="button" id="clearPanelBgBtn" class="ui-btn" style="flex:1;">Usuń grafikę panelu</button>
         </div>
-        <label class="tune-label">Tryb wypełnienia tła / mapy
+        <label class="tune-label">Tryb wypełnienia grafiki panelu głównego
           <select id="ctrlPanelBgRepeat" class="field-input">
             <option value="repeat">Powtarzalna mapa (tile / repeat)</option>
             <option value="cover">Dopasuj pełny obszar (cover)</option>
             <option value="contain">Wpisz w całości (contain)</option>
           </select>
         </label>
-        <label class="tune-label">Skala / rozmiar mapy powtarzalnej (px): <span id="valPanelBgScale">240</span>
-          <input id="ctrlPanelBgScale" type="range" min="48" max="720" step="8" value="240">
+        <label class="tune-label">Skala grafiki / mapy panelu głównego (px): <span id="valPanelBgScale">240</span>
+          <input id="ctrlPanelBgScale" type="range" min="48" max="900" step="8" value="240">
         </label>
-        <label class="tune-label">Przezroczystość tła / mapy: <span id="valPanelBgOpacity">0.28</span>
-          <input id="ctrlPanelBgOpacity" type="range" min="0.05" max="0.95" step="0.05" value="0.28">
+        <label class="tune-label">Przezroczystość grafiki / panelu: <span id="valPanelBgOpacity">0.28</span>
+          <input id="ctrlPanelBgOpacity" type="range" min="0.05" max="1.0" step="0.05" value="0.28">
         </label>
       </div>
     </details>
 
-    <!-- 3. PANEL GÓRNY (Z LOGO / BANEREM / PODKŁADEM) -->
     <details class="tune-acc" open>
-      <summary class="tune-acc__summary">3. Panel górny (logo i podkład)</summary>
+      <summary class="tune-acc__summary">4. Panel górny (napis i podkład)</summary>
       <div class="tune-group">
-        <label class="tune-label">Podkład graficzny panelu górnego (GIF / APNG / obraz)
+        <label class="tune-label">Napis w panelu górnym (wersaliki)
+          <input id="ctrlUpperTitleText" class="field-input" type="text" placeholder="WASTELAND" oninput="applyUpperTitleOverride(this.value)">
+        </label>
+        <label class="tune-label">Podkład fazy panelu górnego (miejsce)
+          <select id="ctrlPlacePresetBg" class="field-input" onchange="applyPlacePresetBg(this.value)">
+            <option value="auto">Auto (pora dnia / motyw świąteczny)</option>
+            <option value="day">Dzień (wasteland_pano_day.jpg)</option>
+            <option value="night">Noc (wasteland_pano_night_2.jpg)</option>
+            <option value="christmas">Świąteczny (wasteland_pano_christmas.jpeg)</option>
+          </select>
+        </label>
+        <label class="tune-label">Własny podkład graficzny panelu górnego (GIF / APNG / obraz)
           <input id="ctrlHeaderBgFile" class="field-input" type="file" accept="image/*,.gif,.apng,.png,.webp">
         </label>
         <div class="tune-row">
           <button type="button" id="clearHeaderBgBtn" class="ui-btn" style="flex:1;">Przywróć podkład fazy</button>
         </div>
-        <label class="tune-label">Skala / powtarzanie podkładu górnego (px, 0 = cover): <span id="valHeaderBgScale">0</span>
-          <input id="ctrlHeaderBgScale" type="range" min="0" max="480" step="8" value="0">
+        <label class="tune-label">Skala podkładu górnego (px, 0 = dopasuj): <span id="valHeaderBgScale">0</span>
+          <input id="ctrlHeaderBgScale" type="range" min="0" max="520" step="8" value="0">
+        </label>
+        <label class="tune-label">Przezroczystość podkładu górnego: <span id="valHeaderBgOpacity">0.62</span>
+          <input id="ctrlHeaderBgOpacity" type="range" min="0.1" max="1.0" step="0.05" value="0.62">
         </label>
         <label class="tune-label">Odstęp góra/dół przy żółtym pasku (px): <span id="valBandGap">14</span>
           <input id="ctrlBandGap" type="range" min="0" max="32" step="1" value="14">
@@ -196,9 +239,8 @@
       </div>
     </details>
 
-    <!-- 4. KAFELKI GŁÓWNE -->
     <details class="tune-acc" open>
-      <summary class="tune-acc__summary">4. Kafelki główne</summary>
+      <summary class="tune-acc__summary">5. Kafelki główne</summary>
       <div class="tune-group">
         <label class="tune-label">Pozycja opisu w kafelku
           <select id="ctrlTileLabelPos" class="field-input">
@@ -230,9 +272,8 @@
       </div>
     </details>
 
-    <!-- 5. KAFELKI PODRZĘDNE (ZAREZERWOWANE / DO KOLEJNYCH WIDOKÓW) -->
     <details class="tune-acc">
-      <summary class="tune-acc__summary">5. Kafelki podrzędne (rezerwa)</summary>
+      <summary class="tune-acc__summary">6. Kafelki podrzędne (rezerwa)</summary>
       <div class="tune-group">
         <div style="font-size:11px;color:var(--muted);">Osobna sekcja zarezerwowana pod kafelki podrzędne / kalendarza w kolejnych planszach bez mieszania z kafelkami głównymi.</div>
       </div>
@@ -492,7 +533,34 @@
       } catch (e) {}
     }
 
-    function syncWastelandPanorama() {
+
+    let placePresetMode = 'auto';
+    function applyUpperTitleOverride(val) {
+      const el = document.getElementById('heroTitleDisplay');
+      if (!el) return;
+      const clean = String(val || '').trim();
+      el.textContent = (clean || 'WASTELAND').toUpperCase();
+    }
+    function applyPlacePresetBg(mode) {
+      placePresetMode = mode || 'auto';
+      if (typeof window.syncWastelandPanorama === 'function') {
+        window.syncWastelandPanorama();
+      }
+    }
+    syncWastelandPanorama = function () {
+      const headerEl = document.querySelector('.hero-header');
+      let bannerSrc = window.VaultCore.getWastelandHeaderBgSrc('');
+      if (placePresetMode === 'day') {
+        bannerSrc = 'assets/wasteland_pano_day.jpg';
+      } else if (placePresetMode === 'night') {
+        bannerSrc = 'assets/wasteland_pano_night_2.jpg';
+      } else if (placePresetMode === 'christmas') {
+        bannerSrc = 'assets/wasteland_pano_christmas.jpeg';
+      }
+      window.VaultCore.applyHeaderBg(headerEl, bannerSrc);
+    };
+
+    function _baseSyncWastelandPanorama() {
       const bannerSrc = window.VaultCore.getWastelandHeaderBgSrc('');
       window.VaultCore.applyHeaderBg(document.querySelector('.hero-header'), bannerSrc);
     }
@@ -873,7 +941,7 @@
       }
 
       listEl.innerHTML =
-        '<button type="button" class="ui-btn ui-btn--accent" style="padding:4px 9px;font-size:11px;" onclick="pickSuggestedVault('' + nextFree + '')">' +
+        '<button type="button" class="ui-btn ui-btn--accent" style="padding:4px 9px;font-size:11px;" onclick="pickSuggestedVault(\'' + nextFree + '\')">' +
           'Następny wolny numer: ' + nextFree +
         '</button>';
     }
@@ -954,14 +1022,14 @@
           ? '✅ Zgoda udzielona przez administratora (wejdź jako domownik)'
           : '🚨 Dzwoni — oczekuje na zgodę administratora wewnątrz Krypty';
         const enterBtn = c.approved
-          ? '<button type="button" class="ui-btn ui-btn--accent" onclick="enterApprovedMember('' + vKey + '', ' + i + ')">Wejdź do Krypty</button>'
+          ? '<button type="button" class="ui-btn ui-btn--accent" onclick="enterApprovedMember(\'' + vKey + '\', ' + i + ')">Wejdź do Krypty</button>'
           : '';
         return (
           '<div class="alarm-call-row">' +
             '<span><strong>' + c.login + '</strong> (Krypta ' + vKey + ') — ' + statusBadge + '</span>' +
             '<div style="display:flex;gap:6px;flex-wrap:wrap;">' +
               enterBtn +
-              '<button type="button" class="ui-btn ui-btn--danger" onclick="cancelCall('' + vKey + '', ' + i + ')">Anuluj zgłoszenie</button>' +
+              '<button type="button" class="ui-btn ui-btn--danger" onclick="cancelCall(\'' + vKey + '\', ' + i + ')">Anuluj zgłoszenie</button>' +
             '</div>' +
           '</div>'
         );
