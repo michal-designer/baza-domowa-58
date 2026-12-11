@@ -359,7 +359,7 @@ function fsFillWithDeadStreets(itemsHtml, totalExistingCount, cols) {
     const src = FS_DEAD_STREETS[i % FS_DEAD_STREETS.length];
     out.push(
       '<div class="fs-dead-tile" aria-hidden="true">' +
-        '<div class="fs-tile-media"><img class="fs-tile-img" src="' + src + '" alt="" onerror="this.style.display='none'" /></div>' +
+        '<div class="fs-tile-media"><img class="fs-tile-img" src="' + src + '" alt="" onerror="this.style.display=\'none\'" /></div>' +
       '</div>'
     );
   }
@@ -380,7 +380,7 @@ function fsBuildGridWithExitAtEnd(mainTilesHtml, exitTileHtml, cols) {
     const src = FS_DEAD_STREETS[i % FS_DEAD_STREETS.length];
     out.push(
       '<div class="fs-dead-tile" aria-hidden="true">' +
-        '<div class="fs-tile-media"><img class="fs-tile-img" src="' + src + '" alt="" onerror="this.style.display='none'" /></div>' +
+        '<div class="fs-tile-media"><img class="fs-tile-img" src="' + src + '" alt="" onerror="this.style.display=\'none\'" /></div>' +
       '</div>'
     );
   }

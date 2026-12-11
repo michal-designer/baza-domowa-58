@@ -301,7 +301,7 @@
 
           <div class="gear-center-col">
             <div class="gear-emblem" aria-label="Numer Krypty">
-              <img class="gear-graphic" src="assets/logo_vault_tec_3.svg" alt="" aria-hidden="true" onerror="this.style.display='none'" />
+              <img class="gear-graphic" src="assets/logo_vault_tec_3.svg" alt="" aria-hidden="true" onerror="this.style.display=\'none\'" />
               <span id="entryVaultNumber" class="gear-number">058</span>
             </div>
           </div>
@@ -716,7 +716,7 @@
         const sel = src === selectedAvatar ? 'is-selected' : '';
         return (
           '<button type="button" class="avatar-choice ' + sel + '" onclick="pickStudioAvatar(\'' + src + '\')">' +
-            '<img src="' + src + '" alt="" onerror="this.style.display='none'" />' +
+            '<img src="' + src + '" alt="" onerror="this.style.display=\'none\'" />' +
           '</button>'
         );
       }).join('');
@@ -745,7 +745,7 @@
         const av = acc.avatarSrc || window.VaultCore.assets.whoAvatar;
         return (
           '<button type="button" class="saved-account-chip" onclick="applySavedAccount(' + idx + ')">' +
-            '<img src="' + av + '" alt="" onerror="this.style.display='none'" />' +
+            '<img src="' + av + '" alt="" onerror="this.style.display=\'none\'" />' +
             '<span>' + acc.login + ' (' + (acc.vault || DEFAULT_VAULT) + ')</span>' +
           '</button>'
         );
