@@ -424,7 +424,7 @@
 
           <div class="gear-center-col">
             <div class="gear-emblem" aria-label="Numer Krypty">
-              <img class="gear-graphic" src="assets/logo_vault_tec_3.svg" alt="" aria-hidden="true" onerror="this.style.display='none'" />
+              <img class="gear-graphic" src="assets/logo_vault_tec_3.svg" alt="" aria-hidden="true" onerror="this.style.display=\'none\'" />
               <span id="entryVaultNumber" class="gear-number">058</span>
             </div>
           </div>
@@ -590,7 +590,7 @@
     function applyUpperTitleOverride(val) {
       const el = document.getElementById('heroTitleDisplay');
       if (!el) return;
-      const clean = String(val || '').trim();
+      const clean = String(val || ').trim();
       el.textContent = (clean || 'WASTELAND').toUpperCase();
     }
     function applyPlacePresetBg(mode) {
@@ -599,7 +599,7 @@
     }
     function syncWastelandPanorama() {
       const headerEl = document.querySelector('.hero-header');
-      let bannerSrc = window.VaultCore.getWastelandHeaderBgSrc('');
+      let bannerSrc = window.VaultCore.getWastelandHeaderBgSrc(');
       if (placePresetMode === 'day') {
         bannerSrc = 'assets/wasteland_pano_day.jpg';
       } else if (placePresetMode === 'night') {
@@ -616,9 +616,9 @@
     function persistAvatarOverwriteAtEntry(avatarUrl) {
       if (!avatarUrl) return;
       const vKey = normalizeVault(document.getElementById('vaultInput') && document.getElementById('vaultInput').value, DEFAULT_VAULT);
-      const loginVal = ((document.getElementById('loginInput') && document.getElementById('loginInput').value) || '').trim();
+      const loginVal = ((document.getElementById('loginInput') && document.getElementById('loginInput').value) || ').trim();
       const sess = readJson(K.session, null);
-      const targetLogin = loginVal || (sess && sess.login) || '';
+      const targetLogin = loginVal || (sess && sess.login) || ';
       if (targetLogin) {
         window.VaultCore.rememberDeviceAccount({
           login: targetLogin,
@@ -651,7 +651,7 @@
         if (changedPresence) writeJson(K.presence, presenceMap);
       }
       if (sess) {
-        if (!targetLogin || String(sess.login || '').toLowerCase() === targetLogin.toLowerCase()) {
+        if (!targetLogin || String(sess.login || ').toLowerCase() === targetLogin.toLowerCase()) {
           sess.avatarSrc = avatarUrl;
           writeJson(K.session, sess);
         }
@@ -662,9 +662,9 @@
       const modal = document.getElementById('designerAuthModal');
       const inp = document.getElementById('designerPassInput');
       const msg = document.getElementById('designerAuthMsg');
-      if (msg) msg.textContent = '';
+      if (msg) msg.textContent = ';
       if (inp) {
-        inp.value = '';
+        inp.value = ';
         setTimeout(function () { inp.focus(); }, 30);
       }
       if (modal) modal.classList.add('is-open');
@@ -679,7 +679,7 @@
       const inp = document.getElementById('designerPassInput');
       const msg = document.getElementById('designerAuthMsg');
       const drawer = document.getElementById('tuneDrawer');
-      const val = inp ? String(inp.value || '').trim() : '';
+      const val = inp ? String(inp.value || ').trim() : ';
       if (val === '058' || val.toLowerCase() === 'designer') {
         closeDesignerAuth();
         if (drawer) drawer.classList.remove('hidden');
@@ -718,13 +718,13 @@
       if (!grid) return;
       const list = avatarTabMode === 'gif' ? window.VaultCore.gifAvatars : window.VaultCore.avatarPresets;
       grid.innerHTML = list.map(function (src) {
-        const sel = src === selectedAvatar ? 'is-selected' : '';
+        const sel = src === selectedAvatar ? 'is-selected' : ';
         return (
-          '<button type="button" class="avatar-choice ' + sel + '" onclick="pickStudioAvatar('' + src + '')">' +
-            '<img src="' + src + '" alt="" onerror="this.style.display='none'" />' +
+          '<button type="button" class="avatar-choice ' + sel + '" onclick="pickStudioAvatar(\'\' + src + \'\')">' +
+            '<img src="' + src + '" alt="" onerror="this.style.display=\'none\'" />' +
           '</button>'
         );
-      }).join('');
+      }).join(');
     }
 
     function onStudioCustomFile(ev) {
@@ -776,7 +776,7 @@
       const residents = getVaultResidents(vKey);
       if (!residents.length || selectedAction === 'build') {
         bar.classList.add('hidden');
-        listEl.innerHTML = '';
+        listEl.innerHTML = ';
         return;
       }
       bar.classList.remove('hidden');
@@ -784,11 +784,11 @@
         const av = person.avatarSrc || window.VaultCore.assets.defaultAvatar;
         return (
           '<button type="button" class="saved-account-chip" onclick="pickVaultResident(' + idx + ')">' +
-            '<img src="' + av + '" alt="" onerror="this.style.display='none'" />' +
+            '<img src="' + av + '" alt="" onerror="this.style.display=\'none\'" />' +
             '<span>' + person.login + '</span>' +
           '</button>'
         );
-      }).join('');
+      }).join(');
     }
 
     function pickVaultResident(idx) {
@@ -796,7 +796,7 @@
       const residents = getVaultResidents(vKey);
       const person = residents[idx];
       if (!person) return;
-      document.getElementById('loginInput').value = person.login || '';
+      document.getElementById('loginInput').value = person.login || ';
       if (person.avatarSrc) selectedAvatar = person.avatarSrc;
       refreshEntryUi();
     }
@@ -810,14 +810,14 @@
       const vaults = window.VaultCore.getKnownVaults ? window.VaultCore.getKnownVaults() : [DEFAULT_VAULT];
       const creators = readJson(K.creators, {});
       vBox.innerHTML = vaults.map(function (vk) {
-        const cr = creators[vk] ? (' — twórca: ' + creators[vk]) : '';
+        const cr = creators[vk] ? (' — twórca: ' + creators[vk]) : ';
         return (
           '<label style="display:flex;align-items:center;gap:8px;padding:6px 8px;border:1px solid var(--border-sub);border-radius:8px;cursor:pointer;">' +
             '<input type="checkbox" class="cleanup-vault-chk" value="' + vk + '" />' +
             '<span>Krypta <strong>' + vk + '</strong>' + cr + '</span>' +
           '</label>'
         );
-      }).join('');
+      }).join(');
 
       const accs = readJson(K.deviceAccounts, []);
       if (!Array.isArray(accs) || !accs.length) {
@@ -830,7 +830,7 @@
               '<span><strong>' + acc.login + '</strong> (Krypta ' + (acc.vault || DEFAULT_VAULT) + ')</span>' +
             '</label>'
           );
-        }).join('');
+        }).join(');
       }
 
       modal.classList.add('is-open');
@@ -843,7 +843,7 @@
 
     function executeSelectiveCleanup(wipeEverything) {
       if (wipeEverything) {
-        window.VaultCore.resetVaultAndWastelandData('');
+        window.VaultCore.resetVaultAndWastelandData(');
       } else {
         const selectedVaults = Array.from(document.querySelectorAll('.cleanup-vault-chk:checked')).map(function (el) { return el.value; });
         selectedVaults.forEach(function (vk) {
@@ -933,7 +933,7 @@
       const outputTiles = showDeadStreets
         ? window.VaultCore.fillWithDeadStreets(actionTiles, actionTiles.length, cols)
         : actionTiles;
-      grid.innerHTML = outputTiles.join('');
+      grid.innerHTML = outputTiles.join(');
     }
 
     function pickSuggestedVault(vk) {
@@ -964,7 +964,7 @@
       }
 
       listEl.innerHTML =
-        '<button type="button" class="ui-btn ui-btn--accent" style="padding:4px 9px;font-size:11px;" onclick="pickSuggestedVault('' + nextFree + '')">' +
+        '<button type="button" class="ui-btn ui-btn--accent" style="padding:4px 9px;font-size:11px;" onclick="pickSuggestedVault(\'\' + nextFree + \'\')">' +
           'Następny wolny numer: ' + nextFree +
         '</button>';
     }
@@ -1034,7 +1034,7 @@
 
       if (!calls.length) {
         box.classList.remove('is-visible');
-        listEl.innerHTML = '';
+        listEl.innerHTML = ';
         return;
       }
 
@@ -1044,18 +1044,18 @@
           ? '✅ Zgoda udzielona przez administratora (wejdź jako domownik)'
           : '🚨 Dzwoni — oczekuje na zgodę administratora wewnątrz Krypty';
         const enterBtn = c.approved
-          ? '<button type="button" class="ui-btn ui-btn--accent" onclick="enterApprovedMember('' + vKey + '', ' + i + ')">Wejdź do Krypty</button>'
-          : '';
+          ? '<button type="button" class="ui-btn ui-btn--accent" onclick="enterApprovedMember(\'\' + vKey + \'\', ' + i + ')">Wejdź do Krypty</button>'
+          : ';
         return (
           '<div class="alarm-call-row">' +
             '<span><strong>' + c.login + '</strong> (Krypta ' + vKey + ') — ' + statusBadge + '</span>' +
             '<div style="display:flex;gap:6px;flex-wrap:wrap;">' +
               enterBtn +
-              '<button type="button" class="ui-btn ui-btn--danger" onclick="cancelCall('' + vKey + '', ' + i + ')">Anuluj zgłoszenie</button>' +
+              '<button type="button" class="ui-btn ui-btn--danger" onclick="cancelCall(\'\' + vKey + \'\', ' + i + ')">Anuluj zgłoszenie</button>' +
             '</div>' +
           '</div>'
         );
-      }).join('');
+      }).join(');
     }
 
     function cancelCall(vKey, idx) {
@@ -1121,8 +1121,8 @@
 
     function confirmSelectedEntryAction() {
       const vKey = normalizeVault(document.getElementById('vaultInput').value, DEFAULT_VAULT);
-      const loginName = (document.getElementById('loginInput').value || '').trim();
-      const passVal = (document.getElementById('passInput').value || '').trim();
+      const loginName = (document.getElementById('loginInput').value || ').trim();
+      const passVal = (document.getElementById('passInput').value || ').trim();
       const note = document.getElementById('entryStatusNote');
 
       if (!loginName) {
