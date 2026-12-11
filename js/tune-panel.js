@@ -109,6 +109,9 @@
 
       if (customPanelBgUrl) {
         root.style.setProperty('--panel-bg-image', "url('" + customPanelBgUrl + "')");
+      } else if (syncWithMain) {
+        const effectivePanelUrl = window.__fsActivePanelMapSrc || 'assets/tapeta_swiateczna_1.jpg';
+        root.style.setProperty('--panel-bg-image', "url('" + effectivePanelUrl + "')");
       } else {
         root.style.setProperty('--panel-bg-image', 'none');
       }
@@ -123,8 +126,9 @@
       }
       root.style.setProperty('--panel-bg-opacity', String(panelBgOpacityVal));
 
-      if (syncWithMain && customPanelBgUrl) {
-        root.style.setProperty('--page-bg-image', "url('" + customPanelBgUrl + "')");
+      if (syncWithMain) {
+        const effectivePanelUrl = customPanelBgUrl || window.__fsActivePanelMapSrc || 'assets/tapeta_swiateczna_1.jpg';
+        root.style.setProperty('--page-bg-image', "url('" + effectivePanelUrl + "')");
         root.style.setProperty('--page-bg-size', panelBgScaleVal + 'px ' + panelBgScaleVal + 'px');
         root.style.setProperty('--page-bg-opacity', String(panelBgOpacityVal));
       } else if (customPageBgUrl) {

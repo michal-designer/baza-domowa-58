@@ -560,10 +560,9 @@
         bannerSrc = 'assets/wasteland_pano_christmas.jpeg';
       }
       window.VaultCore.applyHeaderBg(headerEl, bannerSrc);
+      window.__fsActivePanelMapSrc = bannerSrc;
     }
-      const bannerSrc = window.VaultCore.getWastelandHeaderBgSrc('');
-      window.VaultCore.applyHeaderBg(document.querySelector('.hero-header'), bannerSrc);
-    }
+
 
     function persistAvatarOverwriteAtEntry(avatarUrl) {
       if (!avatarUrl) return;
