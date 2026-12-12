@@ -1,391 +1,626 @@
-(function () {
-  const DEFAULT_VAULT = '001';
-  const STORAGE_KEYS = {
-    session: 'fs_session_v1',
-    creators: 'fs_vault_creators_v1',
-    admitted: 'fs_vault_admitted_v1',
-    presence: 'fs_vault_presence_v1',
-    bellCalls: 'fs_bell_calls_v1',
-    credentials: 'fs_vault_credentials_v1',
-    deviceAccounts: 'fs_device_accounts_v1',
-    plannerPrefix: 'fs_planner_state_v1_',
-    shopping: 'fs_shopping_items_v1',
-    notes: 'fs_vault_notes_v1',
-    roomBgPrefix: 'fs_room_bg_v1_'
-  };
+const FS_KEYS = {
+  session: 'fs_vault_session_v1',
+  presence: 'fs_vault_presence_v1',
+  admitted: 'fs_admitted_residents_v1',
+  credentials: 'fs_vault_credentials_v1',
+  creators: 'fs_vault_creators_v1',
+  bellCalls: 'fs_vault_bell_calls_v1',
+  plannerPrefix: 'fs_planer_store_v1_',
+  deviceAccounts: 'fs_device_accounts_v1',
+  theme: 'fs_active_theme_v1',
+  daylightOverride: 'fs_daylight_override_v1'
+};
 
-  const ASSETS = {
-    wastelandGate: 'assets/krypta_wasteland.jpg',
-    hallPlace: 'assets/krypta_srodek_2.jpg',
-    hallPlaceFallbacks: ['assets/krypta_srodek_1.jpg', 'assets/krypta_srodek.jpg'],
-    centerBadge: 'assets/logo_vault_tec_3.svg',
-    defaultAvatar: 'assets/avatar_1.jpg',
-    whoAvatar: 'assets/who.jpg',
-    buildTile: 'assets/budowa.jpg',
-    enterTile: 'assets/wejscie.jpg',
-    intercomTile: 'assets/domofon.jpg',
-    createAvatarTile: 'assets/stworz_avatara.jpg',
-    planerTile: 'assets/planer.jpg',
-    gotowanieTile: 'assets/gotowanie_2.jpg',
-    gotowanieFallbacks: ['assets/gotuje.jpg', 'assets/gotuje.JPG'],
-    zakupyTile: 'assets/zakupy.jpg',
-    uwagiTile: 'assets/uwagi.jpg',
-    thermomixTile: 'assets/thermomix.jpg',
-    leaveTile: 'assets/wyjscie.jpg',
-    leaveFallbacks: ['assets/wyjscie_2.jpg', 'assets/wyjscie_z_krypty.jpg'],
-    deadStreet: 'assets/dead_street.jpg',
-    deadStreetFallbacks: ['assets/slepa_ulica.jpg', 'assets/nieczynne_1.jpg']
-  };
+const FS_DEFAULT_VAULT = '001';
 
-  const AVATAR_PRESETS = [
-    'assets/avatar_1.jpg', 'assets/avatar_2.jpg', 'assets/avatar_3.jpg', 'assets/avatar_4.jpg',
-    'assets/avatar_5.jpg', 'assets/avatar_6.jpg', 'assets/avatar_7.jpg', 'assets/avatar_8.jpg',
-    'assets/avatar_9.jpg', 'assets/avatar_10.jpg', 'assets/avatar_11.jpg', 'assets/avatar_12.jpg',
-    'assets/avatar_13.jpg', 'assets/avatar_14.jpg', 'assets/avatar_15.jpg', 'assets/avatar_16.jpg',
-    'assets/who.jpg'
-  ];
+const FS_THEMES = {
+  default: { id: 'default', label: 'Krypta (bazowy)', bodyClass: '' },
+  bordeaux: { id: 'bordeaux', label: 'Bordo + Arial Narrow', bodyClass: 'theme-bordeaux' },
+  christmas: { id: 'christmas', label: 'Świąteczny', bodyClass: 'theme-christmas' },
+  crimson_fest: { id: 'crimson_fest', label: 'Świąteczna Czerwień i Bordo', bodyClass: 'theme-crimson_fest' }
+};
 
-  const GIF_AVATARS = [
-    'assets/instytut_gif_1.gif',
-    'assets/instytut_gif_2.gif',
-    'assets/instytut_gif_3.gif',
-    'assets/instytut_gif_4.gif',
-    'assets/instytut_gif_5.gif'
-  ];
+const FS_ASSETS = {
+  logo: 'assets/logo_vault_tec_3.svg',
+  hallPlace: 'assets/krypta_srodek_2.jpg',
+  hallPlaceFallbacks: ['assets/krypta_srodek_2.jpg', 'assets/krypta.jpeg'],
+  centerBadge: 'assets/futurystyczne_centrum.png',
+  wastelandPlace: 'assets/krypta_wasteland.jpg',
+  wastelandDay: 'assets/wasteland_pano_day.jpg',
+  wastelandNight: 'assets/wasteland_pano_night_2.jpg',
+  whoAvatar: 'assets/who.jpg',
+  defaultAvatar: 'assets/avatar_1.jpg',
+  enterTile: 'assets/wchodze.jpg',
+  buildTile: 'assets/budowa.jpg',
+  intercomTile: 'assets/domofon.jpg',
+  createAvatarTile: 'assets/tworzenie_avatara_1.jpg',
+  leaveTile: 'assets/wychodze_2.jpg',
+  leaveFallbacks: ['assets/wychodze_2.jpg', 'assets/wchodze.jpg'],
+  planerTile: 'assets/planer.jpg',
+  zakupyTile: 'assets/zakupy.jpg',
+  uwagiTile: 'assets/Uwagi.jpg',
+  thermomixTile: 'assets/thermomix.jpg',
+  gotowanieTile: 'assets/gotowanie_2.jpg',
+  gotowanieFallbacks: ['assets/gotowanie_2.jpg', 'assets/gotuje.jpg']
+};
 
-  const CONSTRUCTION_IMAGES = [
-    'assets/nieczynne_1.jpg',
-    'assets/nieczynne_2.jpg',
-    'assets/nieczynne_3.jpg'
-  ];
+const FS_DEAD_STREETS = ['assets/slepa_uliczka_2.jpg', 'assets/slepa_uliczka_3.jpg', 'assets/slepa_uliczka.jpeg'];
 
-  let constructionIdx = 0;
+const FS_UNDER_CONSTRUCTION = ['assets/nieczynne_1.jpg', 'assets/nieczynne_2.jpg', 'assets/nieczynne_3.jpg', 'assets/nieczynne_4.jpg'];
 
-  function readJson(key, fallback) {
-    try {
-      const raw = localStorage.getItem(key);
-      if (!raw) return fallback;
-      const parsed = JSON.parse(raw);
-      return parsed !== null && parsed !== undefined ? parsed : fallback;
-    } catch (e) {
-      return fallback;
+const FS_AVATAR_PRESETS = Array.from({ length: 16 }, function (_, i) {
+  return 'assets/avatar_' + (i + 1) + '.jpg';
+});
+
+const FS_GIF_AVATARS = ['assets/animowana_sekwencja_kowbojki.gif', 'assets/animowana_siatka_kobiety_z_kotem.gif', 'assets/animowany_detektyw.gif', 'assets/animowany_zolnierz.gif'];
+
+let fsLastConstructionIdx = -1;
+
+function fsReadJson(key, fallback) {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? JSON.parse(raw) : fallback;
+  } catch (e) {
+    return fallback;
+  }
+}
+
+function fsWriteJson(key, value) {
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
+  } catch (e) {}
+}
+
+function fsNormalizeVault(rawVault, fallback) {
+  const fb = fallback || FS_DEFAULT_VAULT;
+  if (!rawVault) return fb;
+  const clean = String(rawVault).trim();
+  return clean || fb;
+}
+
+function fsGetActiveTheme() {
+  const saved = localStorage.getItem(FS_KEYS.theme) || 'default';
+  return FS_THEMES[saved] ? saved : 'default';
+}
+
+function fsApplyTheme(themeId) {
+  const key = FS_THEMES[themeId] ? themeId : 'default';
+  try {
+    localStorage.setItem(FS_KEYS.theme, key);
+  } catch (e) {}
+  if (document && document.body) {
+    Object.keys(FS_THEMES).forEach(function (k) {
+      const cls = FS_THEMES[k].bodyClass;
+      if (cls) document.body.classList.remove(cls);
+    });
+    if (FS_THEMES[key].bodyClass) {
+      document.body.classList.add(FS_THEMES[key].bodyClass);
     }
   }
+  return key;
+}
 
-  function writeJson(key, value) {
-    try {
-      localStorage.setItem(key, JSON.stringify(value));
-    } catch (e) {}
+function fsIsEuropeDaylight() {
+  const override = localStorage.getItem(FS_KEYS.daylightOverride) || 'auto';
+  if (override === 'day') return true;
+  if (override === 'night') return false;
+  try {
+    const now = new Date();
+    const parts = new Intl.DateTimeFormat('en-GB', {
+      timeZone: 'Europe/Warsaw',
+      month: 'numeric',
+      hour: 'numeric',
+      hour12: false
+    }).formatToParts(now);
+    let month = now.getMonth() + 1;
+    let hour = now.getHours();
+    parts.forEach(function (p) {
+      if (p.type === 'month') month = parseInt(p.value, 10);
+      if (p.type === 'hour') hour = parseInt(p.value, 10);
+    });
+    const isSummerHalf = month >= 4 && month <= 9;
+    const sunriseHour = isSummerHalf ? 5 : 7;
+    const sunsetHour = isSummerHalf ? 20 : 16;
+    return hour >= sunriseHour && hour < sunsetHour;
+  } catch (e) {
+    const h = new Date().getHours();
+    return h >= 7 && h < 18;
   }
+}
 
-  function normalizeVault(rawVal, fallback) {
-    const clean = String(rawVal || '').replace(/\D/g, '').trim();
-    if (!clean) return fallback || DEFAULT_VAULT;
-    return clean.padStart(3, '0');
+function fsGetWastelandBannerSrc(prefix) {
+  const p = prefix || '';
+  return p + (fsIsEuropeDaylight() ? FS_ASSETS.wastelandDay : FS_ASSETS.wastelandNight);
+}
+
+function fsPickNextConstructionImage() {
+  const pool = FS_UNDER_CONSTRUCTION;
+  if (!pool.length) return FS_DEAD_STREETS[0];
+  let idx = Math.floor(Math.random() * pool.length);
+  if (pool.length > 1 && idx === fsLastConstructionIdx) {
+    idx = (idx + 1) % pool.length;
   }
+  fsLastConstructionIdx = idx;
+  return pool[idx];
+}
 
-  function smartImgError(imgEl) {
-    if (!imgEl) return;
-    let fallbacks = [];
-    try {
-      const raw = imgEl.getAttribute('data-fallbacks');
-      if (raw) fallbacks = JSON.parse(raw);
-    } catch (e) {}
-    const idx = parseInt(imgEl.getAttribute('data-fb-idx') || '0', 10);
-    if (Array.isArray(fallbacks) && idx < fallbacks.length) {
-      imgEl.setAttribute('data-fb-idx', String(idx + 1));
-      imgEl.src = fallbacks[idx];
-      return;
-    }
+function fsRememberDeviceAccount(accountObj) {
+  if (!accountObj || !accountObj.login) return [];
+  const list = fsReadJson(FS_KEYS.deviceAccounts, []);
+  const cleanList = Array.isArray(list) ? list.slice() : [];
+  const loginClean = String(accountObj.login).trim();
+  const idx = cleanList.findIndex(function (item) {
+    return item && String(item.login).toLowerCase() === loginClean.toLowerCase();
+  });
+  const entry = {
+    login: loginClean,
+    avatarSrc: accountObj.avatarSrc || FS_ASSETS.defaultAvatar,
+    vault: accountObj.vault || FS_DEFAULT_VAULT,
+    isCreator: Boolean(accountObj.isCreator),
+    updatedAt: Date.now()
+  };
+  if (idx >= 0) cleanList[idx] = Object.assign({}, cleanList[idx], entry);
+  else cleanList.unshift(entry);
+  fsWriteJson(FS_KEYS.deviceAccounts, cleanList.slice(0, 12));
+  return cleanList;
+}
+
+function fsSmartImgError(imgEl) {
+  if (!imgEl) return;
+  let list = [];
+  try {
+    list = JSON.parse(imgEl.getAttribute('data-fallbacks') || '[]');
+  } catch (e) {
+    list = [];
+  }
+  const idx = parseInt(imgEl.getAttribute('data-fb-idx') || '0', 10);
+  if (idx < list.length) {
+    imgEl.setAttribute('data-fb-idx', String(idx + 1));
+    imgEl.src = list[idx];
+  } else {
     imgEl.style.display = 'none';
   }
+}
 
-  function getGridCols() {
-    const w = window.innerWidth || document.documentElement.clientWidth || 1024;
-    if (w <= 540) return 2;
-    if (w <= 860) return 3;
-    return 4;
+function fsGetGridCols() {
+  if (document && document.body && document.body.classList.contains('layout-mobile')) {
+    return window.matchMedia('(orientation: landscape)').matches ? 4 : 2;
   }
+  if (window.innerWidth <= 760) {
+    return window.matchMedia('(orientation: landscape)').matches ? 4 : 2;
+  }
+  return 4;
+}
 
-  function renderTileItem(opts) {
-    const kind = opts.kind || 'primary';
-    const variant = opts.variant || '';
-    const label = opts.label || '';
-    const img = opts.img || '';
-    const fallbacks = Array.isArray(opts.fallbacks) ? opts.fallbacks : [];
-    const selected = Boolean(opts.selected);
+function fsRemovePresence(vaultKey, userName) {
+  const map = fsReadJson(FS_KEYS.presence, {});
+  const list = Array.isArray(map[vaultKey]) ? map[vaultKey] : [];
+  map[vaultKey] = list.filter(function (item) {
+    return !item || !item.login || String(item.login).toLowerCase() !== String(userName).toLowerCase();
+  });
+  fsWriteJson(FS_KEYS.presence, map);
+}
 
-    const cls = [
-      'fs-tile',
-      kind === 'secondary' ? 'fs-tile--secondary' : 'fs-tile--primary',
-      variant ? ('fs-tile--' + variant) : '',
-      selected ? 'is-selected' : ''
-    ].filter(Boolean).join(' ');
+function fsStartIdleLogout(timeoutMs, getContextFn) {
+  let timerId = null;
+  const reset = function () {
+    if (timerId) clearTimeout(timerId);
+    timerId = setTimeout(function () {
+      const ctx = typeof getContextFn === 'function' ? getContextFn() : {};
+      const sess = fsReadJson(FS_KEYS.session, null) || {};
+      const vKey = ctx.vaultKey || sess.vault || FS_DEFAULT_VAULT;
+      const userName = ctx.userName || sess.login || 'michal';
+      fsRemovePresence(vKey, userName);
+      sess.vault = vKey;
+      sess.login = userName;
+      if (ctx.avatarSrc) sess.avatarSrc = ctx.avatarSrc;
+      if (typeof ctx.isCreator === 'boolean') {
+        sess.isCreator = ctx.isCreator;
+        sess.role = ctx.isCreator ? 'admin' : 'member';
+      }
+      sess.inVault = false;
+      sess.exitReason = 'idle_10m';
+      fsWriteJson(FS_KEYS.session, sess);
+      window.location.href = 'index.html';
+    }, timeoutMs);
+  };
 
-    const fbAttr = fallbacks.length ? (" data-fallbacks='" + JSON.stringify(fallbacks) + "'") : '';
-    const imgHtml = img
-      ? ('<img class="fs-tile__media" src="' + img + '" alt="" aria-hidden="true"' + fbAttr + ' onerror="window.VaultCore.smartImgError(this)" />')
-      : '';
+  ['click', 'keydown', 'mousemove', 'touchstart', 'scroll'].forEach(function (evName) {
+    window.addEventListener(evName, reset, { passive: true });
+  });
+  reset();
+  return reset;
+}
 
+function fsRenderAvatarPicker(containerId, selectedSrc, onPickFnName, options) {
+  const grid = document.getElementById(containerId);
+  if (!grid) return;
+  const opts = options || {};
+  const includeGifs = opts.includeGifs !== false;
+  const items = includeGifs
+    ? FS_AVATAR_PRESETS.concat(FS_GIF_AVATARS)
+    : FS_AVATAR_PRESETS.slice();
+
+  grid.innerHTML = items.map(function (src) {
+    const sel = src === selectedSrc ? 'is-selected' : '';
     return (
-      '<button type="button" class="' + cls + '">' +
-        imgHtml +
-        '<span class="fs-tile__label"><span class="fs-tile__label-text">' + label + '</span></span>' +
+      '<button type="button" class="avatar-choice ' + sel + '" onclick="' + onPickFnName + '(\'' + src + '\')">' +
+        '<img src="' + src + '" alt="" onerror="this.style.display=\'none\'" />' +
       '</button>'
     );
-  }
+  }).join('');
+}
 
-  function fillWithDeadStreets(tiles, currentCount, cols) {
-    const out = tiles.slice();
-    const total = Math.max(cols, Math.ceil(currentCount / cols) * cols);
-    while (out.length < total) {
-      out.push(renderTileItem({
-        kind: 'primary',
-        variant: 'dead',
-        label: 'ŚLEPA ULICA',
-        img: ASSETS.deadStreet,
-        fallbacks: ASSETS.deadStreetFallbacks
-      }));
-    }
-    return out;
-  }
-
-  function buildGridWithExitAtEnd(mainTiles, exitTile, cols) {
-    const list = mainTiles.slice();
-    const rowLen = Math.max(1, cols || 4);
-    const mod = (list.length + 1) % rowLen;
-    const fillerCount = mod === 0 ? 0 : (rowLen - mod);
-    for (let i = 0; i < fillerCount; i++) {
-      list.push(renderTileItem({
-        kind: 'primary',
-        variant: 'dead',
-        label: 'ŚLEPA ULICA',
-        img: ASSETS.deadStreet,
-        fallbacks: ASSETS.deadStreetFallbacks
-      }));
-    }
-    if (exitTile) list.push(exitTile);
-    return list;
-  }
-
-  function rememberDeviceAccount(acc) {
-    if (!acc || !acc.login) return;
-    const list = readJson(STORAGE_KEYS.deviceAccounts, []);
-    const arr = Array.isArray(list) ? list.slice() : [];
-    const vKey = normalizeVault(acc.vault, DEFAULT_VAULT);
-    const idx = arr.findIndex(function (x) {
-      return x && String(x.login).toLowerCase() === String(acc.login).toLowerCase() && normalizeVault(x.vault, DEFAULT_VAULT) === vKey;
-    });
-    const entry = {
-      login: acc.login,
-      avatarSrc: acc.avatarSrc || ASSETS.defaultAvatar,
-      vault: vKey,
-      isCreator: Boolean(acc.isCreator)
+function fsReadImageFileAsAvatar(file, maxSize, onDone) {
+  if (!file || typeof onDone !== 'function') return;
+  if (file.type === 'image/gif' || /\.gif$/i.test(file.name || '')) {
+    const gifReader = new FileReader();
+    gifReader.onload = function (ev) {
+      if (ev && ev.target && typeof ev.target.result === 'string') {
+        onDone(ev.target.result);
+      }
     };
-    if (idx >= 0) arr[idx] = entry;
-    else arr.unshift(entry);
-    writeJson(STORAGE_KEYS.deviceAccounts, arr.slice(0, 12));
+    gifReader.readAsDataURL(file);
+    return;
   }
 
-  function getKnownVaults() {
-    const set = new Set([DEFAULT_VAULT]);
-    const creators = readJson(STORAGE_KEYS.creators, {});
-    const admitted = readJson(STORAGE_KEYS.admitted, {});
-    Object.keys(creators || {}).forEach(function (k) { if (k) set.add(normalizeVault(k, DEFAULT_VAULT)); });
-    Object.keys(admitted || {}).forEach(function (k) { if (k) set.add(normalizeVault(k, DEFAULT_VAULT)); });
-    return Array.from(set);
-  }
-
-  function isVaultOccupied(rawVault) {
-    const vKey = normalizeVault(rawVault, DEFAULT_VAULT);
-    const creators = readJson(STORAGE_KEYS.creators, {});
-    const admitted = readJson(STORAGE_KEYS.admitted, {});
-    return Boolean(creators[vKey] || (Array.isArray(admitted[vKey]) && admitted[vKey].length > 0));
-  }
-
-  function getNextAvailableVaultNumber(startNum) {
-    let n = Math.max(1, parseInt(startNum || 1, 10) || 1);
-    while (n < 999) {
-      const candidate = String(n).padStart(3, '0');
-      if (!isVaultOccupied(candidate)) return candidate;
-      n++;
-    }
-    return DEFAULT_VAULT;
-  }
-
-  function resetVaultAndWastelandData(targetVault) {
-    if (!targetVault) {
-      Object.keys(STORAGE_KEYS).forEach(function (k) {
-        const keyName = STORAGE_KEYS[k];
-        if (typeof keyName === 'string' && !keyName.endsWith('_')) {
-          try { localStorage.removeItem(keyName); } catch (e) {}
-        }
-      });
+  const limit = maxSize || 240;
+  const reader = new FileReader();
+  reader.onload = function (loadEv) {
+    const dataUrl = loadEv && loadEv.target && loadEv.target.result;
+    if (typeof dataUrl !== 'string') return;
+    const img = new Image();
+    img.onload = function () {
       try {
-        Object.keys(localStorage).forEach(function (lsKey) {
-          if (lsKey.indexOf(STORAGE_KEYS.plannerPrefix) === 0 || lsKey.indexOf(STORAGE_KEYS.roomBgPrefix) === 0) {
-            localStorage.removeItem(lsKey);
-          }
-        });
-      } catch (e) {}
-      return;
+        const canvas = document.createElement('canvas');
+        canvas.width = limit;
+        canvas.height = limit;
+        const ctx = canvas.getContext('2d');
+        const side = Math.min(img.width, img.height);
+        const sx = Math.max(0, Math.floor((img.width - side) / 2));
+        const sy = Math.max(0, Math.floor((img.height - side) / 2));
+        ctx.drawImage(img, sx, sy, side, side, 0, 0, limit, limit);
+        onDone(canvas.toDataURL('image/jpeg', 0.82));
+      } catch (e) {
+        onDone(dataUrl);
+      }
+    };
+    img.onerror = function () {
+      onDone(dataUrl);
+    };
+    img.src = dataUrl;
+  };
+  reader.readAsDataURL(file);
+}
+
+function fsGetConfiguredLabelPos() {
+  try {
+    const sel = document.getElementById('ctrlTileLabelPos');
+    if (sel && sel.value) return sel.value;
+  } catch (e) {}
+  return null;
+}
+
+function fsRenderTileItem(cfg) {
+  const kind = cfg.kind === 'secondary' ? 'secondary' : 'primary';
+  const variantClass = cfg.variant === 'exit' ? ' fs-tile--exit' : '';
+  const selectedClass = cfg.selected ? ' is-selected' : '';
+  const overridePos = fsGetConfiguredLabelPos();
+  const effectivePos = overridePos || (kind === 'secondary' ? 'bottom' : 'top');
+
+  let labelClass = kind === 'secondary' ? 'fs-tile-label--bottom' : 'fs-tile-label--top';
+  if (effectivePos === 'overlay') {
+    labelClass = 'fs-tile-label--overlay';
+  } else if (effectivePos === 'bottom') {
+    labelClass = 'fs-tile-label--bottom';
+  } else {
+    labelClass = 'fs-tile-label--top';
+  }
+
+  const labelHtml = '<div class="' + labelClass + '" data-tile-label="1">' + (cfg.label || '') + '</div>';
+  const fbAttr = JSON.stringify(cfg.fallbacks || []).replace(/"/g, '&quot;');
+  const mediaHtml =
+    '<div class="fs-tile-media">' +
+      '<img class="fs-tile-img" src="' + (cfg.img || '') + '" alt="' + (cfg.label || '') + '" data-fallbacks="' + fbAttr + '" onerror="window.VaultCore.smartImgError(this)" />' +
+      (effectivePos === 'overlay' ? labelHtml : '') +
+    '</div>';
+
+  let inner = mediaHtml;
+  if (effectivePos === 'bottom') {
+    inner = mediaHtml + labelHtml;
+  } else if (effectivePos === 'top') {
+    inner = labelHtml + mediaHtml;
+  }
+
+  const onclickAttr = cfg.onclick ? ' onclick="' + cfg.onclick + '"' : '';
+  return '<button type="button" class="fs-tile' + variantClass + selectedClass + '" data-tile-anchor="default"' + onclickAttr + '>' + inner + '</button>';
+}
+
+function fsFillWithDeadStreets(itemsHtml, totalExistingCount, cols) {
+  const safeCols = Math.max(1, cols || fsGetGridCols());
+  const remainder = totalExistingCount % safeCols;
+  const deadCount = remainder === 0 ? 0 : (safeCols - remainder);
+  const out = itemsHtml.slice();
+  for (let i = 0; i < deadCount; i++) {
+    const src = FS_DEAD_STREETS[i % FS_DEAD_STREETS.length];
+    out.push(
+      '<div class="fs-dead-tile" aria-hidden="true">' +
+        '<div class="fs-tile-media"><img class="fs-tile-img" src="' + src + '" alt="" onerror="this.style.display=\'none\'" /></div>' +
+      '</div>'
+    );
+  }
+  return out;
+}
+
+function fsBuildGridWithExitAtEnd(mainTilesHtml, exitTileHtml, cols) {
+  const safeCols = Math.max(1, cols || fsGetGridCols());
+  const list = Array.isArray(mainTilesHtml) ? mainTilesHtml.slice() : [];
+  if (!exitTileHtml) {
+    return fsFillWithDeadStreets(list, list.length, safeCols);
+  }
+  const combinedCount = list.length + 1;
+  const remainder = combinedCount % safeCols;
+  const deadCount = remainder === 0 ? 0 : (safeCols - remainder);
+  const out = list.slice();
+  for (let i = 0; i < deadCount; i++) {
+    const src = FS_DEAD_STREETS[i % FS_DEAD_STREETS.length];
+    out.push(
+      '<div class="fs-dead-tile" aria-hidden="true">' +
+        '<div class="fs-tile-media"><img class="fs-tile-img" src="' + src + '" alt="" onerror="this.style.display=\'none\'" /></div>' +
+      '</div>'
+    );
+  }
+  out.push(exitTileHtml);
+  return out;
+}
+
+function fsApplyHeaderBg(headerEl, assetUrl) {
+  if (!headerEl) return;
+  const overlay = 'linear-gradient(180deg, rgba(14, 34, 64, 0.58) 0%, rgba(19, 47, 90, 0.48) 52%, rgba(14, 34, 64, 0.74) 100%)';
+  if (assetUrl) {
+    headerEl.style.backgroundImage = overlay + ", url('" + assetUrl + "')";
+  } else {
+    headerEl.style.backgroundImage = overlay;
+  }
+}
+
+function fsGetVaultHeaderBgSrc(prefix) {
+  const p = prefix || '';
+  const isDay = fsIsEuropeDaylight();
+  return isDay ? (p + 'assets/krypta_pano_day.jpg') : (p + 'assets/krypta_pano_night.jpeg');
+}
+
+function fsGetPlanerRoomBgSrc(prefix) {
+  const p = prefix || '';
+  const isDay = fsIsEuropeDaylight();
+  return isDay ? (p + 'assets/planer_room_day.jpeg') : (p + 'assets/planer_room_night.jpeg');
+}
+
+function fsResetVaultAndWastelandData(vaultKey) {
+  try {
+    const cleanVault = vaultKey ? String(vaultKey).trim() : '';
+    if (!cleanVault) {
+      [
+        FS_KEYS.session,
+        FS_KEYS.presence,
+        FS_KEYS.admitted,
+        FS_KEYS.credentials,
+        FS_KEYS.creators,
+        FS_KEYS.bellCalls,
+        FS_KEYS.deviceAccounts
+      ].forEach(function (k) {
+        localStorage.removeItem(k);
+      });
+      const toRemove = [];
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (k && k.indexOf(FS_KEYS.plannerPrefix) === 0) {
+          toRemove.push(k);
+        }
+      }
+      toRemove.forEach(function (k) {
+        localStorage.removeItem(k);
+      });
+      return true;
     }
 
-    const vKey = normalizeVault(targetVault, DEFAULT_VAULT);
-    [STORAGE_KEYS.creators, STORAGE_KEYS.admitted, STORAGE_KEYS.presence, STORAGE_KEYS.bellCalls, STORAGE_KEYS.credentials].forEach(function (mapKey) {
-      const map = readJson(mapKey, {});
-      if (map && typeof map === 'object') {
-        delete map[vKey];
-        writeJson(mapKey, map);
+    [FS_KEYS.admitted, FS_KEYS.presence, FS_KEYS.credentials, FS_KEYS.creators, FS_KEYS.bellCalls].forEach(function (storageKey) {
+      const map = fsReadJson(storageKey, null);
+      if (map && typeof map === 'object' && Object.prototype.hasOwnProperty.call(map, cleanVault)) {
+        delete map[cleanVault];
+        fsWriteJson(storageKey, map);
       }
     });
-    try { localStorage.removeItem(STORAGE_KEYS.plannerPrefix + vKey); } catch (e) {}
-  }
 
-  function removePresence(vKey, userName) {
-    if (!vKey || !userName) return;
-    const map = readJson(STORAGE_KEYS.presence, {});
-    const list = Array.isArray(map[vKey]) ? map[vKey] : [];
-    map[vKey] = list.filter(function (p) {
-      return !(p && p.login && String(p.login).toLowerCase() === String(userName).toLowerCase());
-    });
-    writeJson(STORAGE_KEYS.presence, map);
-  }
+    localStorage.removeItem(FS_KEYS.plannerPrefix + cleanVault);
 
-  function startIdleLogout(timeoutMs, getContextFn) {
-    let timer = null;
-    const reset = function () {
-      if (timer) clearTimeout(timer);
-      timer = setTimeout(function () {
-        const ctx = typeof getContextFn === 'function' ? getContextFn() : {};
-        if (ctx && ctx.vaultKey && ctx.userName) {
-          removePresence(ctx.vaultKey, ctx.userName);
-        }
-        const sess = readJson(STORAGE_KEYS.session, {}) || {};
-        sess.inVault = false;
-        sess.exitReason = 'idle_10m';
-        writeJson(STORAGE_KEYS.session, sess);
-        window.location.href = 'index.html';
-      }, timeoutMs || 600000);
-    };
-    ['click', 'keydown', 'mousemove', 'touchstart'].forEach(function (evName) {
-      window.addEventListener(evName, reset, { passive: true });
-    });
-    reset();
-    return reset;
-  }
-
-  function renderAvatarPicker(containerId, currentSrc, globalCallbackName, opts) {
-    const el = document.getElementById(containerId);
-    if (!el) return;
-    const includeGifs = Boolean(opts && opts.includeGifs);
-    const list = includeGifs ? AVATAR_PRESETS.concat(GIF_AVATARS) : AVATAR_PRESETS;
-    el.innerHTML = '';
-
-    list.forEach(function (src) {
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'avatar-choice' + (src === currentSrc ? ' is-selected' : '');
-      btn.addEventListener('click', function () {
-        if (typeof window[globalCallbackName] === 'function') {
-          window[globalCallbackName](src);
-        }
+    const accs = fsReadJson(FS_KEYS.deviceAccounts, []);
+    if (Array.isArray(accs)) {
+      const nextAccs = accs.filter(function (a) {
+        return !(a && String(a.vault || FS_DEFAULT_VAULT) === cleanVault);
       });
+      fsWriteJson(FS_KEYS.deviceAccounts, nextAccs);
+    }
 
-      const img = document.createElement('img');
-      img.src = src;
-      img.alt = '';
-      img.addEventListener('error', function () { this.style.display = 'none'; });
+    const sess = fsReadJson(FS_KEYS.session, null);
+    if (sess && String(sess.vault || FS_DEFAULT_VAULT) === cleanVault) {
+      localStorage.removeItem(FS_KEYS.session);
+    }
+    return true;
+  } catch (e) {
+    return false;
+  }
+}
 
-      btn.appendChild(img);
-      el.appendChild(btn);
+function fsGetKnownVaults() {
+  const set = new Set([FS_DEFAULT_VAULT]);
+  const sess = fsReadJson(FS_KEYS.session, null);
+  if (sess && sess.vault) set.add(String(sess.vault).trim());
+  [FS_KEYS.creators, FS_KEYS.admitted, FS_KEYS.presence, FS_KEYS.credentials, FS_KEYS.bellCalls].forEach(function (k) {
+    const map = fsReadJson(k, {});
+    if (map && typeof map === 'object') {
+      Object.keys(map).forEach(function (v) {
+        if (v) set.add(String(v).trim());
+      });
+    }
+  });
+  const accs = fsReadJson(FS_KEYS.deviceAccounts, []);
+  if (Array.isArray(accs)) {
+    accs.forEach(function (a) {
+      if (a && a.vault) set.add(String(a.vault).trim());
     });
   }
-
-  function readImageFileAsAvatar(file, maxSize, callback) {
-    if (!file || typeof callback !== 'function') return;
-    const isGif = file.type === 'image/gif' || /\.gif$/i.test(file.name || '');
-    const reader = new FileReader();
-    reader.onload = function (ev) {
-      const dataUrl = ev && ev.target && ev.target.result;
-      if (!dataUrl) return;
-      if (isGif) {
-        callback(dataUrl);
-        return;
-      }
-      const img = new Image();
-      img.onload = function () {
-        const size = maxSize || 240;
-        const canvas = document.createElement('canvas');
-        canvas.width = size;
-        canvas.height = size;
-        const ctx = canvas.getContext('2d');
-        ctx.drawImage(img, 0, 0, size, size);
-        try {
-          callback(canvas.toDataURL('image/jpeg', 0.85));
-        } catch (e) {
-          callback(dataUrl);
-        }
-      };
-      img.onerror = function () { callback(dataUrl); };
-      img.src = dataUrl;
-    };
-    reader.readAsDataURL(file);
+  for (let i = 0; i < localStorage.length; i++) {
+    const key = localStorage.key(i);
+    if (key && key.indexOf(FS_KEYS.plannerPrefix) === 0) {
+      const vk = key.slice(FS_KEYS.plannerPrefix.length);
+      if (vk) set.add(vk);
+    }
   }
+  return Array.from(set).sort();
+}
 
-  function getWastelandHeaderBgSrc(customSrc) {
-    if (customSrc) return customSrc;
-    const hr = new Date().getHours();
-    if (hr >= 20 || hr < 6) return 'assets/wasteland_pano_night_2.jpg';
-    return 'assets/wasteland_pano_day.jpg';
+function fsGetLogoSrc(prefix) {
+  const p = prefix || '';
+  const isMobileLayout = typeof document !== 'undefined' && document.body && document.body.classList.contains('layout-mobile');
+  if (isMobileLayout || (typeof window !== 'undefined' && window.innerWidth && window.innerWidth <= 640)) {
+    return p + 'assets/logo_vault_tec_4.svg';
   }
+  return p + 'assets/logo_vault_tec_3.svg';
+}
 
-  function getVaultHeaderBgSrc(customSrc) {
-    return customSrc || 'assets/krypta_srodek_2.jpg';
+function fsSyncResponsiveLogos(prefix) {
+  const p = prefix || '';
+  const src = fsGetLogoSrc(p);
+  document.querySelectorAll('img.gear-graphic').forEach(function (img) {
+    if (img.getAttribute('src') !== src) {
+      img.setAttribute('src', src);
+    }
+  });
+}
+
+function fsIsChristmasTheme() {
+  const t = fsGetActiveTheme();
+  return t === 'christmas' || t === 'crimson_fest';
+}
+
+function fsGetWastelandHeaderBgSrc(prefix) {
+  const p = prefix || '';
+  if (fsIsChristmasTheme()) return p + 'assets/wasteland_pano_christmas.jpeg';
+  return fsGetWastelandBannerSrc(p);
+}
+
+if (typeof document !== 'undefined') {
+  document.addEventListener('DOMContentLoaded', function () {
+    fsSyncResponsiveLogos('');
+  });
+  window.addEventListener('resize', function () {
+    fsSyncResponsiveLogos('');
+  });
+}
+
+const FS_NO_FRAME_KEY = 'fs_no_outer_frame_v1';
+function fsSetNoOuterFrame(enabled) {
+  try { localStorage.setItem(FS_NO_FRAME_KEY, enabled ? '1' : '0'); } catch (e) {}
+  if (document && document.body) {
+    document.body.classList.toggle('no-outer-frame', Boolean(enabled));
   }
+}
+function fsGetNoOuterFrame() {
+  try { return localStorage.getItem(FS_NO_FRAME_KEY) === '1'; } catch (e) { return false; }
+}
+if (typeof document !== 'undefined') {
+  document.addEventListener('DOMContentLoaded', function () {
+    fsSetNoOuterFrame(fsGetNoOuterFrame());
+  });
+}
 
-  function getPlanerRoomBgSrc(customSrc) {
-    return customSrc || 'assets/planer.jpg';
+function fsFormatVaultNumber(num) {
+  const n = Math.max(1, parseInt(num, 10) || 1);
+  return n < 100 ? String(n).padStart(3, '0') : String(n);
+}
+
+function fsIsVaultOccupied(vaultKey) {
+  const vk = String(vaultKey || '').trim();
+  if (!vk) return false;
+  const creators = fsReadJson(FS_KEYS.creators, {});
+  if (creators && typeof creators === 'object' && creators[vk]) return true;
+  const admitted = fsReadJson(FS_KEYS.admitted, {});
+  if (admitted && typeof admitted === 'object' && Array.isArray(admitted[vk]) && admitted[vk].length > 0) return true;
+  const presence = fsReadJson(FS_KEYS.presence, {});
+  if (presence && typeof presence === 'object' && Array.isArray(presence[vk]) && presence[vk].length > 0) return true;
+  const creds = fsReadJson(FS_KEYS.credentials, {});
+  if (creds && typeof creds === 'object' && creds[vk] && Object.keys(creds[vk]).length > 0) return true;
+  return false;
+}
+
+function fsGetNextAvailableVaultNumber(startFrom) {
+  let candidate = Math.max(1, parseInt(startFrom, 10) || 1);
+  for (let i = 0; i < 999; i++) {
+    const formatted = fsFormatVaultNumber(candidate);
+    if (!fsIsVaultOccupied(formatted)) {
+      return formatted;
+    }
+    candidate++;
   }
+  return fsFormatVaultNumber(candidate);
+}
 
-  function applyHeaderBg(headerEl, src) {
-    if (!headerEl || !src) return;
-    headerEl.style.setProperty('--header-bg-url', "url('" + src + "')");
+function fsGetAvailableVaultSuggestions(count) {
+  const maxItems = Math.max(1, parseInt(count, 10) || 5);
+  const out = [];
+  let candidate = 1;
+  while (out.length < maxItems && candidate <= 999) {
+    const formatted = fsFormatVaultNumber(candidate);
+    if (!fsIsVaultOccupied(formatted)) {
+      out.push(formatted);
+    }
+    candidate++;
   }
+  return out;
+}
 
-  function pickNextConstructionImage() {
-    const img = CONSTRUCTION_IMAGES[constructionIdx % CONSTRUCTION_IMAGES.length];
-    constructionIdx++;
-    return img;
-  }
+fsApplyTheme(fsGetActiveTheme());
 
-  window.VaultCore = {
-    keys: STORAGE_KEYS,
-    defaultVault: DEFAULT_VAULT,
-    assets: ASSETS,
-    avatarPresets: AVATAR_PRESETS,
-    gifAvatars: GIF_AVATARS,
-    readJson: readJson,
-    writeJson: writeJson,
-    normalizeVault: normalizeVault,
-    smartImgError: smartImgError,
-    getGridCols: getGridCols,
-    renderTileItem: renderTileItem,
-    fillWithDeadStreets: fillWithDeadStreets,
-    buildGridWithExitAtEnd: buildGridWithExitAtEnd,
-    rememberDeviceAccount: rememberDeviceAccount,
-    getKnownVaults: getKnownVaults,
-    isVaultOccupied: isVaultOccupied,
-    getNextAvailableVaultNumber: getNextAvailableVaultNumber,
-    resetVaultAndWastelandData: resetVaultAndWastelandData,
-    removePresence: removePresence,
-    startIdleLogout: startIdleLogout,
-    renderAvatarPicker: renderAvatarPicker,
-    readImageFileAsAvatar: readImageFileAsAvatar,
-    getWastelandHeaderBgSrc: getWastelandHeaderBgSrc,
-    getVaultHeaderBgSrc: getVaultHeaderBgSrc,
-    getPlanerRoomBgSrc: getPlanerRoomBgSrc,
-    applyHeaderBg: applyHeaderBg,
-    pickNextConstructionImage: pickNextConstructionImage
-  };
-})();
+window.VaultCore = {
+  defaultVault: FS_DEFAULT_VAULT,
+  keys: FS_KEYS,
+  themes: FS_THEMES,
+  assets: FS_ASSETS,
+  deadStreets: FS_DEAD_STREETS,
+  underConstructionImages: FS_UNDER_CONSTRUCTION,
+  avatarPresets: FS_AVATAR_PRESETS,
+  gifAvatars: FS_GIF_AVATARS,
+  readJson: fsReadJson,
+  writeJson: fsWriteJson,
+  normalizeVault: fsNormalizeVault,
+  getActiveTheme: fsGetActiveTheme,
+  applyTheme: fsApplyTheme,
+  isEuropeDaylight: fsIsEuropeDaylight,
+  getWastelandBannerSrc: fsGetWastelandBannerSrc,
+  pickNextConstructionImage: fsPickNextConstructionImage,
+  rememberDeviceAccount: fsRememberDeviceAccount,
+  smartImgError: fsSmartImgError,
+  getGridCols: fsGetGridCols,
+  removePresence: fsRemovePresence,
+  startIdleLogout: fsStartIdleLogout,
+  renderAvatarPicker: fsRenderAvatarPicker,
+  readImageFileAsAvatar: fsReadImageFileAsAvatar,
+  renderTileItem: fsRenderTileItem,
+  fillWithDeadStreets: fsFillWithDeadStreets,
+  buildGridWithExitAtEnd: fsBuildGridWithExitAtEnd,
+  applyHeaderBg: fsApplyHeaderBg,
+  getVaultHeaderBgSrc: fsGetVaultHeaderBgSrc,
+  getPlanerRoomBgSrc: fsGetPlanerRoomBgSrc,
+  resetVaultAndWastelandData: fsResetVaultAndWastelandData,
+  getKnownVaults: fsGetKnownVaults,
+  formatVaultNumber: fsFormatVaultNumber,
+  isVaultOccupied: fsIsVaultOccupied,
+  getNextAvailableVaultNumber: fsGetNextAvailableVaultNumber,
+  getAvailableVaultSuggestions: fsGetAvailableVaultSuggestions,
+  getLogoSrc: fsGetLogoSrc,
+  syncResponsiveLogos: fsSyncResponsiveLogos,
+  getWastelandHeaderBgSrc: fsGetWastelandHeaderBgSrc,
+  setNoOuterFrame: fsSetNoOuterFrame,
+  getNoOuterFrame: fsGetNoOuterFrame
+};
