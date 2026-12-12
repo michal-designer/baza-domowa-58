@@ -28,6 +28,7 @@ const FS_ASSETS = {
   wastelandPlace: 'assets/krypta_wasteland.jpg',
   wastelandDay: 'assets/wasteland_pano_day.jpg',
   wastelandNight: 'assets/wasteland_pano_night_2.jpg',
+  wastelandNightFallbacks: ['assets/wasteland_pano_night.jpg', 'assets/wasteland_pano_day.jpg'],
   whoAvatar: 'assets/who.jpg',
   defaultAvatar: 'assets/avatar_1.jpg',
   enterTile: 'assets/wchodze.jpg',
@@ -128,9 +129,30 @@ function fsIsEuropeDaylight() {
   }
 }
 
+function fsResolveAssetWithFallback(candidates, onResolved) {
+  const list = Array.isArray(candidates) ? candidates.filter(Boolean) : [];
+  if (!list.length) return;
+  let idx = 0;
+  function tryNext() {
+    if (idx >= list.length) {
+      if (typeof onResolved === 'function') onResolved(list[0]);
+      return;
+    }
+    const candidate = list[idx++];
+    const probe = new Image();
+    probe.onload = function () {
+      if (typeof onResolved === 'function') onResolved(candidate);
+    };
+    probe.onerror = tryNext;
+    probe.src = candidate;
+  }
+  tryNext();
+}
+
 function fsGetWastelandBannerSrc(prefix) {
   const p = prefix || '';
-  return p + (fsIsEuropeDaylight() ? FS_ASSETS.wastelandDay : FS_ASSETS.wastelandNight);
+  if (fsIsEuropeDaylight()) return p + FS_ASSETS.wastelandDay;
+  return p + FS_ASSETS.wastelandNight;
 }
 
 function fsPickNextConstructionImage() {
@@ -599,6 +621,7 @@ window.VaultCore = {
   applyTheme: fsApplyTheme,
   isEuropeDaylight: fsIsEuropeDaylight,
   getWastelandBannerSrc: fsGetWastelandBannerSrc,
+  resolveAssetWithFallback: fsResolveAssetWithFallback,
   pickNextConstructionImage: fsPickNextConstructionImage,
   rememberDeviceAccount: fsRememberDeviceAccount,
   smartImgError: fsSmartImgError,

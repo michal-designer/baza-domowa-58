@@ -620,17 +620,32 @@
     }
     function syncWastelandPanorama() {
       const headerEl = document.querySelector('.hero-header');
-      let bannerSrc = window.VaultCore.getWastelandHeaderBgSrc('');
+      let candidates = [window.VaultCore.getWastelandHeaderBgSrc('')];
       if (placePresetMode === 'day') {
-        bannerSrc = 'assets/wasteland_pano_day.jpg';
+        candidates = ['assets/wasteland_pano_day.jpg', 'assets/wasteland_pano_night_2.jpg', 'assets/wasteland_pano_night.jpg'];
       } else if (placePresetMode === 'night') {
-        bannerSrc = 'assets/wasteland_pano_night_2.jpg';
+        candidates = ['assets/wasteland_pano_night_2.jpg', 'assets/wasteland_pano_night.jpg', 'assets/wasteland_pano_day.jpg'];
       } else if (placePresetMode === 'christmas') {
-        bannerSrc = 'assets/wasteland_pano_christmas.jpeg';
+        candidates = ['assets/wasteland_pano_christmas.jpeg', 'assets/wasteland_pano_day.jpg'];
+      } else if (!window.VaultCore.isEuropeDaylight()) {
+        candidates = ['assets/wasteland_pano_night_2.jpg', 'assets/wasteland_pano_night.jpg', 'assets/wasteland_pano_day.jpg'];
+      } else {
+        candidates = ['assets/wasteland_pano_day.jpg', 'assets/wasteland_pano_night_2.jpg', 'assets/wasteland_pano_night.jpg'];
       }
-      window.__fsActivePanelMapSrc = bannerSrc;
+
+      window.__fsActivePanelMapSrc = candidates[0];
       if (!window.__fsHasCustomHeaderBg && headerEl) {
-        headerEl.style.setProperty('--header-bg-url', "url('" + bannerSrc + "')");
+        headerEl.style.setProperty('--header-bg-url', "url('" + candidates[0] + "')");
+      }
+
+      if (window.VaultCore && typeof window.VaultCore.resolveAssetWithFallback === 'function') {
+        window.VaultCore.resolveAssetWithFallback(candidates, function (validUrl) {
+          if (!validUrl) return;
+          window.__fsActivePanelMapSrc = validUrl;
+          if (!window.__fsHasCustomHeaderBg && headerEl) {
+            headerEl.style.setProperty('--header-bg-url', "url('" + validUrl + "')");
+          }
+        });
       }
     }
 
