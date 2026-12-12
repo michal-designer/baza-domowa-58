@@ -743,28 +743,79 @@
       });
     }
 
-    try {
-      const savedRaw = localStorage.getItem(TUNE_STORAGE_KEY) || localStorage.getItem(LEGACY_TUNE_KEY);
-      if (savedRaw) {
-        applyTuneState(JSON.parse(savedRaw));
-      } else {
-        applyStylePreset('vault_navy_gold');
-      }
-    } catch (e) {
+    const saveRememberBtn = document.getElementById('saveRememberTuneBtn');
+    const sharedStatusEl = document.getElementById('sharedConfigStatus');
+
+    function setSharedStatus(msg) {
+      if (sharedStatusEl) sharedStatusEl.textContent = msg;
+    }
+
+    function downloadLayoutConfigJson() {
+      const blob = new Blob([JSON.stringify(collectTuneState(), null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'layout-config.json';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    if (saveRememberBtn) {
+      saveRememberBtn.addEventListener('click', function () {
+        applyValues();
+        saveTuneState();
+        downloadLayoutConfigJson();
+        setSharedStatus('Zapamiętano lokalnie i pobrano layout-config.json (wrzuć do repozytorium, aby działało wszędzie).');
+        if (feedbackBadge) {
+          feedbackBadge.textContent = 'Zapamiętano i pobrano layout-config.json!';
+          feedbackBadge.classList.remove('hidden');
+          setTimeout(function () { feedbackBadge.classList.add('hidden'); }, 2400);
+        }
+      });
+    }
+
+    function loadLocalOrDefaultState() {
+      try {
+        const savedRaw = localStorage.getItem(TUNE_STORAGE_KEY) || localStorage.getItem(LEGACY_TUNE_KEY);
+        if (savedRaw) {
+          applyTuneState(JSON.parse(savedRaw));
+          setSharedStatus('Brak layout-config.json — użyto zapisu lokalnego tej przeglądarki.');
+          return;
+        }
+      } catch (e) {}
       applyStylePreset('vault_navy_gold');
+      setSharedStatus('Brak layout-config.json — użyto ustawień domyślnych.');
+    }
+
+    if (typeof fetch === 'function') {
+      fetch('./layout-config.json', { cache: 'no-store' })
+        .then(function (resp) {
+          if (!resp || !resp.ok) throw new Error('No shared layout-config.json');
+          return resp.json();
+        })
+        .then(function (sharedCfg) {
+          if (sharedCfg && typeof sharedCfg === 'object') {
+            applyTuneState(sharedCfg);
+            applyValues();
+            setSharedStatus('Wczytano wspólne ustawienia z layout-config.json.');
+          } else {
+            loadLocalOrDefaultState();
+            applyValues();
+          }
+        })
+        .catch(function () {
+          loadLocalOrDefaultState();
+          applyValues();
+        });
+    } else {
+      loadLocalOrDefaultState();
     }
 
     if (exportJsonBtn) {
       exportJsonBtn.addEventListener('click', function () {
-        const blob = new Blob([JSON.stringify(collectTuneState(), null, 2)], { type: 'application/json' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = 'wasteland-layout-metadata.json';
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        URL.revokeObjectURL(url);
+        downloadLayoutConfigJson();
       });
     }
 

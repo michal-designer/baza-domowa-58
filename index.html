@@ -399,10 +399,14 @@
       </div>
     </details>
 
+    <div id="sharedConfigStatus" style="font-size:11px;color:var(--muted);">Konfiguracja: sprawdzanie...</div>
     <div class="tune-row">
+      <button type="button" id="saveRememberTuneBtn" class="ui-btn ui-btn--accent" style="flex:1;">Zapamiętaj ustawienia</button>
       <button type="button" id="resetTuneBtn" class="ui-btn">Reset</button>
-      <button type="button" id="exportTuneJsonBtn" class="ui-btn">Zapisz JSON</button>
-      <button type="button" id="copyTuneCssBtn" class="ui-btn ui-btn--accent">Kopiuj CSS</button>
+    </div>
+    <div class="tune-row">
+      <button type="button" id="exportTuneJsonBtn" class="ui-btn" style="flex:1;">Pobierz layout-config.json</button>
+      <button type="button" id="copyTuneCssBtn" class="ui-btn">Kopiuj CSS</button>
     </div>
     <div class="tune-row">
       <button type="button" class="ui-btn ui-btn--danger" style="flex:1;" onclick="if(typeof openCleanupPanel==='function')openCleanupPanel();">Zarządzaj / wyczyść krypty i postacie</button>
