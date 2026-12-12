@@ -31,9 +31,13 @@
     const ctrlPanelBgOpacity = document.getElementById('ctrlPanelBgOpacity');
     const ctrlHeaderBgFile = document.getElementById('ctrlHeaderBgFile');
     const clearHeaderBgBtn = document.getElementById('clearHeaderBgBtn');
+    const ctrlHeaderBgZoom = document.getElementById('ctrlHeaderBgZoom');
+    const ctrlHeaderMotionType = document.getElementById('ctrlHeaderMotionType');
+    const ctrlHeaderMotionSpeed = document.getElementById('ctrlHeaderMotionSpeed');
     const ctrlHeaderBgScale = document.getElementById('ctrlHeaderBgScale');
     const ctrlHeaderBgOpacity = document.getElementById('ctrlHeaderBgOpacity');
     const ctrlTileLabelPos = document.getElementById('ctrlTileLabelPos');
+    const ctrlTileOverlayPosY = document.getElementById('ctrlTileOverlayPosY');
     const ctrlTileMediaTop = document.getElementById('ctrlTileMediaTop');
     const ctrlTileMediaBottom = document.getElementById('ctrlTileMediaBottom');
     const ctrlBandGap = document.getElementById('ctrlBandGap');
@@ -183,6 +187,9 @@
     function applyHeaderBgMode() {
       const headerEl = document.querySelector('.hero-header');
       if (!headerEl) return;
+      const hZoom = ctrlHeaderBgZoom ? Number(ctrlHeaderBgZoom.value) : 1;
+      const hMotionType = ctrlHeaderMotionType ? ctrlHeaderMotionType.value : 'pan_x';
+      const hMotionSpeed = ctrlHeaderMotionSpeed ? Number(ctrlHeaderMotionSpeed.value) : 20;
       const hScale = ctrlHeaderBgScale ? Number(ctrlHeaderBgScale.value) : 0;
       const hOp = ctrlHeaderBgOpacity ? Number(ctrlHeaderBgOpacity.value) : 0.62;
 
@@ -200,7 +207,19 @@
         headerEl.style.setProperty('--header-bg-repeat', 'no-repeat');
         headerEl.style.setProperty('--header-bg-size', 'cover');
       }
+      headerEl.style.setProperty('--header-bg-zoom', String(hZoom));
       headerEl.style.setProperty('--header-bg-opacity', String(hOp));
+
+      let animName = 'heroBandPan';
+      if (hMotionType === 'pan_y') animName = 'heroBandVertical';
+      else if (hMotionType === 'drift') animName = 'heroBandDrift';
+      else if (hMotionType === 'static') animName = 'heroBandStatic';
+
+      if (hMotionType === 'static' || hMotionSpeed <= 0) {
+        headerEl.style.setProperty('--header-bg-anim', 'heroBandStatic 1s linear infinite');
+      } else {
+        headerEl.style.setProperty('--header-bg-anim', animName + ' ' + hMotionSpeed + 's ease-in-out infinite alternate');
+      }
     }
 
     function applyPageAndPanelBg() {
@@ -270,21 +289,25 @@
         pageBgColor: ctrlPageBgColor ? ctrlPageBgColor.value : '',
         pageBgScale: ctrlPageBgScale ? Number(ctrlPageBgScale.value) : 280,
         pageBgOpacity: ctrlPageBgOpacity ? Number(ctrlPageBgOpacity.value) : 0.35,
-        customPageBgUrl: customPageBgUrl && customPageBgUrl.length < 350000 ? customPageBgUrl : '',
+        customPageBgUrl: customPageBgUrl && customPageBgUrl.length < 1500000 ? customPageBgUrl : '',
         panelBgRepeat: ctrlPanelBgRepeat ? ctrlPanelBgRepeat.value : 'repeat',
         panelBgScale: ctrlPanelBgScale ? Number(ctrlPanelBgScale.value) : 240,
         panelBgOpacity: ctrlPanelBgOpacity ? Number(ctrlPanelBgOpacity.value) : 0.28,
         panelBgColor: ctrlPanelBgColor ? ctrlPanelBgColor.value : '',
-        customPanelBgUrl: customPanelBgUrl && customPanelBgUrl.length < 350000 ? customPanelBgUrl : '',
+        customPanelBgUrl: customPanelBgUrl && customPanelBgUrl.length < 1500000 ? customPanelBgUrl : '',
         hasCustomHeaderBg: Boolean(hasCustomHeaderBg),
-        customHeaderBgDataUrl: customHeaderBgDataUrl && customHeaderBgDataUrl.length < 350000 ? customHeaderBgDataUrl : '',
+        customHeaderBgDataUrl: customHeaderBgDataUrl && customHeaderBgDataUrl.length < 1500000 ? customHeaderBgDataUrl : '',
+        headerBgZoom: ctrlHeaderBgZoom ? Number(ctrlHeaderBgZoom.value) : 1,
+        headerMotionType: ctrlHeaderMotionType ? ctrlHeaderMotionType.value : 'pan_x',
+        headerMotionSpeed: ctrlHeaderMotionSpeed ? Number(ctrlHeaderMotionSpeed.value) : 20,
         headerBgScale: ctrlHeaderBgScale ? Number(ctrlHeaderBgScale.value) : 0,
         headerBgOpacity: ctrlHeaderBgOpacity ? Number(ctrlHeaderBgOpacity.value) : 0.62,
         headerShadowStrength: ctrlHeaderShadowStrength ? Number(ctrlHeaderShadowStrength.value) : 1.0,
         levelBorderColor: ctrlLevelBorderColor ? ctrlLevelBorderColor.value : '',
         levelBorderWidth: ctrlLevelBorderWidth ? Number(ctrlLevelBorderWidth.value) : 1.5,
         levelShadowStrength: ctrlLevelShadowStrength ? Number(ctrlLevelShadowStrength.value) : 1.0,
-        tileLabelPos: ctrlTileLabelPos ? ctrlTileLabelPos.value : 'top',
+        tileLabelPos: ctrlTileLabelPos ? ctrlTileLabelPos.value : 'overlay',
+        tileOverlayPosY: ctrlTileOverlayPosY ? Number(ctrlTileOverlayPosY.value) : 6,
         tileMediaTop: ctrlTileMediaTop ? Number(ctrlTileMediaTop.value) : 0,
         tileMediaBottom: ctrlTileMediaBottom ? Number(ctrlTileMediaBottom.value) : 0,
         tilePad: ctrlTilePad ? Number(ctrlTilePad.value) : 8,
@@ -340,6 +363,9 @@
       if (ctrlPanelBgScale && st.panelBgScale !== undefined) ctrlPanelBgScale.value = String(st.panelBgScale);
       if (ctrlPanelBgOpacity && st.panelBgOpacity !== undefined) ctrlPanelBgOpacity.value = String(st.panelBgOpacity);
       if (ctrlPanelBgColor && st.panelBgColor !== undefined) ctrlPanelBgColor.value = st.panelBgColor;
+      if (ctrlHeaderBgZoom && st.headerBgZoom !== undefined) ctrlHeaderBgZoom.value = String(st.headerBgZoom);
+      if (ctrlHeaderMotionType && st.headerMotionType !== undefined) ctrlHeaderMotionType.value = st.headerMotionType;
+      if (ctrlHeaderMotionSpeed && st.headerMotionSpeed !== undefined) ctrlHeaderMotionSpeed.value = String(st.headerMotionSpeed);
       if (ctrlHeaderBgScale && st.headerBgScale !== undefined) ctrlHeaderBgScale.value = String(st.headerBgScale);
       if (ctrlHeaderBgOpacity && st.headerBgOpacity !== undefined) ctrlHeaderBgOpacity.value = String(st.headerBgOpacity);
       if (ctrlHeaderShadowStrength && st.headerShadowStrength !== undefined) ctrlHeaderShadowStrength.value = String(st.headerShadowStrength);
@@ -347,6 +373,7 @@
       if (ctrlLevelBorderWidth && st.levelBorderWidth !== undefined) ctrlLevelBorderWidth.value = String(st.levelBorderWidth);
       if (ctrlLevelShadowStrength && st.levelShadowStrength !== undefined) ctrlLevelShadowStrength.value = String(st.levelShadowStrength);
       if (ctrlTileLabelPos && st.tileLabelPos !== undefined) ctrlTileLabelPos.value = st.tileLabelPos;
+      if (ctrlTileOverlayPosY && st.tileOverlayPosY !== undefined) ctrlTileOverlayPosY.value = String(st.tileOverlayPosY);
       if (ctrlTileMediaTop && st.tileMediaTop !== undefined) ctrlTileMediaTop.value = String(st.tileMediaTop);
       if (ctrlTileMediaBottom && st.tileMediaBottom !== undefined) ctrlTileMediaBottom.value = String(st.tileMediaBottom);
       if (ctrlTilePad && st.tilePad !== undefined) ctrlTilePad.value = String(st.tilePad);
@@ -445,6 +472,8 @@
       else root.style.removeProperty('--tune-tile-color');
       root.style.setProperty('--tune-tile-shadow-color', tileShadowColorVal);
       root.style.setProperty('--tune-tile-shadow-strength', String(tileShadowStrengthVal));
+      const overlayPosYVal = ctrlTileOverlayPosY ? Number(ctrlTileOverlayPosY.value) : 6;
+      root.style.setProperty('--tile-overlay-pos-y', overlayPosYVal + 'px');
       root.style.setProperty('--tune-tile-pos-y', tilePosYVal + 'px');
 
       const lvlBorderCol = ctrlLevelBorderColor ? ctrlLevelBorderColor.value : '';
@@ -504,6 +533,9 @@
       setText('valPageBgOpacity', Number(ctrlPageBgOpacity ? ctrlPageBgOpacity.value : 0.35).toFixed(2));
       setText('valPanelBgScale', String(ctrlPanelBgScale ? ctrlPanelBgScale.value : 240));
       setText('valPanelBgOpacity', Number(ctrlPanelBgOpacity ? ctrlPanelBgOpacity.value : 0.28).toFixed(2));
+      setText('valHeaderBgZoom', Number(ctrlHeaderBgZoom ? ctrlHeaderBgZoom.value : 1).toFixed(2));
+      setText('valHeaderMotionSpeed', String(ctrlHeaderMotionSpeed ? ctrlHeaderMotionSpeed.value : 20));
+      setText('valTileOverlayPosY', String(ctrlTileOverlayPosY ? ctrlTileOverlayPosY.value : 6));
       setText('valHeaderBgScale', String(ctrlHeaderBgScale ? ctrlHeaderBgScale.value : 0));
       setText('valHeaderBgOpacity', Number(ctrlHeaderBgOpacity ? ctrlHeaderBgOpacity.value : 0.62).toFixed(2));
       setText('valHeaderShadowStrength', headerShadowVal.toFixed(2));
@@ -650,7 +682,7 @@
     [
       ctrlSpillBgToPanel, ctrlBreakpoint, ctrlSyncBgWithMain, ctrlPageBgColor,
       ctrlPageBgScale, ctrlPageBgOpacity, ctrlPanelBgRepeat, ctrlPanelBgScale,
-      ctrlPanelBgOpacity, ctrlHeaderBgScale, ctrlHeaderBgOpacity, ctrlTileLabelPos,
+      ctrlPanelBgOpacity, ctrlHeaderBgZoom, ctrlHeaderMotionType, ctrlHeaderMotionSpeed, ctrlHeaderBgScale, ctrlHeaderBgOpacity, ctrlTileLabelPos, ctrlTileOverlayPosY,
       ctrlTileMediaTop, ctrlTileMediaBottom, ctrlBandGap, ctrlFrameGap,
       ctrlSsize, ctrlBandRatio, ctrlTitleOffset, ctrlBandFont, ctrlBandFontSize,
       ctrlTilePad, ctrlTileFont, ctrlTileFontScale, ctrlTileGap, ctrlTileColor,
@@ -686,6 +718,10 @@
         if (ctrlPanelBgScale) ctrlPanelBgScale.value = '240';
         if (ctrlPanelBgOpacity) ctrlPanelBgOpacity.value = '0.28';
         if (ctrlPanelBgColor) ctrlPanelBgColor.value = '';
+        if (ctrlHeaderBgZoom) ctrlHeaderBgZoom.value = '1';
+        if (ctrlHeaderMotionType) ctrlHeaderMotionType.value = 'pan_x';
+        if (ctrlHeaderMotionSpeed) ctrlHeaderMotionSpeed.value = '20';
+        if (ctrlTileOverlayPosY) ctrlTileOverlayPosY.value = '6';
         if (ctrlHeaderBgScale) ctrlHeaderBgScale.value = '0';
         if (ctrlHeaderBgOpacity) ctrlHeaderBgOpacity.value = '0.62';
         if (ctrlHeaderShadowStrength) ctrlHeaderShadowStrength.value = '1.0';

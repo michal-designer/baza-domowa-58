@@ -91,7 +91,11 @@
   --header-bg-url: none;
   --header-bg-repeat: no-repeat;
   --header-bg-size: cover;
+  --header-bg-zoom: 1;
   --header-bg-opacity: 0.62;
+  --header-bg-anim: heroBandPan 20s ease-in-out infinite alternate;
+  --tile-overlay-bg: rgba(5, 10, 18, 0.78);
+  --tile-overlay-pos-y: 6px;
 
   --layout-breakpoint: 760px;
   --mobile-s-size: 76px;
@@ -168,8 +172,20 @@ body.theme-crimson_fest {
 * { box-sizing: border-box; }
 
 @keyframes heroBandPan {
-  0% { background-position: 0% 45%; }
-  100% { background-position: 100% 55%; }
+  0% { background-position: 0% 45%; transform: scale(var(--header-bg-zoom, 1)); }
+  100% { background-position: 100% 55%; transform: scale(var(--header-bg-zoom, 1)); }
+}
+@keyframes heroBandVertical {
+  0% { background-position: 50% 0%; transform: scale(var(--header-bg-zoom, 1)); }
+  100% { background-position: 50% 100%; transform: scale(var(--header-bg-zoom, 1)); }
+}
+@keyframes heroBandDrift {
+  0% { background-position: 15% 20%; transform: scale(var(--header-bg-zoom, 1)); }
+  50% { background-position: 85% 75%; transform: scale(calc(var(--header-bg-zoom, 1) * 1.06)); }
+  100% { background-position: 25% 80%; transform: scale(var(--header-bg-zoom, 1)); }
+}
+@keyframes heroBandStatic {
+  0%, 100% { background-position: 50% 50%; transform: scale(var(--header-bg-zoom, 1)); }
 }
 
 body {
@@ -275,7 +291,7 @@ body.spill-bg-to-panel .shell-card {
 .hero-header::before {
   content: "";
   position: absolute;
-  inset: 0;
+  inset: -12%;
   z-index: 0;
   pointer-events: none;
   background-image: var(--header-bg-url);
@@ -283,7 +299,9 @@ body.spill-bg-to-panel .shell-card {
   background-size: var(--header-bg-size);
   background-position: 50% 50%;
   opacity: var(--header-bg-opacity, 0.62);
-  animation: heroBandPan 20s ease-in-out infinite alternate;
+  transform: scale(var(--header-bg-zoom, 1));
+  transform-origin: 50% 50%;
+  animation: var(--header-bg-anim, heroBandPan 20s ease-in-out infinite alternate);
 }
 
 .hero-header::after {
@@ -562,14 +580,17 @@ body.fx-dim-others .tiles-grid:hover .fs-tile:not(:hover):not(.is-selected) {
   position: absolute;
   left: 6px;
   right: 6px;
-  bottom: 6px;
+  bottom: var(--tile-overlay-pos-y, 6px);
   z-index: 3;
-  padding: 4px 6px;
+  padding: 4px 7px;
   border-radius: 6px;
-  background: rgba(5, 10, 18, calc(0.72 * min(1.35, max(0.35, var(--label-shadow-m)))));
+  border-width: var(--level-border-width, 1.5px);
+  border-style: solid;
+  border-color: var(--tune-tile-border, var(--level-border-color, var(--border)));
+  background: var(--tune-tile-bar-bg, var(--tile-overlay-bg, linear-gradient(180deg, rgba(4, 26, 14, 0.92) 0%, rgba(9, 53, 29, 0.92) 100%)));
   box-shadow: 0 calc(4px * var(--label-shadow-m)) calc(12px * var(--label-shadow-m)) var(--tune-tile-shadow-color, rgba(14, 34, 64, 0.92));
   font-family: var(--tune-tile-font, var(--font-comic));
-  color: var(--tune-tile-color, var(--accent));
+  color: var(--tune-tile-color, var(--vt-green, var(--accent)));
 }
 
 .fs-subtile-label {

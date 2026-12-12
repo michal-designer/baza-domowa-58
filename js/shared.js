@@ -378,6 +378,7 @@ function fsApplyHeaderBg(headerEl, assetUrl) {
   if (!headerEl) return;
   const overlay = 'linear-gradient(180deg, rgba(14, 34, 64, 0.58) 0%, rgba(19, 47, 90, 0.48) 52%, rgba(14, 34, 64, 0.74) 100%)';
   if (assetUrl) {
+    headerEl.style.setProperty('--header-bg-url', "url('" + assetUrl + "')");
     headerEl.style.backgroundImage = overlay + ", url('" + assetUrl + "')";
   } else {
     headerEl.style.backgroundImage = overlay;
