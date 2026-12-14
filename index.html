@@ -302,7 +302,7 @@
           const sel = src === selectedAvatar ? "is-selected" : "";
           return (
             '<button type="button" class="avatar-choice ' + sel + '" onclick="pickStudioAvatar(' + JSON.stringify(src) + ')">' +
-              '<img src="' + src + '" alt="" onerror="if(window.VaultCore&&window.VaultCore.smartImgError){window.VaultCore.smartImgError(this);}else{this.style.display="none";}" />' +
+              '<img src="' + src + '" alt="" onerror="if(window.VaultCore&&window.VaultCore.smartImgError){window.VaultCore.smartImgError(this);}else{this.style.display=\'none\';}" />' +
             "</button>"
           );
         }).join("");
