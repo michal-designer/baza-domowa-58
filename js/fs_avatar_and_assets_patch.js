@@ -59,7 +59,6 @@
         });
       });
 
-      // Dodatkowa siatka na warianty z łącznikiem zamiast podkreślnika
       stems.forEach((st) => {
         const hyphenStem = st.replace(/_/g, "-");
         if (hyphenStem !== st) {
@@ -68,7 +67,6 @@
       });
     });
 
-    // Zawsze bezpieczny awaryjny wariant w assets/
     addCandidate("avatar_1.jpg");
     addCandidate("who.jpg");
     addCandidate("slepa_uliczka_2.jpg");
@@ -119,27 +117,25 @@
   async function applyAvatarEverywhere(rawAvatar, opts = {}) {
     const resolved = await resolveAssetInAssets(rawAvatar, ["avatar_1.jpg", "who.jpg"]);
 
-    // 1. Zapis do wspólnego stanu / localStorage (jeśli dostępny)
     try {
       const prev = JSON.parse(localStorage.getItem("fs_vault_session_v1") || "{}");
       const next = {
         ...prev,
         avatar: resolved,
         userAvatar: resolved,
+        avatarSrc: resolved,
         updatedAt: Date.now()
       };
       localStorage.setItem("fs_vault_session_v1", JSON.stringify(next));
       if (typeof global.fsSetVaultSession === "function") {
         global.fsSetVaultSession(next);
       }
-    } catch (_) {
-      // Ignoruj ograniczenia pamięci, jeśli środowisko je blokuje
-    }
+    } catch (_) {}
 
-    // 2. Aktualizacja wszystkich elementów avatara na stronie
     const selectors = [
       "[data-role='avatar-preview']",
       "[data-avatar-target]",
+      "#entryAvatarImg",
       "#currentAvatarImg",
       "#avatarPreview",
       "#studioAvatarPreview",
@@ -149,6 +145,7 @@
 
     document.querySelectorAll(selectors.join(",")).forEach((el) => {
       if (el.tagName === "IMG") {
+        el.style.display = "block";
         el.src = resolved;
         el.dataset.avatar = resolved;
       } else {
@@ -157,7 +154,6 @@
       }
     });
 
-    // 3. Domknięcie otwartego menu wyboru avatara (jeśli istnieje)
     if (opts.closeMenu !== false) {
       document.querySelectorAll("[data-avatar-menu], #avatarMenu, .avatar-menu.is-open, .avatar-dropdown.open").forEach((menu) => {
         menu.classList.remove("is-open", "open", "show");
@@ -172,7 +168,6 @@
     return resolved;
   }
 
-  // Delegacja kliknięcia dla elementów w menu wyboru avatara (bez błędów w inline onclick)
   document.addEventListener("click", (event) => {
     const optionEl = event.target.closest("[data-avatar-option], [data-avatar-src], .avatar-choice[data-src]");
     if (!optionEl) return;
@@ -189,7 +184,6 @@
     }
   });
 
-  // Bezpieczny handler błędu obrazka z assets/
   document.addEventListener(
     "error",
     async (event) => {
