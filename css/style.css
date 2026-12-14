@@ -234,7 +234,7 @@ body::before {
   border-style: solid;
   border-color: var(--level-border-color, var(--border));
   border-radius: 16px;
-  box-shadow: 0 calc(14px * var(--level-shadow-strength, 1)) calc(32px * var(--level-shadow-strength, 1)) rgba(14, 34, 64, calc(0.78 * min(1, var(--level-shadow-strength, 1))));
+  box-shadow: 0 calc(14px * var(--level-shadow-strength, 1)) calc(32px * var(--level-shadow-strength, 1)) rgba(14, 34, 64, calc(0.78 * var(--level-shadow-strength, 1)));
   overflow: hidden;
   transition: border-color 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease;
 }
@@ -434,7 +434,7 @@ body.spill-bg-to-panel .shell-card {
   border-color: var(--level-border-color, var(--vt-gold));
   overflow: hidden;
   background: var(--tile-bg);
-  box-shadow: 0 calc(8px * var(--level-shadow-strength, 1)) calc(18px * var(--level-shadow-strength, 1)) rgba(14, 34, 64, calc(0.72 * min(1, var(--level-shadow-strength, 1))));
+  box-shadow: 0 calc(8px * var(--level-shadow-strength, 1)) calc(18px * var(--level-shadow-strength, 1)) rgba(14, 34, 64, calc(0.72 * var(--level-shadow-strength, 1)));
   flex-shrink: 0;
 }
 
@@ -445,7 +445,7 @@ body.spill-bg-to-panel .shell-card {
 
 .side-box--clickable:hover {
   transform: translateY(-2px);
-  box-shadow: 0 0 0 2px var(--vt-gold), 0 calc(8px * var(--level-shadow-strength, 1)) calc(18px * var(--level-shadow-strength, 1)) rgba(14, 34, 64, calc(0.72 * min(1, var(--level-shadow-strength, 1))));
+  box-shadow: 0 0 0 2px var(--vt-gold), 0 calc(8px * var(--level-shadow-strength, 1)) calc(18px * var(--level-shadow-strength, 1)) rgba(14, 34, 64, calc(0.72 * var(--level-shadow-strength, 1)));
 }
 
 .side-box img.side-main-img {
